@@ -12,6 +12,7 @@ const OK_COPY: Record<string, [string, string?]> = {
   status: ["Situação do evento atualizada"],
   completed: ["Evento encerrado", "Presenças registradas e contatos de convidados apagados."],
   created: ["Evento criado"],
+  viability: ["Metas de viabilidade atualizadas"],
   team_confirmed: ["Atleta confirmado na equipe", "As cobranças da academia e da federação foram criadas."],
   submitted: ["Enviado à federação", "O atleta foi marcado como enviado e foi avisado."],
   submission_undone: ["Envio à federação desfeito"],

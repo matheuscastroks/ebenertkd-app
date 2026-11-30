@@ -11,6 +11,7 @@ export const examEventSchema = z.object({
 export const examParticipantSchema = z.object({
   eventId: z.string().min(1).max(36),
   studentId: z.string().min(1).max(36),
+  replyDueOn: z.iso.date(),
   targetRankKey: z.string().refine(isRankKey, "Graduação inválida"),
   /** Sem valor: usa a taxa da graduação alvo ou, na falta dela, a taxa padrão da banca. */
   feeCents: z.coerce.number().int().min(0).optional()

@@ -6,14 +6,14 @@ import { GraduationCard } from "./graduation-card";
 describe("graduação simples", () => {
   it("mostra faixa, próximo objetivo, forma e frequência", () => {
     render(<GraduationCard rankKey="gub-8" attendanceRate={85} />);
-    expect(screen.getByText("Próxima faixa").nextElementSibling).toHaveTextContent("Ponta Verde");
+    expect(screen.getByLabelText(/Faixa Ponta Verde/)).toBeInTheDocument();
     expect(screen.getByText("Poomsae atual").nextElementSibling).toHaveTextContent("Taegeuk Il Jang");
     expect(screen.getByText("Frequência para o exame").nextElementSibling).toHaveTextContent("85%");
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
   it("na última graduação habilitada não inventa uma próxima faixa", () => {
     render(<GraduationCard rankKey="dan-3" attendanceRate={90} />);
-    expect(screen.getByText("Preta 3º Dan")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Faixa Preta 3º Dan/)).toBeInTheDocument();
     expect(screen.queryByText("Próxima faixa")).not.toBeInTheDocument();
     expect(screen.queryByText("Frequência para o exame")).not.toBeInTheDocument();
   });

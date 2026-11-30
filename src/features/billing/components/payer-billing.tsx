@@ -25,10 +25,12 @@ export async function PayerBilling({
   actor,
   profileId,
   view = "open",
+  sharedChargeIds,
 }: {
   actor: Profile;
   profileId?: string;
   view?: "open" | "history";
+  sharedChargeIds?: string;
 }) {
   const targetProfileId = profileId ?? actor.$id;
   const [charges, settings, accessContext] = await Promise.all([
@@ -36,12 +38,14 @@ export async function PayerBilling({
     getBillingSettings(),
     getStudentAppAccessByProfileId(targetProfileId).catch(() => null),
   ]);
-  const proofs = await listLatestProofsForCharges(charges.map((charge) => charge.$id));
+  const requestedIds = typeof sharedChargeIds === "string" ? new Set(sharedChargeIds.split(",")) : null;
+  const visibleCharges = requestedIds ? charges.filter((charge) => requestedIds.has(charge.$id)) : charges;
+  const proofs = await listLatestProofsForCharges(visibleCharges.map((charge) => charge.$id));
   const access = accessContext?.access;
 
   return (
     <div className="space-y-5">
-      {access && access.status !== "not_applicable" ? (
+      {!requestedIds && access && access.status !== "not_applicable" ? (
         <section
           aria-label="Ciclo mensal de acesso ao aplicativo"
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-4 shadow-xs"
@@ -73,11 +77,11 @@ export async function PayerBilling({
       ) : null}
 
       <PayerBillingView
-        charges={toClientData(charges)}
+        charges={toClientData(visibleCharges)}
         settings={toClientData(settings)}
         proofs={toClientData(Object.fromEntries(proofs))}
         profileId={profileId}
-        initialView={view === "history" ? "paid" : "open"}
+        initialView={requestedIds ? "all" : view === "history" ? "paid" : "open"}
       />
     </div>
   );

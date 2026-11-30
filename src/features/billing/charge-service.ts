@@ -28,7 +28,7 @@ function asDateTime(date: string) {
 
 async function createCharge(input: {
   enrollmentId: string; studentId: string; contractId?: string; type: ChargeType; competence: string;
-  originId: string; amountCents: number; dueDate: string; description: string;
+  originId: string; amountCents: number; dueDate: string; description: string; transactionId?: string;
 }) {
   const { tables, config } = createAppwriteAdminClient();
   const rowId = chargeRowId(input.enrollmentId, input.type, input.competence, input.originId);
@@ -41,8 +41,9 @@ async function createCharge(input: {
         charge_type: input.type, competence: input.competence, origin_id: input.originId,
         amount_cents: input.amountCents, due_date: asDateTime(input.dueDate), status: "pending",
         description: input.description, created_at: now, updated_at: now
-      }, permissions: []
+      }, permissions: [], transactionId: input.transactionId
     });
+    if (input.transactionId) return created;
     invalidateTags(CACHE_TAGS.billingCharges, CACHE_TAGS.charges(input.studentId));
     await notifyStudentFinancial({
       studentId: input.studentId,
@@ -52,7 +53,7 @@ async function createCharge(input: {
     }).catch(() => undefined);
     return created;
   } catch (error) {
-    if (!(error instanceof AppwriteException) || error.code !== 409) throw error;
+    if (input.transactionId || !(error instanceof AppwriteException) || error.code !== 409) throw error;
     return tables.getRow<Charge>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.charges, rowId });
   }
 }
@@ -92,13 +93,14 @@ export async function createMonthlyCharge(contract: Contract, enrollment: Enroll
   });
 }
 
-export async function createExamCharge(input: { enrollment: Enrollment; participantId: string; eventName: string; eventDate: string; amountCents: number }) {
+export async function createExamCharge(input: { enrollment: Enrollment; participantId: string; eventName: string; eventDate: string; amountCents: number; transactionId?: string }) {
   return createCharge({
     enrollmentId: input.enrollment.$id,
     studentId: input.enrollment.student_id,
     type: "exam_fee",
     competence: input.eventDate.slice(0, 7),
     originId: input.participantId,
+    transactionId: input.transactionId,
     amountCents: input.amountCents,
     dueDate: input.eventDate.slice(0, 10),
     description: `Exame de faixa · ${input.eventName}`

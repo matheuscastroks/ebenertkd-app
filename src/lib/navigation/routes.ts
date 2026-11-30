@@ -9,12 +9,15 @@ export const ROUTES = {
   adminCompliance: "/admin/matriculas/regularidade",
   adminStudentAccess: "/admin/matriculas/acessos",
   adminClasses: "/admin/turmas",
+  adminItems: "/admin/turmas/itens",
   adminLocations: "/admin/locais",
   adminEvents: "/admin/eventos",
   adminEventNew: "/admin/eventos/novo",
   adminEventHub: "/admin/eventos/inscricoes",
   adminExams: "/admin/eventos/exames",
   adminExamEligibility: "/admin/eventos/exames/elegibilidade",
+  adminExamCertificates: "/admin/eventos/exames/certificados",
+  certificates: "/certificados",
   studentAttendance: "/aluno/frequencia",
   studentEvolution: "/aluno/evolucao",
   studentStudies: "/aluno/estudos",
@@ -133,7 +136,8 @@ export function navigationForProfile(
         group: "Rotina",
         segments: [
           { label: "Grade", href: ROUTES.adminClasses },
-          { label: "Locais", href: ROUTES.adminLocations }
+          { label: "Locais", href: ROUTES.adminLocations },
+          { label: "Achados e entregas", href: ROUTES.adminItems }
         ]
       },
       {
@@ -141,11 +145,13 @@ export function navigationForProfile(
         href: ROUTES.adminEvents,
         icon: "events",
         group: "Rotina",
+        match: ["/eventos", ROUTES.certificates],
         segments: [
           { label: "Agenda", href: ROUTES.adminEvents },
           { label: "Inscrições", href: ROUTES.adminEventHub },
           { label: "Exames de faixa", href: ROUTES.adminExams },
-          { label: "Aptidão", href: ROUTES.adminExamEligibility }
+          { label: "Aptidão", href: ROUTES.adminExamEligibility },
+          { label: "Certificados", href: ROUTES.adminExamCertificates }
         ]
       },
       {
@@ -191,7 +197,7 @@ export function navigationForProfile(
     ];
   }
 
-  const family: SidebarNavItem = { label: "Família", href: ROUTES.guardian, icon: "family", group: "Principal" };
+  const family: SidebarNavItem = { label: "Família", href: ROUTES.guardian, icon: "family", group: "Principal", match: ["/eventos", ROUTES.certificates] };
 
   if (profile.role === "guardian") {
     return [family, notifications];
@@ -219,10 +225,11 @@ export function navigationForProfile(
         { label: "Progresso", href: ROUTES.studentEvolution },
         { label: "Exames", href: ROUTES.studentExams },
         { label: "Estudos", href: ROUTES.studentStudies },
-        { label: "Conquistas", href: ROUTES.studentAchievements }
+        { label: "Conquistas", href: ROUTES.studentAchievements },
+        { label: "Certificados", href: ROUTES.certificates }
       ]
     },
-    { label: "Eventos", href: ROUTES.studentEvents, icon: "events", group: "Principal" },
+    { label: "Eventos", href: ROUTES.studentEvents, icon: "events", group: "Principal", match: ["/eventos"] },
     {
       label: "Cadastro",
       href: ROUTES.studentCard,
@@ -294,6 +301,10 @@ export function adminLessonPath(classId: string, lessonId: string) {
   return `${adminClassPath(classId)}/aulas/${encodeURIComponent(lessonId)}`;
 }
 
+export function eventAlbumPath(eventId: string) {
+  return "/eventos/" + encodeURIComponent(eventId) + "/album";
+}
+
 export function adminEventPath(eventId: string) {
   return `${ROUTES.adminEvents}/${encodeURIComponent(eventId)}`;
 }
@@ -336,4 +347,8 @@ export function guardianAttendancePath(profileId: string) {
 
 export function guardianExamsPath(profileId: string) {
   return `${ROUTES.guardianDependents}/${encodeURIComponent(profileId)}/exames`;
+}
+
+export function guardianCertificatesPath(profileId: string) {
+  return `${ROUTES.guardianDependents}/${encodeURIComponent(profileId)}/certificados`;
 }

@@ -91,7 +91,7 @@ it("renders complete protected illustration pages with synthetic data and zero n
   const cases = [
     { name: "aluno-eventos", route: "/aluno/eventos", page: () => StudentEventsPage({ searchParams: Promise.resolve({}) }) },
     { name: "admin-eventos", route: "/admin/eventos", page: () => AdminEventsPage({ searchParams: Promise.resolve({}) }) },
-    { name: "aluno-exames", route: "/aluno/exames", page: () => StudentExamsPage() },
+    { name: "aluno-exames", route: "/aluno/exames", page: () => StudentExamsPage({}) },
     { name: "aluno-conquistas", route: "/aluno/conquistas", page: () => StudentAchievementsPage() },
   ];
   for (const item of cases) {
@@ -114,3 +114,6 @@ it("renders complete protected illustration pages with synthetic data and zero n
   }
   vi.unstubAllGlobals();
 }, 60000);
+
+vi.mock("@/app/actions/exams", () => ({ respondToExamInvitationAction: vi.fn() }));
+vi.mock("@/app/actions/exam-belt-orders", () => ({ saveExamBeltOrderAction: vi.fn() }));

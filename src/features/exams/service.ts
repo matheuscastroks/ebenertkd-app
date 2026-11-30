@@ -9,11 +9,11 @@ import type { Charge } from "@/features/billing/types";
 import { beltNameOf, findRank, toPublicRank } from "@/features/academy/belt-rules";
 import { getBeltRanks, getPolicy } from "@/features/academy/config-service";
 import { isRankKey, rankShortLabel } from "@/features/academy/ranks";
-import { assertNextGraduation, assertPromotion, examChargeCancellation, examFeeCents, type PaidChargeDecision } from "@/features/exams/rules";
+import { assertNextGraduation, assertPromotion, examChargeCancellation, examFeeCents, isExamParticipantEnrolled, type PaidChargeDecision } from "@/features/exams/rules";
 import type { Event } from "@/features/events/types";
 import { examEventSchema, examParticipantSchema, examResultSchema } from "@/features/exams/schemas";
 import { toExamEvent, type BeltHistory, type ExamEvent, type ExamParticipant } from "@/features/exams/types";
-import { notifyStudentEvent } from "@/features/notifications/notification-service";
+import { notifyStudentEvent, notifyStudentFinancial } from "@/features/notifications/notification-service";
 import { getStudentPreviews } from "@/features/students/people-preview";
 import type { PersonPreview } from "@/features/students/photo-url";
 import { badgeForExamApproval } from "@/features/students/badge-rules";
@@ -24,7 +24,9 @@ import { createAppwriteAdminClient } from "@/lib/appwrite/server";
 import { cachedRead } from "@/lib/cache/cached-read";
 import { invalidateTags } from "@/lib/cache/invalidate";
 import { CACHE_TAGS } from "@/lib/cache/tags";
-import { formatBusinessDateBr } from "@/lib/dates";
+import { resolveStudentProfile } from "@/features/students/access";
+import { formatBusinessDateBr, saoPauloToday } from "@/lib/dates";
+import { formatBrl } from "@/lib/money";
 import { guardianExamsPath, ROUTES } from "@/lib/navigation/routes";
 
 const dateTime = (date: string) => `${date}T12:00:00.000Z`;
@@ -92,10 +94,10 @@ export function getExamsOverview(): Promise<ExamsOverview> {
       ]);
 
       const events = eventsResult.rows.map(toExamEvent);
-      const nonCancelledParticipants = participantsResult.rows.filter((p) => p.status !== "cancelled");
+      const enrolledParticipants = participantsResult.rows.filter(isExamParticipantEnrolled);
 
       const participantsByEvent = new Map<string, ExamParticipant[]>();
-      for (const p of nonCancelledParticipants) {
+      for (const p of enrolledParticipants) {
         const list = participantsByEvent.get(p.event_id) ?? [];
         list.push(p);
         participantsByEvent.set(p.event_id, list);
@@ -132,7 +134,7 @@ export function getExamsOverview(): Promise<ExamsOverview> {
         };
       });
 
-      const totalActiveParticipants = nonCancelledParticipants.filter((p) => p.status === "registered").length;
+      const totalActiveParticipants = enrolledParticipants.filter((p) => p.status === "registered").length;
       const totalProjectedRevenueCents = eventsWithStats
         .filter((e) => e.status !== "cancelled")
         .reduce((sum, e) => sum + e.totalFeesCents, 0);
@@ -163,7 +165,7 @@ export async function cancelExamEvent(actor: Profile, eventId: string) {
   const { tables, config } = createAppwriteAdminClient();
   const [event, activeParticipants] = await Promise.all([
     getExamEventRow(tables, config.databaseId, eventId),
-    tables.listRows<ExamParticipant>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.examParticipants, queries: [Query.equal("event_id", [eventId]), Query.equal("status", ["registered"]), Query.limit(1)] })
+    tables.listRows<ExamParticipant>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.examParticipants, queries: [Query.equal("event_id", [eventId]), Query.equal("status", ["registered", "invited"]), Query.limit(1)] })
   ]);
   if (event.status === "cancelled") return toExamEvent(event);
   if (event.status === "completed") throw new Error("exam_event_completed");
@@ -218,6 +220,7 @@ export async function addExamParticipant(actor: Profile, raw: unknown) {
     tables.listRows<Enrollment>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.enrollments, queries: [Query.equal("student_id", [input.studentId]), Query.equal("status", ["active"]), Query.limit(1)] })
   ]);
   const levelLabel = beltPolicy.level_label;
+  if (input.replyDueOn < saoPauloToday() || input.replyDueOn >= event.event_date.slice(0, 10)) throw new Error("exam_invite_deadline");
   if (["completed", "cancelled"].includes(event.status)) throw new Error("exam_event_closed");
   const enrollment = enrollments.rows[0];
   if (!enrollment) throw new Error("active_enrollment_required");
@@ -228,24 +231,20 @@ export async function addExamParticipant(actor: Profile, raw: unknown) {
   const now = new Date().toISOString();
   let participant: ExamParticipant;
   try {
-    participant = await tables.createRow<ExamParticipant>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.examParticipants, rowId: participantId, permissions: [], data: { event_id: event.$id, enrollment_id: enrollment.$id, student_id: student.$id, target_rank_key: input.targetRankKey, fee_cents: feeCents, status: "registered", created_at: now, updated_at: now } });
+    participant = await tables.createRow<ExamParticipant>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.examParticipants, rowId: participantId, permissions: [], data: { event_id: event.$id, enrollment_id: enrollment.$id, student_id: student.$id, target_rank_key: input.targetRankKey, fee_cents: feeCents, status: "invited", reply_due_on: input.replyDueOn, created_at: now, updated_at: now } });
   } catch (error) {
     if (!(error instanceof AppwriteException) || error.code !== 409) throw error;
     participant = await tables.getRow<ExamParticipant>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.examParticipants, rowId: participantId });
   }
-  if (participant.status === "cancelled") throw new Error("exam_participant_cancelled");
-  const charge = await createExamCharge({ enrollment, participantId: participant.$id, eventName: event.name, eventDate: event.event_date, amountCents: participant.fee_cents });
-  if (participant.charge_id !== charge.$id) participant = await tables.updateRow<ExamParticipant>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.examParticipants, rowId: participant.$id, data: { charge_id: charge.$id, updated_at: now } });
-  // Banca montada: com inscritos a data está confirmada (`registration_closed` = "confirmed" na visão de exame).
-  if (event.status === "planned") await tables.updateRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.events, rowId: event.$id, data: { status: "registration_closed", updated_at: now } });
-  invalidateTags(CACHE_TAGS.events, CACHE_TAGS.event(event.$id), CACHE_TAGS.exams(student.$id), CACHE_TAGS.billingCharges, CACHE_TAGS.charges(student.$id));
-  await writeAuditEvent("exam.participant.added", actor.account_id, "exam_participant", participant.$id, { charge_id: charge.$id });
+  if (participant.status !== "invited") throw new Error("exam_already_enrolled");
+  invalidateTags(CACHE_TAGS.events, CACHE_TAGS.event(event.$id), CACHE_TAGS.exams(student.$id));
+  await writeAuditEvent("exam.participant.invited", actor.account_id, "exam_participant", participant.$id, { reply_due_on: participant.reply_due_on });
   await notifyStudentEvent({
     studentId: student.$id,
     audience: "family",
-    title: "Inscrito no exame",
+    title: "Convite para exame de faixa",
     body: `${student.full_name} · ${isRankKey(participant.target_rank_key) ? rankShortLabel(participant.target_rank_key, levelLabel) : participant.target_rank_key} em ${formatBusinessDateBr(event.event_date)}.`,
-    dedupeKey: `exam-registered:${participant.$id}`,
+    dedupeKey: `exam-invited:${participant.$id}`,
     studentActionUrl: ROUTES.studentExams,
     guardianActionUrl: guardianExamsPath,
     actorAccountId: actor.account_id
@@ -258,6 +257,24 @@ export async function cancelExamParticipant(actor: Profile, participantId: strin
   const { tables, config } = createAppwriteAdminClient();
   const participant = await tables.getRow<ExamParticipant>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.examParticipants, rowId: participantId });
   if (participant.status === "cancelled") return participant;
+  if (participant.status === "invited") {
+    const transaction = await tables.createTransaction({ ttl: 60 });
+    const transactionId = transaction.$id;
+    try {
+      const current = await tables.getRow<ExamParticipant>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.examParticipants, rowId: participantId, transactionId });
+      if (current.status !== "invited") throw new Error("exam_invitation_changed");
+      await tables.updateRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.examParticipants, rowId: participantId, data: {
+        status: "cancelled", updated_at: new Date().toISOString()
+      }, transactionId });
+      await tables.updateTransaction({ transactionId, commit: true });
+    } catch (error) {
+      await tables.updateTransaction({ transactionId, rollback: true }).catch(() => undefined);
+      throw error;
+    }
+    invalidateTags(CACHE_TAGS.events, CACHE_TAGS.event(participant.event_id), CACHE_TAGS.exams(participant.student_id));
+    await writeAuditEvent("exam.invitation.cancelled", actor.account_id, "exam_participant", participantId, {});
+    return;
+  }
   if (participant.status !== "registered") throw new Error("exam_participant_already_graded");
   let financialDecision = decision;
   if (participant.charge_id) {
@@ -341,4 +358,58 @@ export async function recordExamResult(actor: Profile, raw: unknown) {
     actorAccountId: actor.account_id
   }).catch(() => undefined);
   return tables.getRow<ExamParticipant>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.examParticipants, rowId: participant.$id });
+}
+
+export async function respondToExamInvitation(actor: Profile, participantId: string, accept: boolean, profileId?: string) {
+  if (actor.role === "minor_student") throw new Error("guardian_required");
+  if (actor.role === "admin") throw new Error("student_access_denied");
+  const profile = await resolveStudentProfile(actor, profileId);
+  const { tables, config } = createAppwriteAdminClient();
+  const databaseId = config.databaseId;
+  const transaction = await tables.createTransaction({ ttl: 60 });
+  const transactionId = transaction.$id;
+  try {
+    const participant = await tables.getRow<ExamParticipant>({ databaseId, tableId: APPWRITE_IDS.tables.examParticipants, rowId: participantId, transactionId });
+    const student = await tables.getRow<Student>({ databaseId, tableId: APPWRITE_IDS.tables.students, rowId: participant.student_id, transactionId });
+    if (student.profile_id !== profile.$id) throw new Error("student_access_denied");
+    const sameResponse = accept ? participant.status === "registered" && Boolean(participant.charge_id) : participant.status === "declined";
+    if (sameResponse && participant.reply_due_on) {
+      await tables.updateTransaction({ transactionId, rollback: true });
+      return;
+    }
+    if (participant.status !== "invited" || !participant.reply_due_on || saoPauloToday() > participant.reply_due_on) throw new Error("exam_invitation_closed");
+    const event = await tables.getRow<Event>({ databaseId, tableId: APPWRITE_IDS.tables.events, rowId: participant.event_id, transactionId });
+    if (event.event_type !== "belt_exam" || ["completed", "cancelled"].includes(event.status)) throw new Error("exam_invitation_closed");
+    const now = new Date().toISOString();
+    let chargeId: string | undefined;
+    if (accept) {
+      const enrollment = await tables.getRow<Enrollment>({ databaseId, tableId: APPWRITE_IDS.tables.enrollments, rowId: participant.enrollment_id, transactionId });
+      if (enrollment.status !== "active") throw new Error("active_enrollment_required");
+      const charge = await createExamCharge({ enrollment, participantId, eventName: event.title, eventDate: event.starts_at, amountCents: participant.fee_cents, transactionId });
+      chargeId = charge.$id;
+      if (event.status === "registration_open") {
+        await tables.updateRow({ databaseId, tableId: APPWRITE_IDS.tables.events, rowId: event.$id, data: { status: "registration_closed", updated_at: now }, transactionId });
+      }
+    }
+    await tables.updateRow({ databaseId, tableId: APPWRITE_IDS.tables.examParticipants, rowId: participantId, data: {
+      status: accept ? "registered" : "declined", charge_id: chargeId, updated_at: now
+    }, transactionId });
+    await tables.createRow({ databaseId, tableId: APPWRITE_IDS.tables.auditEvents, rowId: ID.unique(), permissions: [], transactionId, data: {
+      actor_account_id: actor.account_id, event_type: accept ? "exam.invitation.accepted" : "exam.invitation.declined",
+      entity_type: "exam_participant", entity_id: participantId, created_at: now
+    } });
+    await tables.updateTransaction({ transactionId, commit: true });
+    invalidateTags(CACHE_TAGS.events, CACHE_TAGS.event(event.$id), CACHE_TAGS.exams(student.$id), CACHE_TAGS.billingCharges, CACHE_TAGS.charges(student.$id));
+    if (chargeId) {
+      await notifyStudentFinancial({
+        studentId: student.$id,
+        title: "Nova cobrança",
+        body: "Exame de faixa · " + event.title + " · " + formatBrl(participant.fee_cents) + " (vence " + formatBusinessDateBr(event.starts_at) + ")",
+        dedupeKey: "charge-created:" + chargeId
+      }).catch(() => undefined);
+    }
+  } catch (error) {
+    await tables.updateTransaction({ transactionId, rollback: true }).catch(() => undefined);
+    throw error;
+  }
 }

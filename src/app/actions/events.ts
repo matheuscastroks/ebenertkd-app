@@ -3,13 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ZodError } from "zod";
-import { cancelEvent, completeEvent, createEvent, setEventStatus } from "@/features/events/event-service";
+import { cancelEvent, completeEvent, createEvent, setEventStatus, updateSocialEventViability } from "@/features/events/event-service";
 import { eventErrorMessage } from "@/features/events/labels";
 import { safeEventReturnPath, withQuery } from "@/features/events/paths";
 import { parseWeightKgToGrams } from "@/features/events/schemas";
 import { approveRegistration, cancelRegistration, confirmInterest, registerForEvent, rejectRegistration, setCheckIn } from "@/features/events/registration-service";
 import { EVENT_STATUSES, type EventStatus } from "@/features/events/types";
 import { requireProfile } from "@/lib/auth/session";
+import { reaisToCents } from "@/lib/money";
 import { adminEventPath, ROUTES } from "@/lib/navigation/routes";
 
 function errorCode(error: unknown) {
@@ -77,6 +78,27 @@ export async function cancelEventAction(formData: FormData) {
 function str(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+export async function updateSocialEventViabilityAction(formData: FormData) {
+  const admin = await requireProfile("admin");
+  const eventId = str(formData, "event_id");
+  if (!eventId || eventId.length > 36) redirect(ROUTES.adminEvents);
+  const path = adminEventPath(eventId);
+  try {
+    const attendees = str(formData, "minimum_attendees");
+    const amount = str(formData, "minimum_raised");
+    await updateSocialEventViability(admin, eventId, {
+      minimumAttendees: attendees ? Number(attendees) : undefined,
+      minimumRaisedCents: amount ? reaisToCents(amount) : undefined,
+      decisionOn: str(formData, "decision_on")
+    });
+  } catch (error) {
+    const code = error instanceof ZodError ? "event_viability_invalid" : errorCode(error);
+    redirect(withQuery(path, { erro: code }));
+  }
+  revalidatePath(path);
+  redirect(withQuery(path, { ok: "viability" }));
 }
 
 /** Inscrição de aluno, dependente ou convidado. Qualquer perfil autenticado; o serviço decide quem pode agir sobre quem. */

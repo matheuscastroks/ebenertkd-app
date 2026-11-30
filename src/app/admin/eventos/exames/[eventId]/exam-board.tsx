@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, ChevronDown } from "@/components/ui/icons";
 import { cancelExamEventAction, cancelExamParticipantAction } from "@/app/actions/exams";
 import { AvatarGroup } from "@/components/shared/avatar-group";
 import { EmptyState } from "@/components/shared/empty-state";
+import { AdminExamStudyGuidance } from "@/features/exams/components/admin-study-guidance";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { ResponsiveDialog } from "@/components/shared/responsive-dialog";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -14,6 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { UserPlusIcon } from "@/components/ui/user-plus";
 import { ExamResultActions } from "@/features/billing/components/exam-result-actions";
 import { EnrollParticipantForm } from "@/features/exams/components/enroll-participant-form";
+import { examInvitationLabel, isExamParticipantEnrolled } from "@/features/exams/rules";
+import { saoPauloToday } from "@/lib/dates";
 import { examParticipantLabels, examParticipantTones } from "@/features/exams/labels";
 import { examTargetRanks, toPublicRank } from "@/features/academy/belt-rules";
 import { getBeltRanks, getPolicy } from "@/features/academy/config-service";
@@ -23,7 +26,7 @@ import { BeltBadge } from "@/features/students/components/belt-badge";
 import { studentPhotoUrl } from "@/features/students/photo-url";
 import { StudentAvatar } from "@/features/students/components/student-avatar";
 import { centsToReaisInput, formatBrl } from "@/lib/money";
-import { ROUTES } from "@/lib/navigation/routes";
+import { adminExamPath, ROUTES } from "@/lib/navigation/routes";
 
 /** Mesa da banca: candidatos e resultados, inscrição de alunos e cancelamento do exame. */
 export async function ExamBundleSections({ eventId }: { eventId: string }) {
@@ -75,13 +78,15 @@ export async function ExamBundleSections({ eventId }: { eventId: string }) {
       }),
     }));
 
-  const registeredCount = activeParticipants.filter(
+  const enrolledParticipants = activeParticipants.filter(({ participant }) => isExamParticipantEnrolled(participant));
+  const invitedCount = activeParticipants.filter(({ participant }) => participant.status === "invited").length;
+  const registeredCount = enrolledParticipants.filter(
     (row) => row.participant.status === "registered"
   ).length;
   const approvedCount = activeParticipants.filter(
     (row) => row.participant.status === "approved"
   ).length;
-  const projectedRevenueCents = activeParticipants.reduce(
+  const projectedRevenueCents = enrolledParticipants.reduce(
     (sum, row) => sum + row.participant.fee_cents,
     0
   );
@@ -101,11 +106,11 @@ export async function ExamBundleSections({ eventId }: { eventId: string }) {
         <div className="p-4 sm:px-5">
           <dt className="text-sm font-medium text-muted-foreground">Inscritos</dt>
           <dd className="mt-1 text-xl font-semibold tracking-tight tabular-nums text-foreground">
-            {activeParticipants.length}
+            {enrolledParticipants.length}
           </dd>
           <div className="mt-1.5">
             <AvatarGroup
-              people={activeParticipants.map(({ student, photoDocumentId }) => ({ name: student!.full_name, imageUrl: studentPhotoUrl(photoDocumentId) }))}
+              people={enrolledParticipants.map(({ student, photoDocumentId }) => ({ name: student!.full_name, imageUrl: studentPhotoUrl(photoDocumentId) }))}
               max={5}
               size="sm"
               surface="card"
@@ -154,16 +159,18 @@ export async function ExamBundleSections({ eventId }: { eventId: string }) {
             <p className="text-sm text-muted-foreground">
               {activeParticipants.length === 0
                 ? "Sem candidatos ativos"
-                : registeredCount > 0
+                : invitedCount > 0
+                  ? invitedCount + (invitedCount === 1 ? " convite enviado" : " convites enviados")
+                  : registeredCount > 0
                   ? `${registeredCount} ${registeredCount === 1 ? "candidato sem resultado" : "candidatos sem resultado"}`
-                  : "Todos os candidatos avaliados"}
+                  : (enrolledParticipants.length > 0 ? "Todos os candidatos avaliados" : "Sem inscrições confirmadas")}
             </p>
           </div>
 
           {activeParticipants.length === 0 ? (
             <EmptyState
-              title="Nenhum candidato inscrito"
-              description="Use Inscrever alunos, ao lado (abaixo, no celular)."
+              title="Nenhum candidato na banca"
+              description="Envie convites para alunos aptos a participar."
             />
           ) : (
             <div className="space-y-6">
@@ -184,6 +191,7 @@ export async function ExamBundleSections({ eventId }: { eventId: string }) {
                     {group.participants.map(
                       ({ participant, student, photoDocumentId, charge }) => {
                         const isRegistered = participant.status === "registered";
+                        const invitation = examInvitationLabel(participant.status, participant.reply_due_on, saoPauloToday());
                         const isApproved = participant.status === "approved";
                         const isFailed = participant.status === "failed";
                         const isAbsent = participant.status === "absent";
@@ -208,6 +216,7 @@ export async function ExamBundleSections({ eventId }: { eventId: string }) {
                                   <p className="min-w-0 text-sm font-medium text-foreground">
                                     {student!.full_name}
                                   </p>
+                                  {invitation ? <StatusBadge tone={isRegistered ? "success" : "neutral"}>{invitation}</StatusBadge> : null}
                                   {charge ? (
                                     <StatusBadge tone={paidLike ? "success" : "warning"}>
                                       {charge.status === "paid"
@@ -234,6 +243,13 @@ export async function ExamBundleSections({ eventId }: { eventId: string }) {
                               </div>
                             </div>
 
+                            {participant.status === "invited" && !eventClosed ? (
+                              <form action={cancelExamParticipantAction} className="flex justify-end">
+                                <input type="hidden" name="event_id" value={eventId} />
+                                <input type="hidden" name="participant_id" value={participant.$id} />
+                                <FormSubmitButton variant="outline" pendingLabel="Cancelando…">Cancelar convite</FormSubmitButton>
+                              </form>
+                            ) : null}
                             {isRegistered && !eventClosed ? (
                               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 sm:justify-end">
                                 {examDateReached ? (
@@ -394,7 +410,7 @@ export async function ExamBundleSections({ eventId }: { eventId: string }) {
                                   </AlertDialog>
                                 )}
                               </div>
-                            ) : (
+                            ) : invitation ? null : (
                               <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
                                 <StatusBadge tone={examParticipantTones[participant.status]}>
                                   {examParticipantLabels[participant.status]}
@@ -496,8 +512,8 @@ export async function ExamBundleSections({ eventId }: { eventId: string }) {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Cancelar {bundle.event.name}?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        {registeredCount > 0
-                          ? `O evento será marcado como cancelado e não receberá novas inscrições. ${registeredCount} ${registeredCount === 1 ? "candidato inscrito ainda precisa" : "candidatos inscritos ainda precisam"} ser tratados antes.`
+                        {registeredCount + invitedCount > 0
+                          ? `O evento será marcado como cancelado e não receberá novas inscrições. ${registeredCount + invitedCount} ${registeredCount + invitedCount === 1 ? "convite ou inscrição precisa ser resolvido" : "convites ou inscrições precisam ser resolvidos"} antes.`
                           : "O evento será marcado como cancelado e não receberá novas inscrições."}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
@@ -518,12 +534,23 @@ export async function ExamBundleSections({ eventId }: { eventId: string }) {
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-6 lg:col-span-4">
+          <AdminExamStudyGuidance event={bundle.event} />
+          {bundle.event.status !== "cancelled" ? (
+            <Card>
+              <CardHeader><CardTitle className="text-base">Pedidos de faixa</CardTitle></CardHeader>
+              <CardContent>
+                <Button asChild variant="outline">
+                  <Link href={adminExamPath(eventId) + "/pedidos-de-faixa"}>Conferir pedidos de faixa</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ) : null}
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base font-semibold">Inscrever alunos</CardTitle>
+              <CardTitle className="text-base font-semibold">Convidar alunos</CardTitle>
               <CardDescription>
                 {eventClosed
-                  ? "Inscrições encerradas."
+                  ? "Convites encerrados."
                   : `${eligibleStudents.length} ${eligibleStudents.length === 1 ? "aluno ativo pode" : "alunos ativos podem"} subir de faixa. Taxa padrão ${formatBrl(bundle.event.default_fee_cents)}.`}
               </CardDescription>
               <Link
@@ -571,11 +598,11 @@ export async function ExamBundleSections({ eventId }: { eventId: string }) {
                               disabled={eventClosed}
                             >
                               <UserPlusIcon className="size-3.5" aria-hidden="true" />
-                              Inscrever
+                              Convidar
                             </Button>
                           }
-                          title={`Inscrever ${student!.full_name}`}
-                          description="Escolha a graduação pretendida e confirme a cobrança individual no financeiro do aluno."
+                          title={`Convidar ${student!.full_name}`}
+                          description="Escolha a graduação pretendida e informe a taxa que será gerada quando o convite for aceito."
                         >
                           <EnrollParticipantForm
                             eventId={eventId}

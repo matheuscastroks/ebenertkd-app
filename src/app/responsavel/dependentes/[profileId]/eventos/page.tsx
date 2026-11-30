@@ -12,7 +12,7 @@ import { requireCapability } from "@/lib/auth/session";
 import { toClientData } from "@/lib/client-data";
 import { guardianBillingPath, guardianEnrollmentPath, guardianEventsPath, guardianExamsPath } from "@/lib/navigation/routes";
 
-async function DependentEventsContent({ guardian, profileId }: { guardian: Profile; profileId: string }) {
+async function DependentEventsContent({ guardian, profileId, shared }: { guardian: Profile; profileId: string; shared?: string }) {
   const data = await getStudentEvents(guardian, profileId);
   return (
     <StudentEventsView
@@ -24,14 +24,14 @@ async function DependentEventsContent({ guardian, profileId }: { guardian: Profi
       enrollmentHref={guardianEnrollmentPath(profileId)}
       showFinancial={data.showFinancial}
       viewer={{ kind: "guardian", dependentName: data.profile.full_name }}
-      open={toClientData(data.open)}
-      upcoming={toClientData(data.upcoming)}
-      past={toClientData(data.past)}
+      open={toClientData(shared ? data.open.filter(({ event }) => event.$id === shared) : data.open)}
+      upcoming={toClientData(shared ? data.upcoming.filter(({ event }) => event.$id === shared) : data.upcoming)}
+      past={toClientData(shared ? data.past.filter(({ event }) => event.$id === shared) : data.past)}
     />
   );
 }
 
-export default async function DependentEventsPage({ params, searchParams }: { params: Promise<{ profileId: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
+export default async function DependentEventsPage({ params, searchParams }: { params: Promise<{ profileId: string }>; searchParams: Promise<{ ok?: string; erro?: string; compartilhado?: string }> }) {
   const [guardian, { profileId }, query] = await Promise.all([requireCapability("guardian"), params, searchParams]);
 
   return (
@@ -43,7 +43,7 @@ export default async function DependentEventsPage({ params, searchParams }: { pa
       <DependentContext guardian={guardian} profileId={profileId} section="eventos" />
       <EventFeedback ok={query.ok} erro={query.erro} />
       <Suspense fallback={<InlineRowsSkeleton rows={3} label="Carregando eventos…" />}>
-        <DependentEventsContent guardian={guardian} profileId={profileId} />
+        <DependentEventsContent guardian={guardian} profileId={profileId} shared={query.compartilhado} />
       </Suspense>
     </PortalShell>
   );

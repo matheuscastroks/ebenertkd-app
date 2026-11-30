@@ -1,5 +1,9 @@
+import Link from "next/link";
 import { cache, Suspense } from "react";
 import { ExamBundleSections } from "./exam-board";
+import { Button } from "@/components/ui/button";
+import { CopySharedLink } from "@/components/shared/copy-shared-link";
+import { sharedPath } from "@/lib/navigation/shared-links";
 import { PortalShell } from "@/components/dashboard/portal-shell";
 import { OperationToast } from "@/components/shared/operation-toast";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -7,7 +11,7 @@ import { InlineRowsSkeleton, InlineValueSkeleton } from "@/components/skeletons"
 import { examEventLabels, examEventTones, formatExamDate } from "@/features/exams/labels";
 import { getExamEvent } from "@/features/exams/service";
 import { requireProfile } from "@/lib/auth/session";
-import { ROUTES } from "@/lib/navigation/routes";
+import { eventAlbumPath, ROUTES } from "@/lib/navigation/routes";
 
 const loadExamEvent = cache((eventId: string) => getExamEvent(eventId));
 
@@ -41,7 +45,7 @@ export default async function ExamDetailPage({
   searchParams,
 }: {
   params: Promise<{ eventId: string }>;
-  searchParams: Promise<{ added?: string; graded?: string; cancelled?: string; error?: string }>;
+  searchParams: Promise<{ added?: string; graded?: string; cancelled?: string; error?: string; study?: string }>;
 }) {
   const [admin, { eventId }, query] = await Promise.all([
     requireProfile("admin"),
@@ -50,7 +54,7 @@ export default async function ExamDetailPage({
   ]);
 
   const notice = query.added
-    ? "Aluno inscrito na banca e cobrança gerada com sucesso."
+    ? "Convite enviado. A cobrança será gerada após o aceite."
     : query.graded
       ? "Resultado registrado e graduação atualizada."
       : query.cancelled
@@ -78,6 +82,14 @@ export default async function ExamDetailPage({
       }
     >
       <div className="w-full min-w-0 space-y-6">
+        <div className="flex flex-wrap gap-2">
+          <CopySharedLink path={sharedPath("exame", eventId)} label="Copiar link do exame" />
+          <CopySharedLink path={sharedPath("pagamento", eventId)} label="Copiar link de pagamento" />
+          <Button asChild variant="outline"><Link href={eventAlbumPath(eventId)}>Álbum</Link></Button>
+          <Button asChild variant="outline"><Link href={"/admin/eventos/exames/certificados?event=" + encodeURIComponent(eventId)}>Certificados desta banca</Link></Button>
+        </div>
+        {query.study === "saved" ? <OperationToast tone="success" title="Orientações publicadas" clearParams={["study"]} /> : null}
+        {query.study === "error" ? <OperationToast tone="error" title="Não foi possível publicar as orientações" description="Confira o conteúdo e a revisão atual da banca antes de tentar novamente." clearParams={["study"]} /> : null}
         {notice ? (
           <OperationToast
             tone="success"

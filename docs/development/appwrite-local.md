@@ -38,6 +38,12 @@ Esse limite é compartilhado por todas as distribuições WSL2 e pelo Docker.
 interrompe sem remover os dados; `npm run appwrite:local:status` mostra seu estado.
 Os dados ficam em volumes Docker. Não use `down -v` se quiser preservá-los.
 
+O álbum usa o bucket privado `event-media` com limite de 50 MiB. Em instalações
+locais anteriores, ajuste `_APP_STORAGE_LIMIT=52428800` em `.local/appwrite/.env`
+e execute `npm run appwrite:local:up` para recriar os containers com o novo teto,
+preservando os volumes. Depois execute o setup de infraestrutura. Antes de aplicar
+o schema ao Cloud, confirme que o projeto aceita arquivos de 52.428.800 bytes.
+
 ## Recriar em outra máquina Windows
 
 Requisitos: Docker Desktop com WSL2, pelo menos 4 GB disponíveis para o Docker

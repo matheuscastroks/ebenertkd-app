@@ -1,6 +1,7 @@
 export const APPWRITE_IDS = {
   database: "ebenertkd",
   bucket: "private-files",
+  eventMediaBucket: "event-media",
   tables: {
     profiles: "profiles",
     guardianStudentLinks: "guardian_student_links",
@@ -46,7 +47,9 @@ export const APPWRITE_IDS = {
     eventRegistrations: "event_registrations",
     eventRegistrationDocuments: "event_registration_documents",
     eventResults: "event_results",
-    studentBadges: "student_badges"
+    studentBadges: "student_badges",
+    academyItems: "academy_items",
+    eventMedia: "event_media"
   },
   functions: {
     dailyOperations: "daily-operations",

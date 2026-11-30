@@ -20,6 +20,18 @@ function pageRoutes(area: string) {
 const toPath = (route: string) => route.replace(/\[[^\]]+\]/g, "x");
 
 describe("navigationForProfile (Seção → Segmento → Pilha)", () => {
+  it("oferece certificados nos menus de Faixa e Eventos", () => {
+    for (const role of ["adult_student", "minor_student"] as const) {
+      expect(nav(role).find(item => item.label === "Faixa")?.segments).toContainEqual({ label: "Certificados", href: "/certificados" });
+    }
+    expect(nav("admin").find(item => item.label === "Eventos")?.segments).toContainEqual({ label: "Certificados", href: "/admin/eventos/exames/certificados" });
+  });
+
+  it("mantém o álbum dentro da seção de eventos ou família", () => {
+    for (const role of ["admin", "adult_student", "minor_student", "guardian"] as const) {
+      expect(resolveNavLocation(nav(role), "/eventos/event-id/album").section?.label).toBe(role === "guardian" ? "Família" : "Eventos");
+    }
+  });
   it("keeps the sidebar at one level with at most eight sections", () => {
     for (const [role, capabilities] of [["admin", ["admin"]], ["guardian", ["guardian"]], ["minor_student", []], ["adult_student", ["guardian"]]] as const) {
       const items = sidebar(nav(role, [...capabilities]));
@@ -69,7 +81,7 @@ describe("navigationForProfile (Seção → Segmento → Pilha)", () => {
   });
 
   it("points every section and segment to a real page", () => {
-    const routes = new Set([...pageRoutes("admin"), ...pageRoutes("aluno"), ...pageRoutes("responsavel")]);
+    const routes = new Set(pageRoutes(""));
     for (const role of ["admin", "guardian", "minor_student", "adult_student"] as const) {
       for (const item of sidebar(nav(role, ["guardian"]))) {
         for (const href of [item.href, ...(item.segments ?? []).map((segment) => segment.href)]) {

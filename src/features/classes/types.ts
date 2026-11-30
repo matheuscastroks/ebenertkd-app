@@ -32,6 +32,8 @@ export type Lesson = Models.Row & {
   lesson_date: string;
   start_time: string;
   end_time: string;
+  original_start_time?: string | null;
+  location_override?: string | null;
   lesson_type: "regular" | "makeup";
   status: "open" | "completed" | "cancelled";
   created_by_account_id: string;

@@ -100,11 +100,11 @@ export function CheckInCard({ state }: { state: StudentCheckInState }) {
           {recordCopy ? <StatusBadge tone={recordCopy.tone}>{recordCopy.label}</StatusBadge> : null}
         </div>
         <div className="space-y-2">
-          <p className="flex items-center gap-2 text-base font-semibold tabular-nums"><Clock className="size-4 text-muted-foreground" aria-hidden="true" />Hoje · {slot.startTime} às {slot.endTime}</p>
-          <p className="flex min-w-0 items-start gap-1.5 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2 text-base font-semibold tabular-nums"><Clock className="size-4 text-muted-foreground" aria-hidden="true" /><span>Hoje · {slot.startTime} às {slot.endTime}</span></div>
+          <div className="flex min-w-0 items-start gap-1.5 text-sm text-muted-foreground">
             <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 break-words">{state.location || "Local a confirmar"}</span>
-          </p>
+          </div>
         </div>
         <p className="text-sm font-medium">{state.className}</p>
         {record?.status === "excused" && record.justification ? <p className="text-sm text-muted-foreground break-words">Motivo: {record.justification}</p> : null}

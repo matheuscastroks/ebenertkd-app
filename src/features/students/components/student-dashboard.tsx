@@ -5,7 +5,7 @@ import type { Profile } from "@/features/auth/types";
 import { listChargesForStudent } from "@/features/billing/charge-service";
 import { getAttendanceHistory } from "@/features/classes/attendance-history-service";
 import { getTrainingClass } from "@/features/classes/service";
-import { getNextClassSchedule } from "@/features/classes/schedule";
+import { loadNextTraining } from "@/features/classes/lesson-service";
 import { formatNextTraining } from "@/features/families/next-training";
 import { listStudentContracts } from "@/features/contracts/contract-service";
 import { buildPendencies, primaryPendency } from "@/features/families/pendencies";
@@ -34,7 +34,7 @@ export async function StudentDashboardDynamic({ profile, minor, footer }: { prof
     getPolicy("compliance"),
   ]);
   const parqAssessment = student?.$id ? evaluateParqStatus(latestParq, saoPauloToday(), compliancePolicy) : null;
-  const next = trainingClass ? getNextClassSchedule(trainingClass) : null;
+  const next = trainingClass ? await loadNextTraining(trainingClass) : null;
   const pendencies = buildPendencies({
     studentStatus: student?.status,
     charges,
@@ -71,7 +71,7 @@ export async function StudentDashboardDynamic({ profile, minor, footer }: { prof
         <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatNextTraining(next)}</p>
         <p className="text-sm text-muted-foreground">
           {trainingClass || student?.training_class
-            ? `${trainingClass?.name ?? student?.training_class} · ${trainingClass?.location || "Local não informado"}`
+            ? `${trainingClass?.name ?? student?.training_class} · ${next?.location || trainingClass?.location || "Local não informado"}`
             : "A turma é definida pelo professor ao aprovar a matrícula."}
         </p>
       </div>

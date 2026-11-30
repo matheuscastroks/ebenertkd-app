@@ -35,10 +35,14 @@ export function mergeAgendaTraining(sessions: UpcomingTrainingSession[], entries
     const date = lesson.lesson_date.slice(0, 10);
     const className = trainingClass?.name ?? "Treino";
     const weekday = DAY_INDEX_TO_WEEKDAY[new Date(`${date}T12:00:00Z`).getUTCDay()];
+    if (lesson.original_start_time && lesson.original_start_time !== lesson.start_time) {
+      const originalKey = key(date, lesson.original_start_time, lesson.training_class_id);
+      if (result.get(originalKey)?.id.startsWith("projected-")) result.delete(originalKey);
+    }
     result.set(key(date, lesson.start_time, lesson.training_class_id), {
       id: lesson.$id, date, weekday, classId: lesson.training_class_id,
       startTime: lesson.start_time, endTime: lesson.end_time,
-      className, location: trainingClass?.location ?? null, kind: lesson.lesson_type,
+      className, location: lesson.location_override ?? trainingClass?.location ?? null, kind: lesson.lesson_type,
       status: attendanceCalendarStatus(lesson, record?.status)
     });
   }

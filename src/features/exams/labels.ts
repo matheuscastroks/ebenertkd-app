@@ -17,6 +17,8 @@ export const examEventTones: Record<ExamEvent["status"], StatusTone> = {
 };
 
 export const examParticipantLabels: Record<ExamParticipant["status"], string> = {
+  invited: "Aguardando resposta",
+  declined: "Convite recusado",
   registered: "Inscrito",
   approved: "Aprovado",
   failed: "Reprovado",
@@ -25,6 +27,8 @@ export const examParticipantLabels: Record<ExamParticipant["status"], string> = 
 };
 
 export const examParticipantTones: Record<ExamParticipant["status"], StatusTone> = {
+  invited: "warning",
+  declined: "neutral",
   registered: "info",
   approved: "success",
   failed: "danger",

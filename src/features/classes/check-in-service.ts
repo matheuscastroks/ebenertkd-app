@@ -157,11 +157,11 @@ export async function getStudentCheckInState(actor: Profile, now = new Date()): 
   return {
     slot: current.slot,
     className: context.trainingClass.name,
-    location: context.trainingClass.location ?? null,
+    location: current.lesson?.location_override ?? context.trainingClass.location ?? null,
     phase: checkInPhase(current.slot, now),
     opensAt: window.opensAt.toISOString(),
     closesAt: window.closesAt.toISOString(),
-    placeConfigured: resolveCheckInPlace(context.trainingClass.location, locations) !== null,
+    placeConfigured: resolveCheckInPlace(current.lesson?.location_override ?? context.trainingClass.location, locations) !== null,
     record: toView(record)
   };
 }
@@ -228,7 +228,7 @@ export async function checkInStudent(actor: Profile, raw: unknown, now = new Dat
   const input = parsed.data;
   const { context, session, phase } = await resolveTarget(actor, input, now);
   if (!canCheckIn(phase)) throw new CheckInError("check_in_not_open");
-  const place = resolveCheckInPlace(context.trainingClass.location, await listLocations());
+  const place = resolveCheckInPlace(session.lesson?.location_override ?? context.trainingClass.location, await listLocations());
   if (!place) throw new CheckInError("check_in_location_missing");
   const result = evaluateCheckIn({ latitude: input.latitude, longitude: input.longitude }, place);
   if (!result.inside) throw new CheckInError("check_in_out_of_range", { distanceM: result.distanceM, radiusM: result.radiusM });

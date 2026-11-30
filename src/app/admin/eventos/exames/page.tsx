@@ -232,6 +232,7 @@ export default async function ExamsPage({
       }
     >
       <div className="w-full min-w-0 space-y-6">
+        <Button asChild variant="outline"><Link href="/admin/eventos/exames/certificados">Certificados de graduação</Link></Button>
         {query.cancelled ? (
           <OperationToast
             tone="success"

@@ -68,7 +68,7 @@ export function loadEligibilityDataset() {
         listAllRows<Charge>(APPWRITE_IDS.tables.charges),
         listAllRows<Event>(APPWRITE_IDS.tables.events, [Query.equal("event_type", ["belt_exam"])]).then((rows): ExamEvent[] => rows.map(toExamEvent)),
         listAllRows<ExamParticipant>(APPWRITE_IDS.tables.examParticipants, [
-          Query.equal("status", ["registered"]),
+          Query.equal("status", ["registered", "invited"]),
         ]),
         listAllRows<StudentDocument>(APPWRITE_IDS.tables.studentDocuments, [
           Query.equal("document_type", ["profile_photo"]),

@@ -4,12 +4,12 @@ import { ID, Query } from "node-appwrite";
 import type { Profile } from "@/features/auth/types";
 import { writeAuditEvent } from "@/features/auth/service";
 import { cancelUnpaidEventCharge } from "@/features/billing/charge-service";
-import type { Charge } from "@/features/billing/types";
-import { saoPauloInstant } from "@/features/events/dates";
+import type { Charge, Payment } from "@/features/billing/types";
+import { eventDayKey, saoPauloInstant } from "@/features/events/dates";
 import { seatsTaken, type SeatedRegistration } from "@/features/events/rules/capacity-rules";
 import { eventChargeCancellation } from "@/features/events/rules/pricing-rules";
 import { assertEventTransition, holdsSeat, isActiveRegistration, isEventTerminal } from "@/features/events/rules/status-rules";
-import { cancelEventSchema, eventInputSchema } from "@/features/events/schemas";
+import { cancelEventSchema, eventInputSchema, socialEventViabilitySchema, validateSocialEventViability } from "@/features/events/schemas";
 import { DEADLINE_KIND_LABEL } from "@/features/events/rules/deadline-rules";
 import type { Event, EventDeadline, EventOption, EventRegistration, EventStatus, EventType } from "@/features/events/types";
 import type { ExamParticipant } from "@/features/exams/types";
@@ -18,6 +18,8 @@ import { awardBadges } from "@/features/students/badge-service";
 import { getStudentPreviews } from "@/features/students/people-preview";
 import type { PersonPreview } from "@/features/students/photo-url";
 import type { Student } from "@/features/students/types";
+import { socialEventProgress } from "@/features/events/social-event-viability";
+import { listAllRows } from "@/lib/appwrite/all-rows";
 import { APPWRITE_IDS } from "@/lib/appwrite/ids";
 import { createAppwriteAdminClient } from "@/lib/appwrite/server";
 import { cachedRead } from "@/lib/cache/cached-read";
@@ -42,6 +44,7 @@ export function invalidateEventTags(eventId: string, studentId?: string | null) 
 export async function createEvent(actor: Profile, raw: unknown) {
   if (actor.role !== "admin") throw new Error("admin_required");
   const input = eventInputSchema.parse(raw);
+  if (input.viability) validateSocialEventViability(input.viability, input.startsDate, input.capacity);
   const { tables, config } = createAppwriteAdminClient();
   const databaseId = config.databaseId;
   const now = new Date().toISOString();
@@ -71,6 +74,9 @@ export async function createEvent(actor: Profile, raw: unknown) {
       capacity: input.capacity,
       max_companions: input.maxCompanions,
       companion_price_cents: input.maxCompanions > 0 ? input.companionPriceCents : undefined,
+      minimum_attendees: input.viability?.minimumAttendees,
+      minimum_raised_cents: input.viability?.minimumRaisedCents,
+      decision_on: input.viability?.decisionOn,
       age_cutoff: input.ageCutoff,
       external_url: input.externalUrl,
       created_by_account_id: actor.account_id,
@@ -194,6 +200,7 @@ export type EventBundle = {
   options: EventOption[];
   rows: EventRegistrationRow[];
   seatsTaken: number;
+  viability?: ReturnType<typeof socialEventProgress>;
 };
 
 /** Detalhe do evento para o professor (nomes, opções, cobranças). */
@@ -228,9 +235,42 @@ export function getEventBundle(eventId: string) {
         imageUrl: registration.student_id ? previews.get(registration.student_id)?.imageUrl : undefined,
         charge: registration.charge_id ? chargeById.get(registration.charge_id) : undefined
       }));
-      return { event, options: options.rows, rows, seatsTaken: seatsTaken(registrations.rows.map(toSeated)) };
+      const viability = event.event_type === "social" ? await getSocialEventProgress(event, rows) : undefined;
+      return { event, options: options.rows, rows, seatsTaken: seatsTaken(registrations.rows.map(toSeated)), viability };
     }
   );
+}
+
+async function getSocialEventProgress(event: Event, rows: EventRegistrationRow[]) {
+  const paidChargeIds = [...new Set(rows.flatMap(({ charge }) => charge?.status === "paid" ? [charge.$id] : []))];
+  const groups = Array.from({ length: Math.ceil(paidChargeIds.length / 50) }, (_, index) => paidChargeIds.slice(index * 50, (index + 1) * 50));
+  const payments = (await Promise.all(groups.map((ids) => listAllRows<Payment>(APPWRITE_IDS.tables.payments, [
+    Query.equal("charge_id", ids),
+    Query.equal("status", ["confirmed"])
+  ])))).flat();
+  return socialEventProgress(event, rows, payments);
+}
+
+export async function updateSocialEventViability(actor: Profile, eventId: string, raw: unknown) {
+  if (actor.role !== "admin") throw new Error("admin_required");
+  const goals = socialEventViabilitySchema.parse(raw);
+  const { tables, config } = createAppwriteAdminClient();
+  const databaseId = config.databaseId;
+  const tableId = APPWRITE_IDS.tables.events;
+  const event = await tables.getRow<Event>({ databaseId, tableId, rowId: eventId });
+  if (event.event_type !== "social") throw new Error("event_not_social");
+  if (isEventTerminal(event.status)) throw new Error("event_terminal");
+  validateSocialEventViability(goals, eventDayKey(event.starts_at), event.capacity);
+
+  const data = {
+    minimum_attendees: goals.minimumAttendees ?? null,
+    minimum_raised_cents: goals.minimumRaisedCents ?? null,
+    decision_on: goals.decisionOn ?? null,
+    updated_at: new Date().toISOString()
+  };
+  await tables.updateRow({ databaseId, tableId, rowId: eventId, data });
+  invalidateEventTags(eventId);
+  await writeAuditEvent("event.viability_updated", actor.account_id, "event", eventId, data);
 }
 
 /** Abertura e encerramento das inscrições, publicação e volta para rascunho. Exames têm ciclo próprio. */

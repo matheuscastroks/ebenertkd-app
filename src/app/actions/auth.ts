@@ -24,6 +24,7 @@ import {
 import { resolveDashboardPath } from "@/lib/auth/auth-utils";
 import { APPWRITE_SESSION_COOKIE } from "@/lib/appwrite/ids";
 import { ROUTES } from "@/lib/navigation/routes";
+import { normalizeSharedPath } from "@/lib/navigation/shared-links";
 import { appwriteSessionCookie, createAppwriteSessionClient } from "@/lib/appwrite/session";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { revokePushSubscription } from "@/features/notifications/push-service";
@@ -37,29 +38,35 @@ async function persistSession(secret: string, expire: string) {
   (await cookies()).set(cookie.name, secret, cookie.options);
 }
 
-async function redirectForCurrentProfile() {
+async function redirectForCurrentProfile(returnPath: string | null) {
   const profile = await getCurrentProfile();
   if (profile?.role === "admin") {
     await writeAuditEvent("auth.admin.login", profile.account_id, "profile", profile.$id).catch(() => undefined);
   }
-  redirect(profile ? resolveDashboardPath(profile.role) : "/?error=account_unavailable");
+  redirect(profile ? returnPath ?? resolveDashboardPath(profile.role) : "/?error=account_unavailable" + sharedLoginQuery(returnPath));
+}
+
+function sharedLoginQuery(path: string | null) {
+  return path ? "&continuar=" + encodeURIComponent(path) : "";
 }
 
 export async function loginAdultAction(formData: FormData) {
+  const returnPath = normalizeSharedPath(formData.get("continuar"));
   const parsed = adultLoginSchema.safeParse({ email: formData.get("email"), password: formData.get("password") });
-  if (!parsed.success) redirect(`/?error=invalid_credentials&context=adult&message=${genericLoginError}`);
+  if (!parsed.success) redirect(`/?error=invalid_credentials&context=adult&message=${genericLoginError}${sharedLoginQuery(returnPath)}`);
   try {
     const session = await createEmailSession(parsed.data.email, parsed.data.password);
     await persistSession(session.secret, session.expire);
   } catch {
-    redirect(`/?error=invalid_credentials&context=adult&message=${genericLoginError}`);
+    redirect(`/?error=invalid_credentials&context=adult&message=${genericLoginError}${sharedLoginQuery(returnPath)}`);
   }
-  await redirectForCurrentProfile();
+  await redirectForCurrentProfile(returnPath);
 }
 
 export async function loginMinorAction(formData: FormData) {
+  const returnPath = normalizeSharedPath(formData.get("continuar"));
   const parsed = minorLoginSchema.safeParse({ username: formData.get("username"), password: formData.get("password") });
-  if (!parsed.success) redirect(`/?error=invalid_credentials&context=minor&message=${genericLoginError}`);
+  if (!parsed.success) redirect(`/?error=invalid_credentials&context=minor&message=${genericLoginError}${sharedLoginQuery(returnPath)}`);
   try {
     const requestHeaders = await headers();
     const ip = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
@@ -70,9 +77,9 @@ export async function loginMinorAction(formData: FormData) {
     await persistSession(session.secret, session.expire);
     clearMinorLoginAttempts(attemptKey);
   } catch {
-    redirect(`/?error=invalid_credentials&context=minor&message=${genericLoginError}`);
+    redirect(`/?error=invalid_credentials&context=minor&message=${genericLoginError}${sharedLoginQuery(returnPath)}`);
   }
-  await redirectForCurrentProfile();
+  await redirectForCurrentProfile(returnPath);
 }
 
 export async function promoteMinorAction(formData: FormData) {
@@ -106,19 +113,20 @@ export async function promoteMinorAction(formData: FormData) {
 }
 
 export async function registerAdultAction(formData: FormData) {
+  const returnPath = normalizeSharedPath(formData.get("continuar"));
   const parsed = adultRegistrationSchema.safeParse({
     fullName: formData.get("full_name"),
     email: formData.get("email"),
     password: formData.get("password"),
     accountType: formData.get("account_type")
   });
-  if (!parsed.success) redirect("/?error=registration_invalid&context=cadastro");
+  if (!parsed.success) redirect("/?error=registration_invalid&context=cadastro" + sharedLoginQuery(returnPath));
   try {
     await createAdultAccount(parsed.data);
   } catch {
-    redirect("/?error=registration_failed&context=cadastro");
+    redirect("/?error=registration_failed&context=cadastro" + sharedLoginQuery(returnPath));
   }
-  redirect("/?registered=1&context=cadastro");
+  redirect("/?registered=1&context=cadastro" + sharedLoginQuery(returnPath));
 }
 
 export async function requestRecoveryAction(formData: FormData) {

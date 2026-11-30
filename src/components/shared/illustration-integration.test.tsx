@@ -82,3 +82,6 @@ describe("illustration integration", () => {
     expect(markup).toContain("event-seminar.webp");
   });
 });
+
+vi.mock("@/app/actions/exams", () => ({ respondToExamInvitationAction: vi.fn() }));
+vi.mock("@/app/actions/exam-belt-orders", () => ({ saveExamBeltOrderAction: vi.fn() }));

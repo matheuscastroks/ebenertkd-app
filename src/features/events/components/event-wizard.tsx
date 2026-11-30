@@ -82,6 +82,9 @@ export function EventWizard({ locations }: { locations: TrainingLocation[] }) {
   const [capacity, setCapacity] = useState("");
   const [maxCompanions, setMaxCompanions] = useState("0");
   const [companionPrice, setCompanionPrice] = useState("");
+  const [minimumAttendees, setMinimumAttendees] = useState("");
+  const [minimumRaised, setMinimumRaised] = useState("");
+  const [decisionOn, setDecisionOn] = useState("");
   const [birthYear, setBirthYear] = useState(true);
   const [publish, setPublish] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -98,6 +101,8 @@ export function EventWizard({ locations }: { locations: TrainingLocation[] }) {
   const [presetFee, setPresetFee] = useState("");
   const [presetMinRank, setPresetMinRank] = useState("none");
   const championship = type === "championship";
+  const social = type === "social";
+  const minimumRaisedCents = moneyToCents(minimumRaised);
 
   function chooseType(next: EventType) {
     setType(next);
@@ -142,6 +147,13 @@ export function EventWizard({ locations }: { locations: TrainingLocation[] }) {
     if (target >= 2 && opensDate && closesDate && closesDate < opensDate) return "O encerramento das inscrições não pode ser antes da abertura.";
     if (target >= 3 && (options.length === 0 || options.some((option) => option.label.trim().length < 2 || moneyToCents(option.price) === null || moneyToCents(option.federationFee) === null))) return championship ? "Gere ou cadastre ao menos uma categoria e confira os valores." : "Preencha o nome e um valor válido em todas as opções.";
     if (target >= 4 && (moneyToCents(companionPrice) === null || (capacity && Number(capacity) < 1))) return "Revise a capacidade e o valor dos acompanhantes.";
+    if (target >= 4 && social) {
+      if (minimumAttendees && (!Number.isSafeInteger(Number(minimumAttendees)) || Number(minimumAttendees) < 1)) return "Informe um mínimo de pessoas válido.";
+      if (minimumAttendees && capacity && Number(minimumAttendees) > Number(capacity)) return "A meta de pessoas precisa caber no limite de vagas.";
+      if (minimumRaised.trim() && !minimumRaisedCents) return "Informe uma meta de arrecadação válida.";
+      if (Boolean(decisionOn) !== Boolean(minimumAttendees || minimumRaisedCents)) return "Informe uma data de decisão e ao menos uma meta.";
+      if (decisionOn && decisionOn > date) return "A decisão precisa ocorrer até o dia do evento.";
+    }
     return null;
   }
 
@@ -186,6 +198,11 @@ export function EventWizard({ locations }: { locations: TrainingLocation[] }) {
       capacity: capacity ? Number(capacity) : undefined,
       maxCompanions: companions,
       companionPriceCents: companions > 0 ? (moneyToCents(companionPrice) ?? 0) : 0,
+      viability: social && decisionOn ? {
+        minimumAttendees: minimumAttendees ? Number(minimumAttendees) : undefined,
+        minimumRaisedCents: minimumRaisedCents || undefined,
+        decisionOn
+      } : undefined,
       ageCutoff: birthYear ? "birth_year" : "event_date",
       options: options.map((option) => ({ label: option.label.trim(), priceCents: moneyToCents(option.price) ?? 0, federationFeeCents: moneyToCents(option.federationFee) ?? 0, capacity: option.capacity ? Number(option.capacity) : undefined, modality: option.modality, eligibility: option.eligibility })),
       publish
@@ -460,6 +477,21 @@ export function EventWizard({ locations }: { locations: TrainingLocation[] }) {
             </div>
             </>
           ) : null}
+            {social ? (
+              <fieldset className="grid gap-3 rounded-lg border border-border p-3 sm:col-span-2 sm:grid-cols-3">
+                <legend className="px-1 text-sm font-medium">Viabilidade do evento</legend>
+                <p className="text-sm text-muted-foreground sm:col-span-3">Opcional. Informe uma meta de pessoas, de arrecadação ou ambas e a data de decisão.</p>
+                <Field>
+                  <FieldLabel htmlFor="event-minimum-attendees">Mínimo de pessoas</FieldLabel>
+                  <Input id="event-minimum-attendees" value={minimumAttendees} onChange={(event) => setMinimumAttendees(event.target.value.replace(/\D/g, ""))} inputMode="numeric" />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="event-minimum-raised">Meta em reais</FieldLabel>
+                  <Input id="event-minimum-raised" value={minimumRaised} onChange={(event) => setMinimumRaised(event.target.value)} inputMode="decimal" />
+                </Field>
+                <DateField id="event-decision-on" name="decision_on" label="Data de decisão" defaultValue={decisionOn} onValueChange={setDecisionOn} />
+              </fieldset>
+            ) : null}
             <div className="flex items-start justify-between gap-3 rounded-lg border border-border p-3 sm:col-span-2">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1">
@@ -503,6 +535,16 @@ export function EventWizard({ locations }: { locations: TrainingLocation[] }) {
                 <dt className="text-muted-foreground">Vagas</dt>
                 <dd className="font-medium">{capacity || "Sem limite"}</dd>
               </div>
+              {social && decisionOn ? (
+                <div className="sm:col-span-2">
+                  <dt className="text-muted-foreground">Viabilidade</dt>
+                  <dd className="font-medium">
+                    {minimumAttendees ? minimumAttendees + " pessoas · " : ""}
+                    {minimumRaisedCents ? formatBrl(minimumRaisedCents) + " · " : ""}
+                    Decidir até {decisionOn.split("-").reverse().join("/")}
+                  </dd>
+                </div>
+              ) : null}
               <div className="sm:col-span-2">
                 <dt className="text-muted-foreground">Opções</dt>
                 <dd className="font-medium">{options.map((option) => `${option.label || "—"} (${moneyToCents(option.price) ? formatBrl(moneyToCents(option.price) ?? 0) : "gratuito"})`).join(" · ")}</dd>

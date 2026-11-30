@@ -13,7 +13,7 @@ export default async function GuardianBillingPage({
   searchParams
 }: {
   params: Promise<{ profileId: string }>;
-  searchParams: Promise<{ view?: string; updated?: string; error?: string }>;
+  searchParams: Promise<{ view?: string; updated?: string; error?: string; cobrancas?: string }>;
 }) {
   const actor = await requireCapability("guardian");
   const [{ profileId }, query] = await Promise.all([params, searchParams]);
@@ -55,7 +55,7 @@ export default async function GuardianBillingPage({
           <PayerBilling
             actor={actor}
             profileId={profileId}
-            view={query.view === "history" ? "history" : "open"}
+            view={query.view === "history" ? "history" : "open"} sharedChargeIds={query.cobrancas}
           />
         </Suspense>
       </div>

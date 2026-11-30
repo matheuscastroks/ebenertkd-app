@@ -6,6 +6,7 @@ import { safeErrorMessage } from "./safe-error.js";
 
 const databaseId = process.env.APPWRITE_DATABASE_ID ?? "ebenertkd";
 const bucketId = process.env.APPWRITE_STORAGE_BUCKET_ID ?? "private-files";
+const mediaBucketId = "event-media";
 
 async function listAllRows(tables, tableId) {
   const rows = [];
@@ -35,7 +36,7 @@ async function listAllUsers(users) {
   return rows;
 }
 
-async function listAllFiles(storage) {
+async function listAllFiles(storage, bucketId) {
   const files = [];
   let cursor;
   let total;
@@ -113,16 +114,29 @@ async function main({ req, res, log, error }) {
 
     for (const tableId of backupTableIds) {
       const rows = await listAllRows(tables, tableId);
-      for (const row of rows) for (const [key, value] of Object.entries(row)) if (key.endsWith("file_id") && typeof value === "string") references.add(value);
+      const referencedBucketId = tableId === "event_media" ? mediaBucketId : bucketId;
+      for (const row of rows) {
+        for (const [key, value] of Object.entries(row)) {
+          if (key.endsWith("file_id") && typeof value === "string") references.add(referencedBucketId + "/" + value);
+        }
+      }
       await saveEncryptedObject(token, folder.id, objects, { name: `tables/${tableId}.json.enc`, kind: "table", records: rows.length, plaintext: Buffer.from(JSON.stringify(rows)) });
     }
 
-    const files = await listAllFiles(storage);
     const exportedFileIds = new Set();
-    for (const file of files) {
-      const contents = Buffer.from(await storage.getFileDownload({ bucketId, fileId: file.$id }));
-      await saveEncryptedObject(token, folder.id, objects, { name: `files/${file.$id}.bin.enc`, kind: "file", plaintext: contents, descriptorMetadata: { fileId: file.$id, name: file.name, mimeType: file.mimeType, sizeOriginal: file.sizeOriginal, permissions: file.$permissions } });
-      exportedFileIds.add(file.$id);
+    const storageBuckets = [{ id: bucketId, path: "files" }, { id: mediaBucketId, path: "event-media" }];
+    for (const bucket of storageBuckets) {
+      const files = await listAllFiles(storage, bucket.id);
+      for (const file of files) {
+        const contents = Buffer.from(await storage.getFileDownload({ bucketId: bucket.id, fileId: file.$id }));
+        await saveEncryptedObject(token, folder.id, objects, {
+          name: bucket.path + "/" + file.$id + ".bin.enc",
+          kind: "file",
+          plaintext: contents,
+          descriptorMetadata: { bucketId: bucket.id, fileId: file.$id, name: file.name, mimeType: file.mimeType, sizeOriginal: file.sizeOriginal, permissions: file.$permissions }
+        });
+        exportedFileIds.add(bucket.id + "/" + file.$id);
+      }
     }
     const missingFileReferences = [...references].filter((fileId) => !exportedFileIds.has(fileId)).sort();
     if (missingFileReferences.length) throw new Error(`missing_file_references:${missingFileReferences.length}`);

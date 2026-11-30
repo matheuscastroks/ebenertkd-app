@@ -89,9 +89,14 @@ export function EnrollParticipantForm({
         <FieldDescription>Vence na data do exame.</FieldDescription>
       </Field>
 
-      <FormSubmitButton className="min-h-11 w-full" pendingLabel="Inscrevendo aluno…">
+      <Field>
+        <FieldLabel htmlFor={formId + "-deadline"}>Prazo para responder</FieldLabel>
+        <Input id={formId + "-deadline"} name="reply_due_on" type="date" required className="h-11" />
+        <FieldDescription>A cobrança será gerada quando o convite for aceito.</FieldDescription>
+      </Field>
+      <FormSubmitButton className="min-h-11 w-full" pendingLabel="Enviando convite…">
         <UserPlusIcon className="size-4" aria-hidden="true" />
-        Confirmar inscrição no exame
+        Enviar convite
       </FormSubmitButton>
     </form>
   );

@@ -42,6 +42,11 @@ export const REGISTRATION_STATUS_LABEL: Record<RegistrationStatus, string> = {
 export const EVENT_ERROR_MESSAGE: Record<string, string> = {
   admin_required: "Apenas o professor pode fazer isso.",
   event_not_found: "Evento não encontrado.",
+  event_not_social: "As metas de viabilidade valem para eventos sociais.",
+  event_viability_invalid: "Informe uma data de decisão e ao menos uma meta válida.",
+  event_viability_date: "A decisão precisa ocorrer até o dia do evento.",
+  event_viability_capacity: "A meta de pessoas precisa caber no limite de vagas.",
+  money_invalid: "Informe um valor válido em reais.",
   event_registration_closed: "As inscrições deste evento não estão abertas.",
   event_terminal: "O evento já foi encerrado ou cancelado.",
   event_option_not_found: "Opção de inscrição não encontrada.",

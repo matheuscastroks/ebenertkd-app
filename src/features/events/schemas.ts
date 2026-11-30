@@ -52,6 +52,24 @@ export const eventDeadlineInputSchema = z.object({
 export type EventDeadlineInput = z.infer<typeof eventDeadlineInputSchema>;
 
 /** Eventos simples e demais tipos criados pelo assistente (exames têm schema próprio em `features/exams`). */
+export const socialEventViabilitySchema = z.object({
+  minimumAttendees: z.number().int().positive().optional(),
+  minimumRaisedCents: z.number().int().positive().optional(),
+  decisionOn: z.iso.date().optional()
+}).refine(
+  (value) => Boolean(value.minimumAttendees || value.minimumRaisedCents) === Boolean(value.decisionOn),
+  { path: ["decisionOn"], message: "Informe uma data de decisão e ao menos uma meta." }
+);
+
+export function validateSocialEventViability(
+  goals: z.infer<typeof socialEventViabilitySchema>,
+  eventDate: string,
+  capacity?: number | null
+) {
+  if (goals.decisionOn && goals.decisionOn > eventDate) throw new Error("event_viability_date");
+  if (goals.minimumAttendees && capacity && goals.minimumAttendees > capacity) throw new Error("event_viability_capacity");
+}
+
 export const eventInputSchema = z
   .object({
     eventType: z.enum(EVENT_TYPES).refine((value) => value !== "belt_exam", "Exames são criados em Eventos > Exames de faixa"),
@@ -71,6 +89,7 @@ export const eventInputSchema = z
     capacity: z.coerce.number().int().min(1).optional(),
     maxCompanions: z.coerce.number().int().min(0).max(10).default(0),
     companionPriceCents: z.coerce.number().int().min(0).default(0),
+    viability: socialEventViabilitySchema.optional(),
     ageCutoff: z.enum(["birth_year", "event_date"]).default("birth_year"),
     externalUrl: optionalText(512),
     options: z.array(eventOptionInputSchema).min(1, "Cadastre ao menos uma opção de inscrição").max(30),
@@ -81,6 +100,9 @@ export const eventInputSchema = z
   .superRefine((value, ctx) => {
     if (value.registrationOpensDate && value.registrationClosesDate && value.registrationClosesDate < value.registrationOpensDate) {
       ctx.addIssue({ code: "custom", path: ["registrationClosesDate"], message: "O encerramento não pode ser antes da abertura" });
+    }
+    if (value.viability && value.eventType !== "social") {
+      ctx.addIssue({ code: "custom", path: ["viability"], message: "As metas de viabilidade se aplicam a eventos sociais." });
     }
     if (value.endsTime && value.endsTime < value.startsTime) {
       ctx.addIssue({ code: "custom", path: ["endsTime"], message: "O término não pode ser antes do início" });

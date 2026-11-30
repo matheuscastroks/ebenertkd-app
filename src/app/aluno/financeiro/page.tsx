@@ -10,7 +10,7 @@ import { ROUTES } from "@/lib/navigation/routes";
 export default async function StudentBillingPage({
   searchParams
 }: {
-  searchParams: Promise<{ view?: string; updated?: string; error?: string }>;
+  searchParams: Promise<{ view?: string; updated?: string; error?: string; cobrancas?: string }>;
 }) {
   const profile = await requireProfile();
   const query = await searchParams;
@@ -50,7 +50,7 @@ export default async function StudentBillingPage({
             />
           }
         >
-          <PayerBilling actor={profile} view={query.view === "history" ? "history" : "open"} />
+          <PayerBilling actor={profile} view={query.view === "history" ? "history" : "open"} sharedChargeIds={query.cobrancas} />
         </Suspense>
       </div>
     </PortalShell>

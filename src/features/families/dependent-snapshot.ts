@@ -5,7 +5,7 @@ import { getStudentAppAccessByStudentId } from "@/features/billing/access-lock-s
 import { listChargesForStudent } from "@/features/billing/charge-service";
 import { getAttendanceHistory } from "@/features/classes/attendance-history-service";
 import { listTrainingClasses } from "@/features/classes/service";
-import { getNextClassSchedule } from "@/features/classes/schedule";
+import { loadNextTraining } from "@/features/classes/lesson-service";
 import { listStudentContracts } from "@/features/contracts/contract-service";
 import { buildPendencies } from "@/features/families/pendencies";
 import { getPolicy } from "@/features/academy/config-service";
@@ -58,7 +58,7 @@ export async function loadDependentSnapshots(guardian: Profile, minors: Profile[
     });
     return {
       minor, student, summary: history.summary, photoDocumentId: photos.get(minor.$id),
-      trainingClass, next: trainingClass ? getNextClassSchedule(trainingClass) : null, pendencies
+      trainingClass, next: trainingClass ? await loadNextTraining(trainingClass) : null, pendencies
     };
   }));
 }

@@ -1,9 +1,17 @@
 import Link from "next/link";
+import { EXAM_ALBUM_PARTICIPANT_STATUSES } from "@/features/events/event-media-rules";
+import { eventAlbumPath, guardianCertificatesPath, ROUTES } from "@/lib/navigation/routes";
+import { ExamBeltOrder } from "@/features/exams/components/exam-belt-order";
+import { ExamStudyGuidanceSection } from "@/features/exams/components/study-guidance";
+import { respondToExamInvitationAction } from "@/app/actions/exams";
+import { examInvitationLabel, isExamParticipantEnrolled } from "@/features/exams/rules";
+import { formatBusinessDateBr, saoPauloToday } from "@/lib/dates";
 import { AppIllustration } from "@/components/shared/app-illustration";
 import { Award, CreditCard, History, MapPin } from "@/components/ui/icons";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
+import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { CalendarDaysIcon } from "@/components/ui/calendar-days";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { WalletIcon } from "@/components/ui/wallet";
@@ -26,6 +34,7 @@ type StudentExamsViewProps = {
   past: StudentExamEntry[];
   showFinancial: boolean;
   billingHref?: string;
+  responseProfileId?: string;
 };
 
 export function StudentExamsView({
@@ -35,6 +44,7 @@ export function StudentExamsView({
   past,
   showFinancial,
   billingHref,
+  responseProfileId,
 }: StudentExamsViewProps) {
   if (!hasStudent) {
     return (
@@ -49,36 +59,25 @@ export function StudentExamsView({
 
   return (
     <div className="space-y-6">
+      <Button asChild variant="outline"><Link href={responseProfileId ? guardianCertificatesPath(responseProfileId) : ROUTES.certificates}>Certificados</Link></Button>
       <section aria-labelledby="upcoming-exams" className="space-y-3">
-        <h2 id="upcoming-exams" className="text-base font-semibold text-foreground">
-          Próximos exames
-        </h2>
+        <h2 id="upcoming-exams" className="text-base font-semibold text-foreground">Próximos exames</h2>
         {upcoming.length === 0 ? (
-          <EmptyState illustration="empty-agenda" title="Nenhum exame agendado" description="O professor faz a inscrição quando chegar a hora da próxima faixa." />
+          <EmptyState illustration="empty-agenda" title="Nenhum exame agendado" description="Os convites da banca e os exames confirmados aparecem aqui." />
         ) : (
           <div className="space-y-3">
             {upcoming.map((entry) => (
-              <UpcomingExamCard
-                key={entry.participant.$id}
-                entry={entry}
-                currentRankKey={currentRankKey}
-                showFinancial={showFinancial}
-                billingHref={billingHref}
-              />
+              <UpcomingExamCard key={entry.participant.$id} entry={entry} currentRankKey={currentRankKey}
+                showFinancial={showFinancial} billingHref={billingHref} responseProfileId={responseProfileId} />
             ))}
           </div>
         )}
       </section>
-
       {past.length > 0 ? (
         <section aria-labelledby="exam-history" className="space-y-3">
-          <h2 id="exam-history" className="text-base font-semibold text-foreground">
-            Histórico de exames
-          </h2>
+          <h2 id="exam-history" className="text-base font-semibold text-foreground">Histórico de exames</h2>
           <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
-            {past.map((entry) => (
-              <PastExamRow key={entry.participant.$id} entry={entry} />
-            ))}
+            {past.map((entry) => <PastExamRow key={entry.participant.$id} entry={entry} profileId={responseProfileId} canEdit={showFinancial} />)}
           </ul>
         </section>
       ) : null}
@@ -91,13 +90,18 @@ function UpcomingExamCard({
   currentRankKey,
   showFinancial,
   billingHref,
+  responseProfileId,
 }: {
   entry: StudentExamEntry;
   currentRankKey?: string | null;
   showFinancial: boolean;
   billingHref?: string;
+  responseProfileId?: string;
 }) {
   const { event, participant, charge } = entry;
+  const today = saoPauloToday();
+  const inviteLabel = examInvitationLabel(participant.status, participant.reply_due_on, today);
+  const canRespond = showFinancial && participant.status === "invited" && participant.reply_due_on && today <= participant.reply_due_on;
   const canPay =
     showFinancial &&
     billingHref &&
@@ -133,10 +137,27 @@ function UpcomingExamCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {inviteLabel ? <StatusBadge tone={participant.status === "registered" ? "success" : "neutral"}>{inviteLabel}</StatusBadge> : null}
+        {canRespond ? (
+          <form action={respondToExamInvitationAction} className="space-y-3">
+            <input type="hidden" name="participant_id" value={participant.$id} />
+            <input type="hidden" name="profile_id" value={responseProfileId ?? ""} />
+            <p className="text-sm">Responda até {formatBusinessDateBr(participant.reply_due_on)}. Ao confirmar, será gerada uma taxa de {formatBrl(participant.fee_cents)}.</p>
+            <div className="flex flex-wrap gap-2">
+              <FormSubmitButton name="response" value="accept" pendingLabel="Respondendo…">Confirmar participação</FormSubmitButton>
+              <FormSubmitButton name="response" value="decline" variant="outline" pendingLabel="Respondendo…">Recusar convite</FormSubmitButton>
+            </div>
+          </form>
+        ) : null}
         <BeltProgressionPill
           fromRankKey={currentRankKey}
           toRankKey={participant.target_rank_key}
         />
+        <BeltOrderForExam entry={entry} profileId={responseProfileId} canEdit={showFinancial} />
+        {EXAM_ALBUM_PARTICIPANT_STATUSES.some((status) => status === participant.status) ? (
+          <Button asChild variant="outline" size="sm" className="min-h-11"><Link href={eventAlbumPath(event.$id)}>Álbum</Link></Button>
+        ) : null}
+        {event.study ? <ExamStudyGuidanceSection study={event.study} targetRankKey={participant.target_rank_key} linkToGuide={!responseProfileId} /> : null}
         {showFinancial ? (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-sm">
             <span className="inline-flex items-center gap-2 text-muted-foreground">
@@ -170,35 +191,59 @@ function UpcomingExamCard({
   );
 }
 
-function PastExamRow({ entry }: { entry: StudentExamEntry }) {
+function BeltOrderForExam({ entry, profileId, canEdit }: { entry: StudentExamEntry; profileId?: string; canEdit: boolean }) {
   const { event, participant } = entry;
-  const eventCancelled = event.status === "cancelled" && participant.status === "registered";
+  if (event.status === "cancelled" || !isExamParticipantEnrolled(participant)) return null;
+  return <ExamBeltOrder
+    eventId={event.$id} participantId={participant.$id} profileId={profileId}
+    model={participant.belt_order_model} lengthCm={participant.belt_order_length_cm}
+    confirmed={Boolean(participant.belt_order_confirmed_at)} supplierReference={participant.belt_order_supplier_reference}
+    canEdit={canEdit}
+  />;
+}
+
+function PastExamRow({ entry, profileId, canEdit }: { entry: StudentExamEntry; profileId?: string; canEdit: boolean }) {
+  const { event, participant } = entry;
+  const eventCancelled = event.status === "cancelled" && (participant.status === "registered" || participant.status === "invited");
+  const invitation = examInvitationLabel(participant.status, participant.reply_due_on, saoPauloToday());
 
   return (
-    <li className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-      <div className="flex min-w-0 items-center gap-3">
-        <History className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-foreground">{event.name}</p>
-          <p className="text-sm tabular-nums text-muted-foreground">
-            {formatExamDate(event.event_date, {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })}
-          </p>
+    <li className="space-y-3 px-4 py-3.5 sm:px-5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <History className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-foreground">{event.name}</p>
+            <p className="text-sm tabular-nums text-muted-foreground">
+              {formatExamDate(event.event_date, {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+          <BeltBadge rankKey={participant.target_rank_key} size="sm" />
+          {EXAM_ALBUM_PARTICIPANT_STATUSES.some((status) => status === participant.status) ? (
+            <Button asChild variant="outline" size="sm" className="min-h-11"><Link href={eventAlbumPath(event.$id)}>Álbum</Link></Button>
+          ) : null}
+          {eventCancelled ? (
+            <StatusBadge tone="neutral">Exame cancelado</StatusBadge>
+          ) : (
+            <StatusBadge tone={examParticipantTones[participant.status]}>
+              {invitation ?? examParticipantLabels[participant.status]}
+            </StatusBadge>
+          )}
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-        <BeltBadge rankKey={participant.target_rank_key} size="sm" />
-        {eventCancelled ? (
-          <StatusBadge tone="neutral">Exame cancelado</StatusBadge>
-        ) : (
-          <StatusBadge tone={examParticipantTones[participant.status]}>
-            {examParticipantLabels[participant.status]}
-          </StatusBadge>
-        )}
-      </div>
+      <BeltOrderForExam entry={entry} profileId={profileId} canEdit={canEdit} />
+      {event.study ? (
+        <details>
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-primary">Ver preparação do exame</summary>
+          <ExamStudyGuidanceSection study={event.study} targetRankKey={participant.target_rank_key} />
+        </details>
+      ) : null}
     </li>
   );
 }

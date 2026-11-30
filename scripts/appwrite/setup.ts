@@ -12,7 +12,7 @@ import {
 import { readServerAppwriteConfig } from "../../src/lib/appwrite/config";
 import type { ServerAppwriteConfig } from "../../src/lib/appwrite/config";
 import { APPWRITE_IDS } from "../../src/lib/appwrite/ids";
-import { bucket, functions, tables, type ColumnDefinition } from "./schema";
+import { bucket, eventMediaBucket, functions, tables, type ColumnDefinition } from "./schema";
 
 loadProjectEnv();
 
@@ -200,18 +200,19 @@ async function reconcile() {
     }
   }
 
-  const remoteBucket = await getOrNull(() => storage.getBucket({ bucketId: config.bucketId }));
-  if (!remoteBucket) {
-    changes.push(`create bucket ${config.bucketId}`);
+  for (const spec of [{ ...bucket, id: config.bucketId }, eventMediaBucket]) {
+    const remoteBucket = await getOrNull(() => storage.getBucket({ bucketId: spec.id }));
+    if (remoteBucket) continue;
+    changes.push(`create bucket ${spec.id}`);
     if (mode === "apply") {
       await storage.createBucket({
-        bucketId: config.bucketId,
-        name: bucket.name,
+        bucketId: spec.id,
+        name: spec.name,
         permissions: [],
         fileSecurity: true,
         enabled: true,
-        maximumFileSize: bucket.maximumFileSize,
-        allowedFileExtensions: [...bucket.extensions],
+        maximumFileSize: spec.maximumFileSize,
+        allowedFileExtensions: [...spec.extensions],
         encryption: true,
         antivirus: true,
         transformations: false

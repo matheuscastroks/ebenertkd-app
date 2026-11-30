@@ -1,7 +1,11 @@
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
 import { Query } from "node-appwrite";
 import { completeEventAction, setEventStatusAction } from "@/app/actions/events";
+import { SocialEventViability } from "@/features/events/components/social-event-viability";
+import { CopySharedLink } from "@/components/shared/copy-shared-link";
+import { sharedPath } from "@/lib/navigation/shared-links";
 import { PortalShell } from "@/components/dashboard/portal-shell";
 import { InlineRowsSkeleton, InlineValueSkeleton } from "@/components/skeletons";
 import { AvatarGroup } from "@/components/shared/avatar-group";
@@ -27,7 +31,7 @@ import { APPWRITE_IDS } from "@/lib/appwrite/ids";
 import { listAllRows } from "@/lib/appwrite/all-rows";
 import { toClientData } from "@/lib/client-data";
 import { formatBrl } from "@/lib/money";
-import { adminEventPath, adminExamPath, ROUTES } from "@/lib/navigation/routes";
+import { eventAlbumPath, adminEventPath, adminExamPath, ROUTES } from "@/lib/navigation/routes";
 
 const AUDIENCE_LABEL = { students: "Somente alunos", students_and_guests: "Alunos e convidados", public: "Aberto ao público" } as const;
 
@@ -68,7 +72,7 @@ async function EventDetail({ admin, bundle, tab, ok, erro }: { admin: Profile; b
   const present = rows.filter((row) => ["checked_in", "completed"].includes(row.registration.status)).length;
   const hasPaidCharges = rows.some((row) => row.charge && !["pending", "overdue", "cancelled"].includes(row.charge.status) && active.includes(row));
   const expectedCents = active.filter((row) => row.registration.status !== "waitlisted").reduce((sum, row) => sum + row.registration.price_cents, 0);
-  const receivedCents = rows.reduce((sum, row) => sum + (row.charge?.status === "paid" ? row.charge.amount_cents : 0), 0);
+  const receivedCents = bundle.viability?.receivedCents ?? rows.reduce((sum, row) => sum + (row.charge?.status === "paid" ? row.charge.amount_cents : 0), 0);
 
   const students = (await listAllRows<Student>(APPWRITE_IDS.tables.students, [Query.equal("status", ["active"])])).map((student) => ({ profileId: student.profile_id, name: student.full_name })).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
@@ -84,6 +88,7 @@ async function EventDetail({ admin, bundle, tab, ok, erro }: { admin: Profile; b
         <Stat label="Pendências" value={String(pending)} hint={`${waitlisted} na lista de espera`} />
         <Stat label="Receita" value={formatBrl(receivedCents)} hint={`${formatBrl(expectedCents)} previstos`} />
       </dl>
+      {bundle.viability ? <SocialEventViability event={event} progress={bundle.viability} /> : null}
       <dl className="grid grid-cols-1 gap-3 rounded-xl bg-card p-4 text-sm shadow-xs sm:grid-cols-2 sm:p-5">
         <div>
           <dt className="text-muted-foreground">Quando</dt>
@@ -206,6 +211,13 @@ async function EventDetail({ admin, bundle, tab, ok, erro }: { admin: Profile; b
       }
     >
       <div className="w-full min-w-0">
+        <div className="flex flex-wrap gap-2">
+          {event.status !== "draft" ? (<>
+          <CopySharedLink path={sharedPath("evento", event.$id)} label="Copiar link do evento" />
+          <CopySharedLink path={sharedPath("pagamento", event.$id)} label="Copiar link de pagamento" />
+          </>) : null}
+          <Button asChild variant="outline"><Link href={eventAlbumPath(event.$id)}>Álbum</Link></Button>
+        </div>
         <EventFeedback ok={ok} erro={erro} />
         <EventTabs
           initial={tab}

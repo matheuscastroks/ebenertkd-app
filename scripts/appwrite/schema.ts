@@ -120,6 +120,8 @@ export const tables: TableDefinition[] = [
       { key: "lesson_date", kind: "datetime", required: true },
       { key: "start_time", kind: "varchar", size: 5, required: true },
       { key: "end_time", kind: "varchar", size: 5, required: true },
+      { key: "original_start_time", kind: "varchar", size: 5, required: false },
+      { key: "location_override", kind: "varchar", size: 160, required: false },
       { key: "lesson_type", kind: "enum", elements: ["regular", "makeup"], required: true },
       { key: "status", kind: "enum", elements: ["open", "completed", "cancelled"], required: true },
       { key: "created_by_account_id", kind: "varchar", size: 36, required: true },
@@ -166,7 +168,13 @@ export const tables: TableDefinition[] = [
       { key: "target_rank_key", kind: "varchar", size: 16, required: true },
       { key: "fee_cents", kind: "integer", required: true, min: 0 },
       { key: "charge_id", kind: "varchar", size: 36, required: false },
-      { key: "status", kind: "enum", elements: ["registered", "approved", "failed", "absent", "cancelled"], required: true },
+      { key: "status", kind: "enum", elements: ["registered", "approved", "failed", "absent", "cancelled", "invited", "declined"], required: true },
+      { key: "reply_due_on", kind: "varchar", size: 10, required: false },
+      { key: "belt_order_model", kind: "varchar", size: 100, required: false },
+      { key: "belt_order_length_cm", kind: "integer", required: false, min: 50, max: 500 },
+      { key: "belt_order_supplier_reference", kind: "varchar", size: 100, required: false },
+      { key: "belt_order_submitted_at", kind: "datetime", required: false },
+      { key: "belt_order_confirmed_at", kind: "datetime", required: false },
       { key: "result_notes", kind: "text", required: false },
       { key: "financial_decision", kind: "enum", elements: ["future_credit", "keep_charge"], required: false },
       { key: "graded_at", kind: "datetime", required: false },
@@ -183,6 +191,13 @@ export const tables: TableDefinition[] = [
     id: APPWRITE_IDS.tables.beltHistory,
     name: "Belt history",
     columns: [
+      { key: "certificate_status", kind: "enum", elements: ["pending", "verified", "issued", "delivered"], required: false },
+      { key: "certificate_name", kind: "varchar", size: 128, required: false },
+      { key: "certificate_academy", kind: "varchar", size: 160, required: false },
+      { key: "certificate_professor", kind: "varchar", size: 128, required: false },
+      { key: "certificate_revision", kind: "integer", min: 1, required: false },
+      { key: "certificate_issued_at", kind: "datetime", required: false },
+      { key: "certificate_delivered_at", kind: "datetime", required: false },
       { key: "student_id", kind: "varchar", size: 36, required: true },
       { key: "event_id", kind: "varchar", size: 36, required: true },
       { key: "exam_participant_id", kind: "varchar", size: 36, required: true },
@@ -862,10 +877,16 @@ export const tables: TableDefinition[] = [
       { key: "capacity", kind: "integer", required: false, min: 1 },
       { key: "max_companions", kind: "integer", required: false, min: 0 },
       { key: "companion_price_cents", kind: "integer", required: false, min: 0 },
+      { key: "minimum_attendees", kind: "integer", required: false, min: 1 },
+      { key: "minimum_raised_cents", kind: "integer", required: false, min: 1 },
+      { key: "decision_on", kind: "varchar", size: 10, required: false },
       // Idade das classes de campeonato: ano de nascimento (padrão WT) ou data exata do evento.
       { key: "age_cutoff", kind: "enum", elements: ["birth_year", "event_date"], required: true },
       // Exame de faixa: taxa padrão da banca (a taxa da graduação alvo, quando configurada, tem prioridade).
       { key: "exam_fee_cents", kind: "integer", required: false, min: 0 },
+      { key: "exam_study_guidance", kind: "text", required: false },
+      { key: "exam_study_revision", kind: "integer", required: false, min: 1 },
+      { key: "exam_study_published_at", kind: "datetime", required: false },
       { key: "cover_file_id", kind: "varchar", size: 36, required: false },
       { key: "external_url", kind: "varchar", size: 512, required: false },
       { key: "cancelled_at", kind: "datetime", required: false },
@@ -1014,6 +1035,43 @@ export const tables: TableDefinition[] = [
       { key: "source_key_unique", type: "unique", columns: ["source_key"] },
       { key: "student_awarded_idx", type: "key", columns: ["student_id", "awarded_at"] }
     ]
+  },
+  {
+    id: APPWRITE_IDS.tables.academyItems,
+    name: "Academy items",
+    columns: [
+      { key: "kind", kind: "enum", elements: ["found", "delivery"], required: true },
+      { key: "description", kind: "varchar", size: 255, required: true },
+      { key: "holder_name", kind: "varchar", size: 128, required: false },
+      { key: "status", kind: "enum", elements: ["pending", "delivered"], required: true },
+      { key: "delivered_at", kind: "datetime", required: false },
+      { key: "delivered_by_account_id", kind: "varchar", size: 36, required: false },
+      { key: "created_by_account_id", kind: "varchar", size: 36, required: true },
+      { key: "created_at", kind: "datetime", required: true },
+      { key: "updated_at", kind: "datetime", required: true }
+    ],
+    indexes: [
+      { key: "created_idx", type: "key", columns: ["created_at"] }
+    ]
+  },
+  {
+    id: APPWRITE_IDS.tables.eventMedia,
+    name: "Event media",
+    columns: [
+      { key: "event_id", kind: "varchar", size: 36, required: true },
+      { key: "file_id", kind: "varchar", size: 36, required: true },
+      { key: "mime_type", kind: "varchar", size: 32, required: true },
+      { key: "original_name", kind: "varchar", size: 200, required: true },
+      { key: "size_bytes", kind: "integer", required: true, min: 1 },
+      { key: "content_hash", kind: "varchar", size: 64, required: true },
+      { key: "caption", kind: "varchar", size: 300, required: false },
+      { key: "created_at", kind: "datetime", required: true },
+      { key: "created_by_account_id", kind: "varchar", size: 36, required: true }
+    ],
+    indexes: [
+      { key: "event_media_created", type: "key", columns: ["event_id", "created_at"] },
+      { key: "event_media_content", type: "unique", columns: ["event_id", "content_hash"] }
+    ]
   }
 ];
 
@@ -1022,6 +1080,13 @@ export const bucket = {
   name: "Private files",
   maximumFileSize: 5 * 1024 * 1024,
   extensions: ["jpg", "jpeg", "png", "webp", "pdf"]
+} as const;
+
+export const eventMediaBucket = {
+  id: APPWRITE_IDS.eventMediaBucket,
+  name: "Event media",
+  maximumFileSize: 50 * 1024 * 1024,
+  extensions: ["jpg", "jpeg", "png", "webp", "mp4", "webm"]
 } as const;
 
 export const functions = [

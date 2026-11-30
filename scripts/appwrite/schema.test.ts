@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { APPWRITE_IDS } from "../../src/lib/appwrite/ids";
-import { bucket, functions, tables } from "./schema";
+import { bucket, eventMediaBucket, functions, tables } from "./schema";
 
 describe("Appwrite infrastructure schema", () => {
   it("uses stable, unique resource IDs", () => {
     const ids = [
       APPWRITE_IDS.database,
       APPWRITE_IDS.bucket,
+      APPWRITE_IDS.eventMediaBucket,
       ...Object.values(APPWRITE_IDS.tables),
       ...Object.values(APPWRITE_IDS.functions)
     ];
@@ -61,7 +62,9 @@ describe("Appwrite infrastructure schema", () => {
       "event_registrations",
       "event_registration_documents",
       "event_results",
-      "student_badges"
+      "student_badges",
+      "academy_items",
+      "event_media"
     ]);
     expect(tables.find((table) => table.id === "profiles")?.indexes).toContainEqual({
       key: "account_id_unique",
@@ -187,6 +190,8 @@ describe("Appwrite infrastructure schema", () => {
   it("keeps the private bucket within the phase-zero limits", () => {
     expect(bucket.maximumFileSize).toBe(5 * 1024 * 1024);
     expect(bucket.extensions).toEqual(["jpg", "jpeg", "png", "webp", "pdf"]);
+    expect(eventMediaBucket.maximumFileSize).toBe(50 * 1024 * 1024);
+    expect(eventMediaBucket.extensions).toEqual(["jpg", "jpeg", "png", "webp", "mp4", "webm"]);
   });
 
   it("uses a free daily interval for operations and keeps the separate backup definition", () => {

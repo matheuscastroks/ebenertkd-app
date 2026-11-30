@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 import { securityHeaders } from "./src/lib/security/headers";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/api/certificates/*": ["./src/app/fonts/Poppins-Regular.ttf", "./src/app/fonts/Poppins-SemiBold.ttf"]
+  },
   // Permite validar o build sem disputar os artefatos do servidor de desenvolvimento.
   distDir: process.env.NEXT_BUILD_DIR || ".next",
   async headers() {

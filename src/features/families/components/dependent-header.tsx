@@ -12,7 +12,7 @@ import {
 import { BeltBadge } from "@/features/students/components/belt-badge";
 import { StudentAvatar } from "@/features/students/components/student-avatar";
 
-const sections = { resumo: "Resumo", financeiro: "Pagamentos", frequencia: "Frequência", exames: "Exames", eventos: "Eventos", parq: "Saúde", contratos: "Contratos", matricula: "Ficha" };
+const sections = { resumo: "Resumo", financeiro: "Pagamentos", frequencia: "Frequência", exames: "Exames", certificados: "Certificados", eventos: "Eventos", parq: "Saúde", contratos: "Contratos", matricula: "Ficha" };
 export type DependentSection = keyof typeof sections;
 
 const pathFor = (profileId: string, section: DependentSection) =>

@@ -17,6 +17,8 @@ vi.mock("@/features/students/components/belt-badge", () => ({ BeltBadge: () => n
 import { getExamEventBundle } from "@/features/exams/service";
 import { ExamBundleSections } from "./exam-board";
 
+vi.mock("@/app/actions/exam-study", () => ({ publishExamStudyAction: vi.fn() }));
+
 const bundle = (status: string) => ({
   event: { $id: "e1", name: "Exame de novembro", status, event_date: "2099-11-30", default_fee_cents: 8000 },
   participants: [],
@@ -29,17 +31,41 @@ describe("banca de exame", () => {
     render(await ExamBundleSections({ eventId: "e1" }));
     expect(screen.queryByText("Resumo do exame")).not.toBeInTheDocument();
     expect(screen.getAllByText("Arrecadação prevista")).toHaveLength(1);
-    expect(screen.getByText("Inscrever alunos")).toBeInTheDocument();
+    expect(screen.getByText("Convidar alunos")).toBeInTheDocument();
     expect(screen.getByText(/Taxa padrão R\$\s?80,00/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Ver quem cumpriu tempo e presenças/ })).toHaveAttribute("href", "/admin/eventos/exames/elegibilidade?status=eligible");
     expect(screen.getByText("Cancelar exame")).toBeInTheDocument();
+  });
+
+  it("conta na arrecadação e nos inscritos apenas quem aceitou", async () => {
+    const candidates = [
+      { id: "pending", name: "Paulo", status: "invited", fee: 20000 },
+      { id: "declined", name: "Lia", status: "declined", fee: 30000 },
+      { id: "registered", name: "Bia", status: "registered", fee: 8000 }
+    ];
+    vi.mocked(getExamEventBundle).mockResolvedValue({
+      ...bundle("planned"),
+      participants: candidates.map(({ id, name, status, fee }) => ({
+        student: { $id: id, full_name: name, rank_key: "gub-9" },
+        participant: {
+          $id: "p-" + id, status, target_rank_key: "gub-8", fee_cents: fee, reply_due_on: "2099-11-29"
+        },
+        photoDocumentId: null
+      }))
+    } as never);
+    render(await ExamBundleSections({ eventId: "e1" }));
+    expect(screen.getByText("Inscritos").nextElementSibling).toHaveTextContent("1");
+    expect(screen.getByText("Arrecadação prevista").nextElementSibling).toHaveTextContent(/80,00/);
+    expect(screen.getByText("Aguardando resposta")).toBeInTheDocument();
+    expect(screen.getByText("Convite recusado")).toBeInTheDocument();
+    expect(screen.getByText("Participação confirmada")).toBeInTheDocument();
   });
 
   it("esconde o cancelamento quando a banca já terminou", async () => {
     vi.mocked(getExamEventBundle).mockResolvedValue(bundle("completed") as never);
     render(await ExamBundleSections({ eventId: "e1" }));
     expect(screen.queryByText("Cancelar exame")).not.toBeInTheDocument();
-    expect(screen.getByText("Inscrições encerradas.")).toBeInTheDocument();
+    expect(screen.getByText("Convites encerrados.")).toBeInTheDocument();
     expect(screen.queryByText(/Homologada/)).not.toBeInTheDocument();
   });
 });

@@ -34,8 +34,14 @@ export type Event = Models.Row & {
   capacity?: number | null;
   max_companions?: number | null;
   companion_price_cents?: number | null;
+  minimum_attendees?: number | null;
+  minimum_raised_cents?: number | null;
+  decision_on?: string | null;
   age_cutoff: EventAgeCutoff;
   exam_fee_cents?: number | null;
+  exam_study_guidance?: string | null;
+  exam_study_revision?: number | null;
+  exam_study_published_at?: string | null;
   cover_file_id?: string | null;
   external_url?: string | null;
   cancelled_at?: string | null;

@@ -3,14 +3,14 @@ import { AuthEntry } from "@/components/auth/auth-entry";
 import { AuthShell, AuthTextLink } from "@/components/auth/auth-shell";
 import { resolveDashboardPath } from "@/lib/auth/auth-utils";
 import { getCurrentProfile } from "@/lib/auth/session";
+import { normalizeSharedPath } from "@/lib/navigation/shared-links";
 
-type HomeParams = { error?: string; message?: string; context?: string; registered?: string; deleted?: string };
+type HomeParams = { error?: string; message?: string; context?: string; registered?: string; deleted?: string; continuar?: string };
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<HomeParams> }) {
-  const profile = await getCurrentProfile();
-  if (profile) redirect(resolveDashboardPath(profile.role));
-
-  const params = await searchParams;
+  const [profile, params] = await Promise.all([getCurrentProfile(), searchParams]);
+  const sharedReturnPath = normalizeSharedPath(params.continuar);
+  if (profile) redirect(sharedReturnPath ?? resolveDashboardPath(profile.role));
   const fallbackLoginError = params.error === "account_unavailable"
     ? "Esta conta está indisponível. Fale com a academia."
     : "Faça login para continuar.";
@@ -44,6 +44,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       }
     >
       <AuthEntry
+        sharedReturnPath={sharedReturnPath ?? undefined}
         minorError={minorError}
         adultError={adultError}
         registrationError={registrationError}

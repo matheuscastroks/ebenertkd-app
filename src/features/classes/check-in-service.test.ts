@@ -161,6 +161,23 @@ describe("check-in por localização", () => {
     await expectCode(checkInStudent(student, { ...slot, ...inside }, at("19:00")), "check_in_location_missing");
   });
 
+  it("usa o horário e o local da ocorrência remarcada para registrar o check-in", async () => {
+    store.locations.push({ name: "Ginásio", ...outside, check_in_radius_m: 100 });
+    store.tables.lessons.l1 = {
+      $id: "l1", training_class_id: "class-1", lesson_date: "2026-11-20T12:00:00.000Z",
+      original_start_time: "19:00", start_time: "19:30", end_time: "21:00",
+      location_override: "Ginásio", lesson_type: "regular", status: "open"
+    };
+    const moved = { ...slot, startTime: "19:30" };
+    expect(await getStudentCheckInState(student, at("19:30"))).toMatchObject({
+      location: "Ginásio", placeConfigured: true, slot: moved
+    });
+    await expectCode(checkInStudent(student, { ...slot, ...inside }, at("19:30")), "check_in_no_lesson");
+    await expectCode(checkInStudent(student, { ...moved, ...inside }, at("19:30")), "check_in_out_of_range");
+    await checkInStudent(student, { ...moved, ...outside }, at("19:30"));
+    expect(records()).toMatchObject([{ lesson_id: "l1", status: "present" }]);
+  });
+
   it("rejeita entrada malformada", async () => {
     await expectCode(checkInStudent(student, { ...slot, latitude: "x", longitude: 0 }, at("19:00")), "check_in_invalid_input");
   });

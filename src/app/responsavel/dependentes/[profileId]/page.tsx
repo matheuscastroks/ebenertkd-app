@@ -66,7 +66,7 @@ async function DependentSummary({ guardian, profileId }: { guardian: Profile; pr
           <div className="space-y-1 p-5">
             <h2 id="dependent-next-training" className="text-sm font-medium text-muted-foreground">Próximo treino</h2>
             <p className="text-xl font-semibold tracking-tight tabular-nums">{formatNextTraining(next)}</p>
-            <p className="text-sm text-muted-foreground">{trainingClass ? `${trainingClass.name} · ${trainingClass.location || "Local não informado"}` : "A turma é definida pelo professor ao aprovar a ficha."}</p>
+            <p className="text-sm text-muted-foreground">{trainingClass ? `${trainingClass.name} · ${next?.location || trainingClass.location || "Local não informado"}` : "A turma é definida pelo professor ao aprovar a ficha."}</p>
           </div>
           <Link href={guardianAttendancePath(minor.$id)} className="flex min-h-12 items-center justify-between gap-3 px-5 py-3 text-sm transition-colors duration-(--duration-quick) hover:bg-muted motion-reduce:transition-none">
             <span className="tabular-nums">{summary.total ? `Frequência ${summary.rate}% · ${summary.attended} de ${summary.total} aulas` : "Ainda sem aulas registradas"}</span>

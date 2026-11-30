@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { sendDeadlineRemindersAction } from "@/app/actions/championships";
 import { completeEventAction, setEventStatusAction } from "@/app/actions/events";
+import { CopySharedLink } from "@/components/shared/copy-shared-link";
+import { sharedPath } from "@/lib/navigation/shared-links";
 import { PortalShell } from "@/components/dashboard/portal-shell";
 import { AvatarGroup } from "@/components/shared/avatar-group";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
@@ -20,7 +22,7 @@ import { effectiveRegistrationState, isEventTerminal } from "@/features/events/r
 import { studentPhotoUrl } from "@/features/students/photo-url";
 import { toClientData } from "@/lib/client-data";
 import { formatBrl } from "@/lib/money";
-import { adminEventPath, ROUTES } from "@/lib/navigation/routes";
+import { eventAlbumPath, adminEventPath, ROUTES } from "@/lib/navigation/routes";
 
 function Stat({ label, value, hint, extra }: { label: string; value: string; hint?: string; extra?: ReactNode }) {
   return (
@@ -233,6 +235,13 @@ export function ChampionshipDetail({ admin, bundle, tab, ok, erro }: { admin: Pr
       }
     >
       <div className="w-full min-w-0">
+        <div className="flex flex-wrap gap-2">
+          {event.status !== "draft" ? (<>
+          <CopySharedLink path={sharedPath("evento", event.$id)} label="Copiar link do evento" />
+          <CopySharedLink path={sharedPath("pagamento", event.$id)} label="Copiar link de pagamento" />
+          </>) : null}
+          <Button asChild variant="outline"><Link href={eventAlbumPath(event.$id)}>Álbum</Link></Button>
+        </div>
         <EventFeedback ok={ok} erro={erro} />
         <EventTabs
           initial={tab}

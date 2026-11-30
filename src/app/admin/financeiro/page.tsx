@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { CopySharedLink } from "@/components/shared/copy-shared-link";
+import { sharedPath } from "@/lib/navigation/shared-links";
 import { PortalShell } from "@/components/dashboard/portal-shell";
 import { OperationToast } from "@/components/shared/operation-toast";
 import { InlineTableSkeleton } from "@/components/skeletons";
@@ -24,6 +26,7 @@ export default async function AdminBillingPage({ searchParams }: { searchParams:
       headerActions={<Suspense fallback={<Skeleton className="h-11 w-32 rounded-xl" />}><BillingToolbar /></Suspense>}
     >
       <div className="w-full min-w-0 space-y-4">
+        <CopySharedLink path={sharedPath("pagamentos")} label="Copiar link de pagamentos" />
         {params.error ? (
           <OperationToast
             tone="error"

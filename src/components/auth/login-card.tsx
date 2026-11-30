@@ -30,10 +30,12 @@ export function PasswordToggle({ visible, onToggle }: { visible: boolean; onTogg
 /** Formulário de entrada. O adulto entra com e-mail; o aluno menor, com usuário criado pelo professor. */
 export function LoginCard({
   type,
-  errorMessage
+  errorMessage,
+  sharedReturnPath
 }: {
   type: "adult" | "minor";
   errorMessage?: string;
+  sharedReturnPath?: string;
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const isMinor = type === "minor";
@@ -54,6 +56,7 @@ export function LoginCard({
       ) : null}
 
       <form action={action} className="space-y-3" onInput={() => setDismissedError(errorMessage)}>
+        {sharedReturnPath ? <input type="hidden" name="continuar" value={sharedReturnPath} /> : null}
         <ShakeOnError errorKey={errorMessage} className="space-y-3">
         {isMinor ? (
           <Field>

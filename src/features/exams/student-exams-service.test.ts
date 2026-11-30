@@ -60,6 +60,36 @@ describe("getStudentExams", () => {
     expect(listRows.mock.calls.some(([query]) => query.tableId === "charges")).toBe(false);
   });
 
+  it("reserva as orientações oficiais para quem tem participação confirmada", async () => {
+    const guidance = {
+      exam_study_guidance: "Revisar o Poomsae e os comandos da banca.",
+      exam_study_revision: 2,
+      exam_study_published_at: "2026-11-30T18:00:00Z"
+    };
+    listRows.mockImplementation(async ({ tableId }: { tableId: string }) => {
+      const rows = rowsByTable[tableId] ?? [];
+      if (tableId === "events") return { rows: [{ ...(rows[0] as object), ...guidance }] };
+      return { rows };
+    });
+    const guardian = profile("guardian", ["guardian"]);
+    const enrolled = await getStudentExams(guardian, "minor-1");
+    expect(enrolled.upcoming[0]?.event.study).toEqual({
+      guidance: guidance.exam_study_guidance,
+      revision: 2,
+      publishedAt: guidance.exam_study_published_at
+    });
+    for (const status of ["invited", "declined", "cancelled"]) {
+      listRows.mockImplementation(async ({ tableId }: { tableId: string }) => {
+        const rows = rowsByTable[tableId] ?? [];
+        if (tableId === "events") return { rows: [{ ...(rows[0] as object), ...guidance }] };
+        if (tableId === "exam_participants") return { rows: [{ ...(rows[0] as object), status, reply_due_on: "2099-12-01" }] };
+        return { rows };
+      });
+      const result = await getStudentExams(guardian, "minor-1");
+      expect(JSON.stringify([...result.upcoming, ...result.past])).not.toContain(guidance.exam_study_guidance);
+    }
+  });
+
   it("returns an empty view when the profile has no student record", async () => {
     listRows.mockImplementation(async () => ({ total: 0, rows: [] }));
     const result = await getStudentExams(profile("adult_student", ["student"]));

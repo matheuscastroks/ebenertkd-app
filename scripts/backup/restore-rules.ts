@@ -1,4 +1,5 @@
 import { createDecipheriv, createHash } from "node:crypto";
+import { APPWRITE_IDS } from "../../src/lib/appwrite/ids";
 import type { BackupManifest, BackupObjectDescriptor } from "../../src/lib/backup/manifest";
 
 export type RestoreTarget = {
@@ -91,4 +92,32 @@ export function assertStorageCapacity(fileBytes: number, quotaBytes: number) {
 
 export function rowData(row: Record<string, unknown>) {
   return Object.fromEntries(Object.entries(row).filter(([key]) => !key.startsWith("$")));
+}
+
+export function restoreFileTargets(objects: readonly BackupObjectDescriptor[], sourceBucketId: string, targetBucketId: string) {
+  const used = new Set<string>();
+  return objects.filter((object) => object.kind === "file").map((descriptor) => {
+    const metadata = descriptor.metadata ?? {};
+    const originBucket = metadata.bucketId;
+    if (originBucket != null && originBucket !== sourceBucketId && originBucket !== APPWRITE_IDS.eventMediaBucket) {
+      throw new Error("Bucket de origem inesperado em " + descriptor.name);
+    }
+    const bucketId = originBucket === APPWRITE_IDS.eventMediaBucket ? APPWRITE_IDS.eventMediaBucket : targetBucketId;
+    const fileId = metadata.fileId;
+    if (typeof fileId !== "string" || !fileId) throw new Error("fileId ausente em " + descriptor.name);
+    const key = bucketId + "/" + fileId;
+    if (used.has(key)) throw new Error("Arquivo duplicado para o mesmo destino: " + descriptor.name);
+    used.add(key);
+    return { descriptor, bucketId, fileId, name: String(metadata.name ?? fileId) };
+  });
+}
+
+export function assertEventMediaRestoreReferences(
+  rows: readonly Record<string, unknown>[],
+  files: ReturnType<typeof restoreFileTargets>
+) {
+  const albumFiles = new Set(files.filter(({ bucketId }) => bucketId === APPWRITE_IDS.eventMediaBucket).map(({ fileId }) => fileId));
+  if (rows.some((row) => typeof row.file_id !== "string" || !albumFiles.has(row.file_id))) {
+    throw new Error("Há arquivo do álbum ausente no bucket correspondente.");
+  }
 }

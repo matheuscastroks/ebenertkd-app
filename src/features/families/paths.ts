@@ -1,4 +1,4 @@
-import { guardianAttendancePath, guardianBillingPath, guardianContractsPath, guardianEnrollmentPath, guardianEventsPath, guardianExamsPath, guardianParqPath, ROUTES, type NavSegment } from "@/lib/navigation/routes";
+import { guardianAttendancePath, guardianBillingPath, guardianCertificatesPath, guardianContractsPath, guardianEnrollmentPath, guardianEventsPath, guardianExamsPath, guardianParqPath, ROUTES, type NavSegment } from "@/lib/navigation/routes";
 
 /** Resumo de um dependente. Rota própria do portal da família (não aparece no menu). */
 export function dependentSummaryPath(profileId: string) {
@@ -14,6 +14,7 @@ export function dependentSegments(profileId: string): NavSegment[] {
     { label: "Resumo", href: dependentSummaryPath(profileId) },
     { label: "Frequência", href: guardianAttendancePath(profileId) },
     { label: "Exames", href: guardianExamsPath(profileId) },
+    { label: "Certificados", href: guardianCertificatesPath(profileId) },
     { label: "Eventos", href: guardianEventsPath(profileId) },
     { label: "Ficha", href: guardianEnrollmentPath(profileId) },
     { label: "Saúde", href: guardianParqPath(profileId) },

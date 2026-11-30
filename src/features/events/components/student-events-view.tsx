@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { EVENT_ALBUM_REGISTRATION_STATUSES } from "@/features/events/event-media-rules";
+import { eventAlbumPath } from "@/lib/navigation/routes";
 import { AppIllustration } from "@/components/shared/app-illustration";
 import { eventIllustration } from "@/components/shared/illustration-catalog";
 import { confirmInterestAction } from "@/app/actions/events";
@@ -138,6 +140,9 @@ function RegistrationRow({ entry, props, canCancel }: { entry: StudentEventEntry
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-lg font-semibold leading-snug text-foreground">{event.title}</p>
           <RegistrationStatusBadge status={registration.status} />
+          {EVENT_ALBUM_REGISTRATION_STATUSES.some((status) => status === registration.status) ? (
+            <Button asChild variant="outline" size="sm" className="min-h-11"><Link href={eventAlbumPath(event.$id)}>Álbum</Link></Button>
+          ) : null}
           {registration.status === "waitlisted" && registration.waitlist_position ? <StatusBadge tone="neutral">{registration.waitlist_position}º na fila</StatusBadge> : null}
         </div>
         <div className="text-sm text-muted-foreground">

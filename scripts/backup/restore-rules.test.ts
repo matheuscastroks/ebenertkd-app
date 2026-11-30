@@ -6,7 +6,9 @@ import {
   assertStorageCapacity,
   decryptAndVerify,
   rowData,
-  sha256
+  sha256,
+  assertEventMediaRestoreReferences,
+  restoreFileTargets
 } from "./restore-rules";
 
 function encrypt(value: string, key: Buffer) {
@@ -57,5 +59,27 @@ describe("guardas de restauração", () => {
 
   it("remove metadados Appwrite antes de criar uma linha", () => {
     expect(rowData({ $id: "row", $permissions: [], name: "Ana" })).toEqual({ name: "Ana" });
+  });
+});
+
+describe("arquivos do álbum na restauração", () => {
+  const descriptor = (fileId: string, bucketId?: string) => ({
+    kind: "file" as const, name: fileId + ".enc", bytes: 10,
+    plaintextSha256: "0", ciphertextSha256: "0", metadata: { fileId, bucketId }
+  });
+
+  it("mantém o bucket antigo como padrão e direciona mídias ao bucket do álbum", () => {
+    const legacy = descriptor("doc");
+    const origin = descriptor("doc-configurado", "bucket-origem");
+    const album = descriptor("foto", "event-media");
+    const files = restoreFileTargets([legacy, origin, album], "bucket-origem", "bucket-destino");
+    expect(files.map(({ bucketId }) => bucketId)).toEqual(["bucket-destino", "bucket-destino", "event-media"]);
+    expect(() => assertEventMediaRestoreReferences([{ file_id: "foto" }], files)).not.toThrow();
+    expect(() => assertEventMediaRestoreReferences([{ file_id: "doc" }], files)).toThrow("arquivo do álbum ausente");
+  });
+
+  it("recusa bucket fora do esquema e dois arquivos para o mesmo destino", () => {
+    expect(() => restoreFileTargets([descriptor("arquivo", "inesperado")], "origem", "destino")).toThrow("Bucket de origem inesperado");
+    expect(() => restoreFileTargets([descriptor("doc"), descriptor("doc", "origem")], "origem", "destino")).toThrow("Arquivo duplicado");
   });
 });

@@ -9,7 +9,7 @@ vi.mock("next/cache", () => ({ updateTag: vi.fn(), revalidateTag: vi.fn(), unsta
 vi.mock("@/features/auth/service", () => ({ writeAuditEvent: vi.fn(async () => undefined) }));
 vi.mock("@/features/notifications/notification-service", () => ({ notifyStudentFinancial: vi.fn(async () => undefined), notifyStudentEvent: notify, notifyAdmins: vi.fn(async () => undefined) }));
 vi.mock("@/features/students/service", () => ({ getEnrollmentBundleByStudentId: vi.fn() }));
-vi.mock("@/features/academy/config-service", () => ({ getPolicy: vi.fn(async () => ({})), getBeltRanks: vi.fn(async () => []) }));
+vi.mock("@/features/academy/config-service", () => ({ getPolicy: vi.fn(async () => ({})), getBeltRanks: vi.fn(async () => []), getBeltContext: vi.fn(async () => ({ levelLabel: 'gub' })) }));
 vi.mock("@/features/students/access", () => {
   const allowed = (actor: Profile, profileId: string) => actor.role === "admin" || actor.$id === profileId || store.links.has(`${actor.$id}>${profileId}`);
   return {

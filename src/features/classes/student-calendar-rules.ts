@@ -60,14 +60,15 @@ export function buildUpcomingTrainingSessions(input: {
   const endDay = addDaysUtc(referenceDay, horizonDays);
 
   const sessions = new Map<string, UpcomingTrainingSession>();
-  const cancelledKeys = new Set<string>();
+  const replacedKeys = new Set<string>();
 
   for (const lesson of input.lessons) {
     const day = lesson.lesson_date.slice(0, 10);
     if (day < referenceDay || day > endDay) continue;
     const key = `${day}:${lesson.start_time}`;
+    replacedKeys.add(day + ":" + (lesson.original_start_time ?? lesson.start_time));
     if (lesson.status === "cancelled") {
-      cancelledKeys.add(key);
+      replacedKeys.add(key);
       continue;
     }
     sessions.set(key, {
@@ -78,7 +79,7 @@ export function buildUpcomingTrainingSessions(input: {
       endTime: lesson.end_time,
       className: input.trainingClass?.name ?? "Treino",
       classId: lesson.training_class_id,
-      location: input.trainingClass?.location ?? null,
+      location: lesson.location_override ?? input.trainingClass?.location ?? null,
       kind: lesson.lesson_type,
     });
   }
@@ -90,7 +91,7 @@ export function buildUpcomingTrainingSessions(input: {
       const weekday = weekdayForIsoDay(day);
       if (!activeWeekdays.has(weekday)) continue;
       const key = `${day}:${input.trainingClass.start_time}`;
-      if (cancelledKeys.has(key) || sessions.has(key)) continue;
+      if (replacedKeys.has(key) || sessions.has(key)) continue;
       sessions.set(key, {
         id: `projected-${day}-${input.trainingClass.$id}`,
         date: day,

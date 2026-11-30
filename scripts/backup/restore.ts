@@ -6,14 +6,17 @@ import { InputFile } from "node-appwrite/file";
 import { loadProjectEnv } from "../environment/load";
 import type { BackupManifest, BackupObjectDescriptor } from "../../src/lib/backup/manifest";
 import { safeErrorMessage } from "../../src/lib/security/safe-error";
+import { APPWRITE_IDS } from "../../src/lib/appwrite/ids";
 import { tables as schemaTables } from "../appwrite/schema";
 import {
   assertEmptyTarget,
+  assertEventMediaRestoreReferences,
   assertManifest,
   assertSafeRestoreTarget,
   assertStorageCapacity,
   decryptAndVerify,
   readBackupKey,
+  restoreFileTargets,
   rowData,
   sha256
 } from "./restore-rules";
@@ -120,13 +123,16 @@ function parseJson<T>(contents: Buffer, name: string) {
   }
 }
 
-async function targetCounts(users: Users, tables: TablesDB, storage: Storage, databaseId: string, bucketId: string) {
+async function targetCounts(users: Users, tables: TablesDB, storage: Storage, databaseId: string, bucketIds: Set<string>) {
   const userCount = (await users.list({ queries: [Query.limit(1)], total: true })).total;
   let rowCount = 0;
   for (const table of schemaTables) {
     rowCount += (await tables.listRows({ databaseId, tableId: table.id, queries: [Query.limit(1)], total: true })).total;
   }
-  const fileCount = (await storage.listFiles({ bucketId, queries: [Query.limit(1)], total: true })).total;
+  let fileCount = 0;
+  for (const bucketId of bucketIds) {
+    fileCount += (await storage.listFiles({ bucketId, queries: [Query.limit(1)], total: true })).total;
+  }
   return { users: userCount, rows: rowCount, files: fileCount };
 }
 
@@ -182,7 +188,26 @@ async function main() {
     verified.set(descriptor.name, decryptAndVerify(await download(token, driveFile), descriptor, key));
   }
 
-  const fileBytes = manifest.objects.filter((object) => object.kind === "file").reduce((sum, object) => sum + object.bytes, 0);
+  const restoreFiles = restoreFileTargets(manifest.objects, manifest.bucketId, targetBucketId);
+  const bucketIds = new Set([targetBucketId, APPWRITE_IDS.eventMediaBucket, ...restoreFiles.map(({ bucketId }) => bucketId)]);
+  const fileBytes = restoreFiles.reduce((sum, { descriptor }) => sum + verified.get(descriptor.name)!.length, 0);
+  const tableRows = new Map<string, Array<Record<string, unknown>>>();
+  const additiveTables = new Set<string>([APPWRITE_IDS.tables.eventMedia, APPWRITE_IDS.tables.academyItems]);
+  for (const table of schemaTables) {
+    const descriptor = manifest.objects.find((object) => object.name === "tables/" + table.id + ".json.enc");
+    if (!descriptor) {
+      if (additiveTables.has(table.id)) continue;
+      throw new Error("Tabela ausente no manifesto: " + table.id);
+    }
+    const rows = parseJson<Array<Record<string, unknown>>>(verified.get(descriptor.name)!, descriptor.name);
+    if (!Array.isArray(rows)) throw new Error("Formato de tabela inválido: " + table.id);
+    tableRows.set(table.id, rows);
+  }
+  const albumRows = tableRows.get(APPWRITE_IDS.tables.eventMedia);
+  if (!albumRows && restoreFiles.some(({ bucketId }) => bucketId === APPWRITE_IDS.eventMediaBucket)) {
+    throw new Error("Tabela do álbum ausente no manifesto.");
+  }
+  assertEventMediaRestoreReferences(albumRows ?? [], restoreFiles);
   const client = new Client()
     .setEndpoint(required("RESTORE_APPWRITE_ENDPOINT"))
     .setProject(targetProjectId)
@@ -190,8 +215,20 @@ async function main() {
   const usersService = new Users(client);
   const tablesService = new TablesDB(client);
   const storageService = new Storage(client);
-  const counts = await targetCounts(usersService, tablesService, storageService, targetDatabaseId, targetBucketId);
+  const counts = await targetCounts(usersService, tablesService, storageService, targetDatabaseId, bucketIds);
   assertEmptyTarget(counts);
+  for (const bucketId of bucketIds) {
+    const bucket = await storageService.getBucket({ bucketId });
+    for (const { name, descriptor } of restoreFiles.filter((file) => file.bucketId === bucketId)) {
+      if (verified.get(descriptor.name)!.length > bucket.maximumFileSize) {
+        throw new Error("Arquivo excede o limite do bucket de destino: " + descriptor.name);
+      }
+      const ext = name.toLowerCase().split(".").at(-1) ?? "";
+      if (bucket.allowedFileExtensions.length && !bucket.allowedFileExtensions.includes(ext)) {
+        throw new Error("Extensão indisponível no bucket de destino: " + descriptor.name);
+      }
+    }
+  }
 
   console.log(JSON.stringify({
     mode: apply ? "apply" : "verify-only",
@@ -216,14 +253,11 @@ async function main() {
   const passwordResetEmails = await restoreUsers(usersService, parseJson<RestoredUser[]>(verified.get(usersObject.name)!, usersObject.name));
 
   let restoredRows = 0;
-  for (const table of schemaTables) {
-    const descriptor = manifest.objects.find((object) => object.name === `tables/${table.id}.json.enc`);
-    if (!descriptor) throw new Error(`Tabela ausente no manifesto: ${table.id}`);
-    const rows = parseJson<Array<Record<string, unknown>>>(verified.get(descriptor.name)!, descriptor.name);
+  for (const [tableId, rows] of tableRows) {
     for (const row of rows) {
       await tablesService.createRow({
         databaseId: targetDatabaseId,
-        tableId: table.id,
+        tableId,
         rowId: String(row.$id),
         data: rowData(row),
         permissions: Array.isArray(row.$permissions) ? row.$permissions.map(String) : []
@@ -233,13 +267,10 @@ async function main() {
   }
 
   let restoredFiles = 0;
-  for (const descriptor of manifest.objects.filter((object) => object.kind === "file")) {
+  for (const { descriptor, bucketId, fileId, name } of restoreFiles) {
     const metadata = descriptor.metadata ?? {};
-    const fileId = String(metadata.fileId ?? "");
-    const name = String(metadata.name ?? fileId);
-    if (!fileId) throw new Error(`fileId ausente em ${descriptor.name}`);
     await storageService.createFile({
-      bucketId: targetBucketId,
+      bucketId,
       fileId,
       file: InputFile.fromBuffer(verified.get(descriptor.name)!, name),
       permissions: Array.isArray(metadata.permissions) ? metadata.permissions.map(String) : []

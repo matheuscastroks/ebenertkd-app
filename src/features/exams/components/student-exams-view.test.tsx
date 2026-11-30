@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Charge } from "@/features/billing/types";
 import { StudentExamsView } from "@/features/exams/components/student-exams-view";
 import type { StudentExamEntry } from "@/features/exams/rules";
@@ -17,6 +17,10 @@ const graded: StudentExamEntry = {
 };
 
 describe("StudentExamsView", () => {
+  it("abre os certificados do dependente no portal da família", () => {
+    render(<StudentExamsView hasStudent upcoming={[]} past={[]} showFinancial responseProfileId="child" />);
+    expect(screen.getByRole("link", { name: "Certificados" })).toHaveAttribute("href", "/responsavel/dependentes/child/certificados");
+  });
   it("shows the upcoming exam with fee status and a link to pay", () => {
     render(<StudentExamsView hasStudent currentRankKey="gub-8" upcoming={[upcoming]} past={[graded]} showFinancial billingHref="/aluno/financeiro" />);
     expect(screen.getByText("Exame de Dezembro")).toBeInTheDocument();
@@ -46,3 +50,7 @@ describe("StudentExamsView", () => {
     expect(screen.getByText("Matrícula ainda não concluída")).toBeInTheDocument();
   });
 });
+
+vi.mock("@/app/actions/exams", () => ({ respondToExamInvitationAction: vi.fn() }));
+
+vi.mock("@/app/actions/exam-belt-orders", () => ({ saveExamBeltOrderAction: vi.fn() }));

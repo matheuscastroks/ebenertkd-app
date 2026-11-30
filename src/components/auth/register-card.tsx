@@ -14,7 +14,7 @@ const ACCOUNT_TYPES = [
 ] as const;
 
 /** Cadastro de aluno adulto ou responsável. Menores recebem acesso pelo professor. */
-export function RegisterCard({ errorMessage }: { errorMessage?: string }) {
+export function RegisterCard({ errorMessage, sharedReturnPath }: { errorMessage?: string; sharedReturnPath?: string }) {
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   // Guarda qual erro a pessoa já dispensou ao voltar a digitar; um erro novo aparece de novo.
@@ -29,6 +29,7 @@ export function RegisterCard({ errorMessage }: { errorMessage?: string }) {
         aria-describedby={invalid ? "register-error" : undefined}
         onInput={() => setDismissedError(errorMessage)}
       >
+        {sharedReturnPath ? <input type="hidden" name="continuar" value={sharedReturnPath} /> : null}
         <fieldset className="space-y-2">
           <legend className="mb-2 text-sm font-medium">Para quem é a conta?</legend>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

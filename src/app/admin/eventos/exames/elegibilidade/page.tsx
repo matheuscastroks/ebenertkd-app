@@ -38,7 +38,7 @@ const STATUS_LABELS: Record<ExamEligibilityStatus, string> = {
   eligible: "Apto para exame",
   almost_ready: "Quase pronto",
   financial_hold: "Pendência financeira",
-  already_registered: "Inscrito na banca",
+  already_registered: "Já incluído na banca",
   in_progress: "Em carência",
   black_belt: "Faixa preta",
 };
@@ -97,17 +97,18 @@ function EligibilityActions({
   return (
     <div className="flex flex-wrap items-center justify-end gap-1.5">
       {row.status === "eligible" && nextOpenEvent && row.targetRankKey ? (
-        <form action={enrollEligibleStudentAction}>
+        <form action={enrollEligibleStudentAction} className="space-y-2">
+          <label className="block text-xs">Prazo para responder <input className="block min-h-11 rounded-md border bg-background px-2" type="date" name="reply_due_on" required /></label>
           <input type="hidden" name="event_id" value={nextOpenEvent.$id} />
           <input type="hidden" name="student_id" value={row.studentId} />
           <input type="hidden" name="target_rank_key" value={row.targetRankKey} />
           <FormSubmitButton
             size="sm"
             className="min-h-10"
-            pendingLabel="Inscrevendo…"
+            pendingLabel="Enviando convite…"
           >
             <CheckCircle2 className="size-3.5" aria-hidden="true" />
-            Inscrever ({formatBrl(findRank(ranks, row.targetRankKey)?.exam_fee_cents ?? nextOpenEvent.default_fee_cents)})
+            Convidar ({formatBrl(findRank(ranks, row.targetRankKey)?.exam_fee_cents ?? nextOpenEvent.default_fee_cents)})
           </FormSubmitButton>
         </form>
       ) : null}
@@ -175,7 +176,7 @@ async function EligibilityContent({ searchParams }: { searchParams: SearchParams
           { label: "Aptos", href: chipHref("eligible"), count: summary.eligibleCount, active: status === "eligible" },
           { label: "Quase prontos", href: chipHref("almost_ready"), count: summary.almostReadyCount, active: status === "almost_ready" },
           { label: "Pendência financeira", href: chipHref("financial_hold"), count: summary.financialHoldCount, active: status === "financial_hold", urgent: true },
-          { label: "Inscritos", href: chipHref("already_registered"), count: summary.alreadyRegisteredCount, active: status === "already_registered" },
+          { label: "Incluídos na banca", href: chipHref("already_registered"), count: summary.alreadyRegisteredCount, active: status === "already_registered" },
           { label: "Em carência", href: chipHref("in_progress"), count: summary.inProgressCount, active: status === "in_progress" },
         ]}
       />
@@ -379,16 +380,16 @@ export default async function AdminExamEligibilityPage({
         {params.enrolled ? (
           <OperationToast
             tone="success"
-            title="Aluno inscrito na banca"
-            description="A participação e a taxa de exame foram geradas automaticamente."
+            title="Convite enviado"
+            description="A taxa será gerada quando o convite for aceito."
             clearParams={["enrolled"]}
           />
         ) : null}
         {params.error ? (
           <OperationToast
             tone="error"
-            title="Não foi possível inscrever o aluno"
-            description="Verifique se há um exame em aberto e se a matrícula está ativa."
+            title="Não foi possível enviar o convite"
+            description="Confira o prazo, a situação do exame e a matrícula do aluno."
             clearParams={["error"]}
           />
         ) : null}

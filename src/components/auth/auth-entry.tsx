@@ -12,8 +12,8 @@ const triggerClass = "min-h-11 data-[state=active]:bg-card data-[state=inactive]
 
 type Notice = { title: string; description: string; clearParams: string[] };
 
-export function AuthEntry({ minorError, adultError, registrationError, registered, notice }: {
-  minorError?: string; adultError?: string; registrationError?: string; registered?: boolean; notice?: Notice;
+export function AuthEntry({ minorError, adultError, registrationError, registered, notice, sharedReturnPath }: {
+  minorError?: string; adultError?: string; registrationError?: string; registered?: boolean; notice?: Notice; sharedReturnPath?: string;
 }) {
   // Após criar a conta, a próxima tarefa é entrar: a aba Entrar abre direto.
   const [tab, setTab] = useState(registrationError && !registered ? "register" : "login");
@@ -30,6 +30,7 @@ export function AuthEntry({ minorError, adultError, registrationError, registere
         />
       ) : null}
       {notice ? <OperationToast tone="success" {...notice} /> : null}
+      {sharedReturnPath ? <p className="text-sm text-muted-foreground">Entre para abrir o link compartilhado.</p> : null}
       <Tabs value={tab} onValueChange={setTab} className="gap-4">
         <TabsList className="grid h-auto w-full grid-cols-2" aria-label="Opções de acesso">
           <TabsTrigger value="login" className={triggerClass}>Entrar</TabsTrigger>
@@ -37,7 +38,7 @@ export function AuthEntry({ minorError, adultError, registrationError, registere
         </TabsList>
         <TabsContent value="login" className="space-y-3">
           <div key={minor ? "minor" : "adult"} className="t-panel-enter">
-            <LoginCard type={minor ? "minor" : "adult"} errorMessage={minor ? minorError : adultError} />
+            <LoginCard sharedReturnPath={sharedReturnPath} type={minor ? "minor" : "adult"} errorMessage={minor ? minorError : adultError} />
           </div>
           <div className="border-t border-border pt-2.5">
             <Button
@@ -51,7 +52,7 @@ export function AuthEntry({ minorError, adultError, registrationError, registere
           </div>
         </TabsContent>
         <TabsContent value="register">
-          <RegisterCard errorMessage={registrationError} />
+          <RegisterCard errorMessage={registrationError} sharedReturnPath={sharedReturnPath} />
         </TabsContent>
       </Tabs>
     </div>

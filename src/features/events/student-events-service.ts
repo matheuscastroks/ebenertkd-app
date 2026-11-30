@@ -78,7 +78,12 @@ export async function getStudentEvents(actor: Profile, requestedProfileId?: stri
     tables.listRows<Event>({ databaseId, tableId: APPWRITE_IDS.tables.events, queries: [Query.equal("event_type", [...STUDENT_EVENT_TYPES]), Query.orderAsc("starts_at"), Query.limit(200)] }),
     getBeltContext()
   ]);
-  const visible = events.rows.filter((event) => event.status !== "draft");
+  const visible = events.rows.filter((event) => event.status !== "draft").map((event): Event => ({
+    ...event,
+    minimum_attendees: undefined,
+    minimum_raised_cents: undefined,
+    decision_on: undefined
+  }));
   const eventIds = visible.map((event) => event.$id);
   if (!eventIds.length) return { ...empty, student };
   const [options, registrations, deadlines] = await Promise.all([

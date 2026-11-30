@@ -3,7 +3,7 @@ import "server-only";
 import { Query } from "node-appwrite";
 import type { Profile } from "@/features/auth/types";
 import type { Charge } from "@/features/billing/types";
-import { groupStudentExams, type StudentExamEntry } from "@/features/exams/rules";
+import { groupStudentExams, isExamParticipantEnrolled, type StudentExamEntry } from "@/features/exams/rules";
 import type { Event } from "@/features/events/types";
 import { toExamEvent, type ExamEvent, type ExamParticipant } from "@/features/exams/types";
 import { resolveStudentProfile } from "@/features/students/access";
@@ -40,7 +40,8 @@ export async function getStudentExams(actor: Profile, requestedProfileId?: strin
     const event = eventById.get(participant.event_id);
     if (!event) return [];
     const charge = showFinancial && participant.charge_id ? chargeById.get(participant.charge_id) : undefined;
-    return [{ participant, event, charge }];
+    const canReadStudy = isExamParticipantEnrolled(participant) && event.status !== "cancelled";
+    return [{ participant, event: canReadStudy ? event : { ...event, study: undefined }, charge }];
   });
 
   return { profile, student, showFinancial, ...groupStudentExams(entries) };

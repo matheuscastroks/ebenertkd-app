@@ -2,11 +2,11 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { addExamParticipant, cancelExamEvent, cancelExamParticipant, createExamEvent, recordExamResult } from "@/features/exams/service";
+import { addExamParticipant, cancelExamEvent, cancelExamParticipant, createExamEvent, recordExamResult, respondToExamInvitation } from "@/features/exams/service";
 import type { PaidChargeDecision } from "@/features/exams/rules";
 import { requireProfile } from "@/lib/auth/session";
 import { reaisToCents } from "@/lib/money";
-import { adminExamPath, ROUTES } from "@/lib/navigation/routes";
+import { adminExamPath, guardianExamsPath, ROUTES } from "@/lib/navigation/routes";
 import { CACHE_TAGS } from "@/lib/cache/tags";
 
 export async function createExamEventAction(formData: FormData) {
@@ -30,6 +30,7 @@ export async function addExamParticipantAction(formData: FormData) {
     await addExamParticipant(admin, {
       eventId,
       studentId: formData.get("student_id"),
+      replyDueOn: formData.get("reply_due_on"),
       targetRankKey: String(formData.get("target_rank_key") ?? ""),
       feeCents: reaisToCents(formData.get("fee_reais"))
     });
@@ -92,6 +93,7 @@ export async function enrollEligibleStudentAction(formData: FormData) {
     await addExamParticipant(admin, {
       eventId,
       studentId,
+      replyDueOn: formData.get("reply_due_on"),
       targetRankKey: String(formData.get("target_rank_key") ?? ""),
     });
   } catch {
@@ -102,4 +104,20 @@ export async function enrollEligibleStudentAction(formData: FormData) {
   revalidatePath(ROUTES.adminExamEligibility);
   revalidatePath(adminExamPath(eventId));
   redirect(`${ROUTES.adminExamEligibility}?enrolled=1`);
+}
+
+export async function respondToExamInvitationAction(formData: FormData) {
+  const actor = await requireProfile();
+  const profileId = String(formData.get("profile_id") ?? "") || undefined;
+  const path = profileId ? guardianExamsPath(profileId) : ROUTES.studentExams;
+  const response = formData.get("response");
+  const participantId = String(formData.get("participant_id") ?? "");
+  if (!participantId || participantId.length > 36 || (response !== "accept" && response !== "decline")) redirect(path + "?invite=error");
+  try {
+    await respondToExamInvitation(actor, participantId, response === "accept", profileId);
+  } catch {
+    redirect(path + "?invite=error");
+  }
+  revalidatePath(path);
+  redirect(path + "?invite=" + (response === "accept" ? "accepted" : "declined"));
 }
