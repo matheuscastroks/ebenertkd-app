@@ -16,6 +16,7 @@ import { requireCapability } from "@/lib/auth/session";
 import { formatBusinessDateBr } from "@/lib/dates";
 import { ROUTES } from "@/lib/navigation/routes";
 import { ArrowRight, BookOpen, CheckCircle2 } from "@/components/ui/icons";
+import { FirstStepCompletion } from "@/features/onboarding/components/first-step-completion";
 
 async function StudentEvolutionContent({ profile }: { profile: Profile }) {
   const [snapshot, { formLabel }] = await Promise.all([getStudentJourneySnapshot(profile), getBeltContext()]);
@@ -39,6 +40,8 @@ async function StudentEvolutionContent({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
+      {!profile.onboarding_completed_at && (snapshot.student.rank_key || beltHistory.length > 0) &&
+        <FirstStepCompletion profileId={profile.$id} step={ROUTES.studentEvolution} />}
       <section
         aria-labelledby="readiness-heading"
         className="overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border"

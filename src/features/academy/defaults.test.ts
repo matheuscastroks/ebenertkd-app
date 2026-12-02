@@ -48,6 +48,8 @@ describe("defaults = valores atuais do código", () => {
         enrollment_fee_cents: 0,
         due_day_options: [5, 10, 15, 20, 25, 30],
         charge_lead_days: 7,
+        referral_reward_enabled: false,
+        referral_reward_percent: 10,
         adjustment_min_notice_days: 30,
         late_fee_bps: 0,
         late_interest_bps_month: 0
@@ -101,7 +103,8 @@ describe("defaults = valores atuais do código", () => {
           { id: "first-graduation", title: "Primeira graduação", description: "Conquiste sua primeira troca de faixa em exame.", metric: "graduations", target: 1 },
           { id: "one-year", title: "1 ano de Taekwondo", description: "Complete 12 meses de prática na academia.", metric: "tenure_months", target: 12 },
           { id: "first-event", title: "Primeiro evento", description: "Participe de um campeonato, aulão ou seminário.", metric: "events_attended", target: 1 },
-          { id: "first-medal", title: "Primeira medalha", description: "Suba ao pódio em um campeonato.", metric: "medals", target: 1 }
+          { id: "first-medal", title: "Primeira medalha", description: "Suba ao pódio em um campeonato.", metric: "medals", target: 1 },
+          { id: "spirit-perseverance", title: "Perseverança", description: "Acumule 100 pontos de espírito.", metric: "spirit_points", target: 100 }
         ]
       }
     });

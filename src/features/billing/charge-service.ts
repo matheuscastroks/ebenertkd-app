@@ -21,6 +21,7 @@ import { invalidateTags } from "@/lib/cache/invalidate";
 import { CACHE_TAGS } from "@/lib/cache/tags";
 import { formatBusinessDateBr } from "@/lib/dates";
 import { formatBrl } from "@/lib/money";
+import { createMonthlyChargeWithReward } from "../../../appwrite/functions/daily-operations/src/referral-rewards.js";
 
 function asDateTime(date: string) {
   return date.includes("T") ? date : `${date}T12:00:00.000Z`;
@@ -34,21 +35,25 @@ async function createCharge(input: {
   const rowId = chargeRowId(input.enrollmentId, input.type, input.competence, input.originId);
   const now = new Date().toISOString();
   try {
-    const created = await tables.createRow<Charge>({
+    const payload = {
       databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.charges, rowId,
       data: {
         enrollment_id: input.enrollmentId, student_id: input.studentId, contract_id: input.contractId,
         charge_type: input.type, competence: input.competence, origin_id: input.originId,
-        amount_cents: input.amountCents, due_date: asDateTime(input.dueDate), status: "pending",
+        amount_cents: input.amountCents, due_date: asDateTime(input.dueDate), status: "pending" as const,
         description: input.description, created_at: now, updated_at: now
       }, permissions: [], transactionId: input.transactionId
-    });
+    };
+    const useReward = input.type === "monthly_fee" && !input.transactionId;
+    const created = useReward
+      ? await createMonthlyChargeWithReward<Charge>(tables, payload)
+      : await tables.createRow<Charge>(payload);
     if (input.transactionId) return created;
     invalidateTags(CACHE_TAGS.billingCharges, CACHE_TAGS.charges(input.studentId));
     await notifyStudentFinancial({
       studentId: input.studentId,
       title: "Nova cobrança",
-      body: `${input.description} · ${formatBrl(input.amountCents)} (vence ${formatBusinessDateBr(input.dueDate)})`,
+      body: `${input.description} · ${formatBrl(created.amount_cents)} (vence ${formatBusinessDateBr(input.dueDate)})`,
       dedupeKey: `charge-created:${created.$id}`
     }).catch(() => undefined);
     return created;

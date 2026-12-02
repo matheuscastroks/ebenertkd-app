@@ -51,6 +51,7 @@ function enrollmentInput(formData: FormData) {
     allergies: value("allergies") || undefined,
     injuries: value("injuries") || undefined,
     guardianContact: value("guardian_contact"),
+    referralCode: value("referral_code"),
     requestedDueDay: value("requested_due_day") ? Number(value("requested_due_day")) : undefined
   };
 }
@@ -87,8 +88,8 @@ export async function saveEnrollmentDraftAction(formData: FormData) {
   const destination = enrollmentPath(actor, profileId);
   try {
     await persistEnrollment(actor, formData, false);
-  } catch {
-    redirect(`${destination}?error=save`);
+  } catch (error) {
+    redirect(`${destination}?error=${error instanceof Error && error.message === "invalid_referral" ? "referral" : "save"}`);
   }
   redirect(`${destination}?saved=1`);
 }
@@ -100,7 +101,8 @@ export async function submitEnrollmentAction(formData: FormData) {
   try {
     await persistEnrollment(actor, formData, true);
   } catch (error) {
-    redirect(`${destination}?error=${error instanceof Error && error.message === "profile_photo_required" ? "photo" : "submit"}`);
+    const reason = error instanceof Error ? error.message : null;
+    redirect(`${destination}?error=${reason === "profile_photo_required" ? "photo" : reason === "invalid_referral" ? "referral" : "submit"}`);
   }
   redirect(`${destination}?submitted=1`);
 }

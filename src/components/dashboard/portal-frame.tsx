@@ -4,6 +4,7 @@ import type { Profile } from "@/features/auth/types";
 import { countEnrollmentsRequiringReview, getOwnStudentAvatarSex } from "@/features/students/service";
 import { countUnreadNotifications } from "@/features/notifications/notification-service";
 import { navigationForProfile } from "@/lib/navigation/routes";
+import { OnboardingActivity } from "@/features/onboarding/components/onboarding-activity";
 
 export async function PortalFrame({ profile, children }: { profile: Profile; children: ReactNode }) {
   const badge = profile.role === "admin" ? "Professor" : profile.role === "guardian" ? "Responsável" : "Aluno";
@@ -34,6 +35,7 @@ export async function PortalFrame({ profile, children }: { profile: Profile; chi
       navItems={navigationForProfile(profile, { enrollments, notifications })}
       unreadNotifications={notifications}
     >
+      <OnboardingActivity profileId={profile.$id} />
       {children}
     </DashboardFrame>
   );

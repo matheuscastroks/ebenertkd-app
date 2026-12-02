@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createCipheriv } from "node:crypto";
+import webpush from "web-push";
 
 const calls = vi.hoisted(() => ({ listed: [] as string[], created: [] as Array<{ tableId: string; data: Record<string, unknown> }>, policyRows: [] as Array<Record<string, unknown>>, contracts: [] as Array<Record<string, unknown>>, enrollments: [] as Array<Record<string, unknown>>, extra: {} as Record<string, Array<Record<string, unknown>>>, updated: [] as Array<{ tableId: string; rowId: string; data: Record<string, unknown> }> }));
 
@@ -21,17 +23,29 @@ vi.mock("node-appwrite", () => {
       const rows = tableId === "academy_policies" ? calls.policyRows : tableId === "contracts" ? calls.contracts : tableId === "enrollments" ? calls.enrollments : calls.extra[tableId] ?? [];
       return { rows };
     }
-    async createRow({ tableId, data }: { tableId: string; data: Record<string, unknown> }) {
+    async createRow({ tableId, rowId, data }: { tableId: string; rowId: string; data: Record<string, unknown> }) {
+      const row = { $id: rowId, ...data };
+      if (["notifications", "notification_recipients", "notification_deliveries"].includes(tableId)) {
+        const saved = calls.extra[tableId] ??= [];
+        if (saved.some((entry) => entry.$id === rowId)) throw new AppwriteException("conflict", 409);
+        saved.push(row);
+      }
       calls.created.push({ tableId, data });
-      return { $id: "row", ...data };
+      return row;
     }
     async updateRow({ tableId, rowId, data }: { tableId: string; rowId: string; data: Record<string, unknown> }) {
       calls.updated.push({ tableId, rowId, data });
+      const row = calls.extra[tableId]?.find((entry) => entry.$id === rowId);
+      if (row) Object.assign(row, data);
       return {};
     }
-    async getRow() { return {}; }
+    async getRow({ tableId, rowId }: { tableId: string; rowId: string }) {
+      const row = calls.extra[tableId]?.find((entry) => entry.$id === rowId);
+      if (!row && tableId === "notification_deliveries") throw new AppwriteException("not found", 404);
+      return row ?? {};
+    }
   }
-  return { AppwriteException, Client, TablesDB, Query: { equal: query("equal"), limit: query("limit"), orderDesc: query("orderDesc"), cursorAfter: query("cursorAfter") } };
+  return { AppwriteException, Client, TablesDB, Query: { equal: query("equal"), limit: query("limit"), orderAsc: query("orderAsc"), orderDesc: query("orderDesc"), cursorAfter: query("cursorAfter") } };
 });
 
 import main from "./main.js";
@@ -53,9 +67,78 @@ beforeEach(() => {
   process.env.APPWRITE_FUNCTION_PROJECT_ID = "project";
 });
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+  vi.clearAllMocks();
+});
 
 describe("daily-operations por intervalo", () => {
+  it.each([true, false])("usa a preferência de push para o lembrete e não reenvia uma entrega concluída (%s)", async (enabled) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-04-01T09:00:00Z"));
+    const key = Buffer.alloc(32, 1);
+    const iv = Buffer.alloc(12, 2);
+    const cipher = createCipheriv("aes-256-gcm", key, iv);
+    const endpoint = { endpoint: "https://push.example.test/device" };
+    const encrypted = Buffer.concat([cipher.update(JSON.stringify(endpoint)), cipher.final()]);
+    const ciphertext = [iv, cipher.getAuthTag(), encrypted].map((part) => part.toString("base64url")).join(".");
+    vi.stubEnv("PUSH_SUBSCRIPTION_ENCRYPTION_KEY", key.toString("base64"));
+    vi.stubEnv("NEXT_PUBLIC_VAPID_PUBLIC_KEY", "public-test");
+    vi.stubEnv("VAPID_PRIVATE_KEY", "private-test");
+    vi.stubEnv("VAPID_SUBJECT", "mailto:test@example.test");
+    const draft = { $id: "e1", student_id: "s1", status: "draft", updated_at: "2027-03-30T09:00:00Z" };
+    calls.enrollments = [draft];
+    calls.extra = {
+      enrollments: [draft],
+      students: [{ $id: "s1", profile_id: "minor" }],
+      profiles: [
+        { $id: "minor", role: "minor_student", status: "active" },
+        { $id: "guardian", account_id: "guardian-account", role: "guardian", status: "active" }
+      ],
+      guardian_student_links: [{ guardian_profile_id: "guardian" }],
+      notification_preferences: [{ $id: "guardian-account", system_enabled: enabled }],
+      push_subscriptions: [{ $id: "device", profile_id: "guardian", status: "active", subscription_ciphertext: ciphertext }]
+    };
+
+    await run();
+    vi.setSystemTime(new Date("2027-04-02T09:00:00Z"));
+    await run();
+
+    expect(webpush.sendNotification).toHaveBeenCalledTimes(enabled ? 1 : 0);
+    expect(calls.extra.notification_recipients.map((row) => row.profile_id)).toEqual(["guardian"]);
+    if (enabled) {
+      expect(webpush.sendNotification).toHaveBeenCalledWith(endpoint, expect.stringContaining("/compartilhar/matricula/minor"));
+      expect(calls.extra.notification_deliveries[0].status).toBe("sent");
+    }
+  });
+  it.each([
+    ["adult_student", 48, "draft", "adult", "/compartilhar/matricula"],
+    ["minor_student", 48, "draft", "guardian", "/compartilhar/matricula/minor"],
+    ["adult_student", 48 - 1 / 60, "draft", null, null],
+    ["adult_student", 48, "submitted", null, null]
+  ] as const)("lembrete da ficha %s após %s horas com situação %s", async (role, hours, status, expectedRecipient, url) => {
+    const now = new Date("2027-04-01T09:00:00Z");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
+    const profileId = role === "minor_student" ? "minor" : "adult";
+    const draft = { $id: "e1", student_id: "s1", status: "draft", updated_at: new Date(now.getTime() - hours * 3600000).toISOString() };
+    calls.enrollments = [draft];
+    calls.extra = {
+      enrollments: [{ ...draft, status }],
+      students: [{ $id: "s1", profile_id: profileId }],
+      profiles: [{ $id: profileId, role, status: "active" }, { $id: "guardian", role: "guardian", status: "active" }],
+      guardian_student_links: [{ guardian_profile_id: "guardian" }]
+    };
+    const { result } = await run();
+    expect(result).toMatchObject({ body: { ok: true } });
+    const notices = calls.created.filter((row) => row.tableId === "notifications" && row.data.dedupe_key === "enrollment-draft:e1");
+    expect(notices).toHaveLength(expectedRecipient ? 1 : 0);
+    if (expectedRecipient) {
+      expect(notices[0].data.action_url).toBe(url);
+      expect(calls.created.filter((row) => row.tableId === "notification_recipients").map((row) => row.data.profile_id)).toEqual([expectedRecipient]);
+    }
+  });
   it("usa o dia de Brasília e recupera os dias locais mesmo quando UTC já virou", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-21T01:15:00.000Z"));

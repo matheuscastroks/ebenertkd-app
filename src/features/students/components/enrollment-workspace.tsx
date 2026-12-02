@@ -14,11 +14,14 @@ import { toClientData } from "@/lib/client-data";
 import { ENROLLMENT_STATUS_LABELS } from "@/features/students/enrollment-labels";
 import type { BackTarget } from "@/components/dashboard/section-nav";
 import { guardianContractsPath, ROUTES, type NavSegment } from "@/lib/navigation/routes";
+import { FirstStepCompletion } from "@/features/onboarding/components/first-step-completion";
+import { getPolicy } from "@/features/academy/config-service";
 
 type EnrollmentQuery = {
   saved?: string;
   submitted?: string;
   error?: string;
+  indicacao?: string;
 };
 
 const SUBTITLE_BY_STATUS: Record<EnrollmentStatus, string> = {
@@ -84,6 +87,7 @@ async function EnrollmentBody({
   }
 
   const isDraft = bundle.enrollment.status === "draft";
+  const referralEnabled = isDraft && (await getPolicy("billing")).referral_reward_enabled;
   const isGuardianViewingDependent =
     actor.capabilities.includes("guardian") && actor.$id !== target.$id;
   const contractsHref = isGuardianViewingDependent
@@ -99,6 +103,8 @@ async function EnrollmentBody({
       }
     : query.submitted
       ? { tone: "success", title: "Ficha enviada para análise." }
+      : query.error === "referral"
+        ? { tone: "error", title: "Código de indicação inválido." }
       : query.error === "photo"
         ? {
             tone: "error",
@@ -113,6 +119,9 @@ async function EnrollmentBody({
 
   return (
     <div className="w-full min-w-0 space-y-4">
+      {actor.role === "adult_student" && actor.$id === target.$id && !actor.onboarding_completed_at &&
+        bundle.enrollment.revision > 1 &&
+        <FirstStepCompletion profileId={actor.$id} step={ROUTES.studentEnrollment} />}
       {isGuardianViewingDependent ? (
         <DependentContext
           guardian={actor}
@@ -126,6 +135,8 @@ async function EnrollmentBody({
         classes={toClientData(classes)}
         contractsHref={contractsHref}
         feedback={feedback}
+        referralEnabled={referralEnabled}
+        referralCode={query.indicacao}
       />
     </div>
   );

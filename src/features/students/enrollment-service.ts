@@ -18,6 +18,7 @@ import { issueContractForEnrollment } from "@/features/contracts/contract-servic
 import { isRankKey, rankShortLabel } from "@/features/academy/ranks";
 import { assertSelectableRank } from "@/features/academy/rank-guard";
 import { notifyAdmins, notifyStudentEvent } from "@/features/notifications/notification-service";
+import { resolveReferrer } from "./referral-service";
 import {
   guardianContractPath,
   guardianEnrollmentPath,
@@ -31,6 +32,9 @@ export async function saveEnrollmentDraft(target: Profile, actor: Profile, input
   const parsed = (submit ? studentSubmissionSchema : studentDraftSchema).parse(input);
   const bundle = await getOrCreateEnrollmentBundle(target, actor);
   const isDraft = bundle.enrollment.status === "draft";
+  const referrerId = isDraft && parsed.referralCode && !bundle.enrollment.referrer_student_id
+    ? await resolveReferrer(parsed.referralCode, bundle.student)
+    : undefined;
   // Depois do rascunho a graduação só muda por exame (ou pelo professor): aluno e responsável não editam a faixa.
   const keepGraduation = !isDraft && actor.role !== "admin";
   if (isDraft && submit && !hasRequiredSubmissionPhoto(bundle.documents)) throw new Error("profile_photo_required");
@@ -84,6 +88,7 @@ export async function saveEnrollmentDraft(target: Profile, actor: Profile, input
     rowId: bundle.enrollment.$id,
     data: {
       requested_due_day: parsed.requestedDueDay ?? bundle.enrollment.requested_due_day,
+      ...(referrerId ? { referrer_student_id: referrerId } : {}),
       status: nextEnrollmentStatus,
       revision: bundle.enrollment.revision + 1,
       submitted_at: isDraft && submit ? now : bundle.enrollment.submitted_at,

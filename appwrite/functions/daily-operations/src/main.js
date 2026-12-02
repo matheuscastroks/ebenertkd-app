@@ -5,6 +5,7 @@ import { DEFAULT_PREFERENCES, pushAllowed, pushPayload } from "./push-rules.js";
 import { safeErrorMessage } from "./safe-error.js";
 import { lessonReadyToClose, missingAttendance, saoPauloDay } from "./attendance-consolidation.js";
 import { resolvePolicies } from "./policy-defaults.js";
+import { createMonthlyChargeWithReward } from "./referral-rewards.js";
 import { eventDeadlineStage, parqExpiryDay, parqReminderStage, pendingReminder, processingDays, reminderCopy, renewalReminderDays, shouldGenerate } from "./reminders.js";
 
 const databaseId = process.env.APPWRITE_DATABASE_ID ?? "ebenertkd";
@@ -59,12 +60,39 @@ async function listAll(tables, tableId, queries = []) {
   return rows;
 }
 
-async function financialRecipients(tables, studentId) {
-  const student = await tables.getRow({ databaseId, tableId: "students", rowId: studentId });
-  const profile = await tables.getRow({ databaseId, tableId: "profiles", rowId: student.profile_id });
+async function adultRecipients(tables, profile) {
   if (profile.role !== "minor_student") return [profile];
   const links = await listAll(tables, "guardian_student_links", [Query.equal("student_profile_id", [profile.$id]), Query.equal("status", ["active"])]);
   return Promise.all(links.map((link) => tables.getRow({ databaseId, tableId: "profiles", rowId: link.guardian_profile_id })));
+}
+
+async function financialRecipients(tables, studentId) {
+  const student = await tables.getRow({ databaseId, tableId: "students", rowId: studentId });
+  const profile = await tables.getRow({ databaseId, tableId: "profiles", rowId: student.profile_id });
+  return adultRecipients(tables, profile);
+}
+
+async function remindIncompleteEnrollments(tables, now) {
+  const cutoff = now.getTime() - 48 * 60 * 60 * 1000;
+  const due = (row) => row.status === "draft" && Date.parse(row.updated_at) <= cutoff;
+  const drafts = await listAll(tables, "enrollments", [Query.equal("status", ["draft"])]);
+  for (const draft of drafts.filter(due)) {
+    const student = await tables.getRow({ databaseId, tableId: "students", rowId: draft.student_id });
+    const profile = await tables.getRow({ databaseId, tableId: "profiles", rowId: student.profile_id });
+    if (profile.status !== "active") continue;
+    const recipients = (await adultRecipients(tables, profile)).filter((person) => person.status === "active" && person.role !== "minor_student");
+    if (!recipients.length) continue;
+    const current = await tables.getRow({ databaseId, tableId: "enrollments", rowId: draft.$id });
+    if (!due(current)) continue;
+    const minor = profile.role === "minor_student";
+    await createNotification(tables, {
+      title: "Retomar ficha de matrícula",
+      body: minor ? "A ficha do seu dependente está em rascunho." : "Sua ficha está em rascunho. Continue de onde parou.",
+      actionUrl: minor ? `/compartilhar/matricula/${encodeURIComponent(profile.$id)}` : "/compartilhar/matricula",
+      dedupeKey: `enrollment-draft:${draft.$id}`,
+      recipients
+    });
+  }
 }
 
 async function preferencesFor(tables, accountId) {
@@ -193,7 +221,8 @@ async function main({ req, res, log, error }) {
         if (!shouldGenerate(competence, day, policies.billing.charge_lead_days) || !withinContract(competence, contract)) continue;
         const rowId = chargeId(enrollment.$id, "monthly_fee", competence, contract.$id);
         try {
-          await tables.createRow({ databaseId, tableId: "charges", rowId, permissions: [], data: { enrollment_id: enrollment.$id, student_id: enrollment.student_id, contract_id: contract.$id, charge_type: "monthly_fee", competence, origin_id: contract.$id, amount_cents: contract.monthly_fee_cents, due_date: `${dueDate(competence, enrollment.approved_due_day)}T12:00:00.000Z`, status: "pending", description: `Mensalidade ${competence}`, created_at: now.toISOString(), updated_at: now.toISOString() } });
+          const input = { databaseId, tableId: "charges", rowId, permissions: [], data: { enrollment_id: enrollment.$id, student_id: enrollment.student_id, contract_id: contract.$id, charge_type: "monthly_fee", competence, origin_id: contract.$id, amount_cents: contract.monthly_fee_cents, due_date: `${dueDate(competence, enrollment.approved_due_day)}T12:00:00.000Z`, status: "pending", description: `Mensalidade ${competence}`, created_at: now.toISOString(), updated_at: now.toISOString() } };
+          await createMonthlyChargeWithReward(tables, input);
           chargesCreated += 1;
         } catch (cause) {
           if (!(cause instanceof AppwriteException) || cause.code !== 409) throw cause;
@@ -224,6 +253,8 @@ async function main({ req, res, log, error }) {
       paymentReminders += recipients.length;
     }
 
+    step = "enrollment-draft-reminders";
+    await remindIncompleteEnrollments(tables, now);
     step = "parq-reminders";
     let parqReminders = 0;
     try {

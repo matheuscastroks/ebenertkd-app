@@ -11,6 +11,7 @@ import type { Profile } from "@/features/auth/types";
 import { requireCapability } from "@/lib/auth/session";
 import { toClientData } from "@/lib/client-data";
 import { guardianAttendancePath } from "@/lib/navigation/routes";
+import { FirstStepCompletion } from "@/features/onboarding/components/first-step-completion";
 
 async function DependentAttendanceContent({
   guardian,
@@ -22,14 +23,15 @@ async function DependentAttendanceContent({
   month: string;
 }) {
   const history = await getAttendanceCalendar(guardian, month, profileId);
-  return (
+  return <>
+    {history.entries.some(({ record }) => record) && <FirstStepCompletion profileId={guardian.$id} value="guardian_value" />}
     <AttendanceHistory
       entries={toClientData(history.entries)}
       summary={history.summary}
       month={month}
       basePath={guardianAttendancePath(profileId)}
     />
-  );
+  </>;
 }
 
 export default async function DependentAttendancePage({

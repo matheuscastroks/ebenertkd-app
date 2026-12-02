@@ -8,10 +8,10 @@ import { getStudentEvents } from "@/features/events/student-events-service";
 import { getStudentExams } from "@/features/exams/student-exams-service";
 import { listGuardianMinors } from "@/features/families/service";
 import { getCurrentProfile } from "@/lib/auth/session";
-import { adminEventPath, adminExamPath, guardianBillingPath, guardianEventsPath, guardianExamsPath, ROUTES } from "@/lib/navigation/routes";
+import { adminEventPath, adminExamPath, guardianBillingPath, guardianEnrollmentPath, guardianEventsPath, guardianExamsPath, ROUTES } from "@/lib/navigation/routes";
 import { parseSharedPath } from "@/lib/navigation/shared-links";
 
-type SharedItem = NonNullable<ReturnType<typeof parseSharedPath>>;
+type SharedItem = Exclude<NonNullable<ReturnType<typeof parseSharedPath>>, { type: "matricula" | "indicacao" }>;
 
 async function destinationFor(actor: Profile, profileId: string | undefined, item: SharedItem) {
   const billing = profileId ? guardianBillingPath(profileId) : ROUTES.studentBilling;
@@ -52,6 +52,40 @@ export default async function SharedLinkPage({ params }: { params: Promise<{ seg
 
   const actor = await getCurrentProfile();
   if (!actor) redirect("/?continuar=" + encodeURIComponent(path));
+  if (item.type === "indicacao") {
+    const query = "?indicacao=" + item.code;
+    if (actor.role === "adult_student" && actor.capabilities.includes("student")) redirect(ROUTES.studentEnrollment + query);
+    if (!actor.capabilities.includes("guardian")) notFound();
+    const dependents = (await listGuardianMinors(actor)).filter(({ status }) => status === "active");
+    if (dependents.length === 1) redirect(guardianEnrollmentPath(dependents[0].$id) + query);
+    return (
+      <PortalFrame profile={actor}>
+        <PortalShell profile={actor} title="Indicação" subtitle={null}>
+          <section className="space-y-3 rounded-xl bg-card p-5">
+            <h2 className="font-semibold">Código de indicação</h2>
+            <p className="font-mono">{item.code}</p>
+            {dependents.length ? (
+              <ul className="space-y-2">
+                {dependents.map((dependent) => <li key={dependent.$id}><Link className="inline-flex min-h-11 items-center underline" href={guardianEnrollmentPath(dependent.$id) + query}>{dependent.full_name}</Link></li>)}
+              </ul>
+            ) : <Link className="inline-flex min-h-11 items-center underline" href={ROUTES.guardianDependents}>Cadastrar dependente</Link>}
+          </section>
+        </PortalShell>
+      </PortalFrame>
+    );
+  }
+  if (item.type === "matricula") {
+    if (!item.profileId && actor.role === "adult_student" && actor.capabilities.includes("student")) {
+      redirect(ROUTES.studentEnrollment);
+    }
+    if (item.profileId && actor.capabilities.includes("guardian")) {
+      const linked = await listGuardianMinors(actor);
+      if (linked.some((profile) => profile.$id === item.profileId && profile.status === "active")) {
+        redirect(guardianEnrollmentPath(item.profileId));
+      }
+    }
+    notFound();
+  }
   if (actor.role === "admin") {
     if (item.type === "evento") redirect(adminEventPath(item.id));
     if (item.type === "exame") redirect(adminExamPath(item.id));

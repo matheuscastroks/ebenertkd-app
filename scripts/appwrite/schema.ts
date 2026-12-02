@@ -124,6 +124,7 @@ export const tables: TableDefinition[] = [
       { key: "location_override", kind: "varchar", size: 160, required: false },
       { key: "lesson_type", kind: "enum", elements: ["regular", "makeup"], required: true },
       { key: "status", kind: "enum", elements: ["open", "completed", "cancelled"], required: true },
+      { key: "teacher_confirmed_at", kind: "datetime", required: false },
       { key: "created_by_account_id", kind: "varchar", size: 36, required: true },
       { key: "created_at", kind: "datetime", required: true },
       { key: "updated_at", kind: "datetime", required: true }
@@ -219,6 +220,7 @@ export const tables: TableDefinition[] = [
     name: "Students",
     columns: [
       { key: "profile_id", kind: "varchar", size: 36, required: true },
+      { key: "referral_code", kind: "varchar", size: 12, required: false },
       { key: "full_name", kind: "varchar", size: 128, required: true },
       { key: "cpf", kind: "varchar", size: 11, required: false },
       { key: "birth_date", kind: "datetime", required: false },
@@ -245,6 +247,7 @@ export const tables: TableDefinition[] = [
     ],
     indexes: [
       { key: "profile_id_unique", type: "unique", columns: ["profile_id"] },
+      { key: "referral_code_unique", type: "unique", columns: ["referral_code"] },
       { key: "cpf_unique", type: "unique", columns: ["cpf"] },
       { key: "status_idx", type: "key", columns: ["status"] },
       { key: "name_idx", type: "key", columns: ["full_name"] },
@@ -258,6 +261,13 @@ export const tables: TableDefinition[] = [
     name: "Enrollments",
     columns: [
       { key: "student_id", kind: "varchar", size: 36, required: true },
+      { key: "referrer_student_id", kind: "varchar", size: 36, required: false },
+      { key: "referral_trial_confirmed_at", kind: "datetime", required: false },
+      { key: "referral_payment_id", kind: "varchar", size: 36, required: false },
+      { key: "referral_reward_granted_at", kind: "datetime", required: false },
+      { key: "referral_reward_percent", kind: "integer", min: 1, max: 100, required: false },
+      { key: "referral_reward_charge_id", kind: "varchar", size: 36, required: false },
+      { key: "referral_reward_status", kind: "enum", elements: ["available", "applied", "cancelled", "review"], required: false },
       { key: "status", kind: "enum", elements: ["draft", "submitted", "under_review", "awaiting_signature", "active", "paused", "cancelled", "awaiting_renewal"], required: true },
       { key: "requested_due_day", kind: "integer", required: false, min: 5, max: 30 },
       { key: "approved_due_day", kind: "integer", required: false, min: 5, max: 30 },
@@ -274,6 +284,8 @@ export const tables: TableDefinition[] = [
     ],
     indexes: [
       { key: "student_id_unique", type: "unique", columns: ["student_id"] },
+      { key: "referral_rewards_idx", type: "key", columns: ["referrer_student_id", "referral_reward_status", "referral_reward_granted_at"] },
+      { key: "referral_trials_idx", type: "key", columns: ["referrer_student_id", "referral_trial_confirmed_at"] },
       { key: "status_idx", type: "key", columns: ["status"] },
       { key: "updated_at_idx", type: "key", columns: ["updated_at"] }
     ]
@@ -1013,6 +1025,33 @@ export const tables: TableDefinition[] = [
       { key: "registration_unique", type: "unique", columns: ["registration_id"] },
       { key: "event_idx", type: "key", columns: ["event_id"] },
       { key: "student_idx", type: "key", columns: ["student_id"] }
+    ]
+  },
+  {
+    id: APPWRITE_IDS.tables.trainingMissions,
+    name: "Training missions",
+    columns: [
+      { key: "title", kind: "varchar", size: 128, required: true },
+      { key: "description", kind: "text", required: true },
+      { key: "kind", kind: "enum", elements: ["training", "poomsae"], required: true },
+      { key: "ends_at", kind: "datetime", required: true },
+      { key: "created_by_account_id", kind: "varchar", size: 36, required: true },
+      { key: "created_at", kind: "datetime", required: true }
+    ],
+    indexes: [{ key: "ends_at_idx", type: "key", columns: ["ends_at"] }]
+  },
+  {
+    id: APPWRITE_IDS.tables.trainingMissionCompletions,
+    name: "Training mission completions",
+    columns: [
+      { key: "mission_id", kind: "varchar", size: 36, required: true },
+      { key: "student_id", kind: "varchar", size: 36, required: true },
+      { key: "confirmed_at", kind: "datetime", required: true },
+      { key: "confirmed_by_account_id", kind: "varchar", size: 36, required: true }
+    ],
+    indexes: [
+      { key: "mission_student_unique", type: "unique", columns: ["mission_id", "student_id"] },
+      { key: "student_confirmed_idx", type: "key", columns: ["student_id", "confirmed_at"] }
     ]
   },
   {

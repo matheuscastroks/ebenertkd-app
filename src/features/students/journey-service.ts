@@ -21,6 +21,9 @@ import type { Enrollment, StudentDocument } from "@/features/students/types";
 import { APPWRITE_IDS } from "@/lib/appwrite/ids";
 import { createAppwriteAdminClient } from "@/lib/appwrite/server";
 import { saoPauloToday } from "@/lib/dates";
+import { trainingSpiritPoints } from "./achievements-rules";
+import { summarizeBadges } from "./badge-rules";
+import { listConfirmedPoomsaeRanks } from "./poomsae-confirmation";
 
 /**
  * Carrega o contexto pedagógico e documental completo do aluno (próprio ou dependente).
@@ -47,11 +50,12 @@ export async function getStudentJourneySnapshot(actor: Profile, requestedProfile
       monthlySeries: buildMonthlyAttendanceSeries([], 6),
       compliance: null,
       earnedBadges: [] as StudentBadgeRow[],
+      spiritPoints: { attendance: 0, streak: 0, events: 0, poomsae: 0 },
     };
   }
 
   const { tables, config } = createAppwriteAdminClient();
-  const [enrollmentsRes, beltHistoryRes, documentsRes, trainingClass, latestParq, earnedBadges] = await Promise.all([
+  const [enrollmentsRes, beltHistoryRes, documentsRes, trainingClass, latestParq, earnedBadges, poomsae] = await Promise.all([
     tables.listRows<Enrollment>({
       databaseId: config.databaseId,
       tableId: APPWRITE_IDS.tables.enrollments,
@@ -72,6 +76,7 @@ export async function getStudentJourneySnapshot(actor: Profile, requestedProfile
       : Promise.resolve(null),
     getLatestParqForStudent(student.$id).catch(() => null),
     listStudentBadges(student.$id).catch(() => [] as StudentBadgeRow[]),
+    listConfirmedPoomsaeRanks(student.$id).catch(() => []),
   ]);
 
   const enrollment = enrollmentsRes.rows[0] ?? null;
@@ -139,5 +144,6 @@ export async function getStudentJourneySnapshot(actor: Profile, requestedProfile
     monthlySeries,
     compliance,
     earnedBadges,
+    spiritPoints: { ...trainingSpiritPoints(attendance.entries), events: summarizeBadges(earnedBadges).events * 100, poomsae: poomsae.length * 50 },
   };
 }

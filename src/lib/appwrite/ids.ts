@@ -48,6 +48,8 @@ export const APPWRITE_IDS = {
     eventRegistrationDocuments: "event_registration_documents",
     eventResults: "event_results",
     studentBadges: "student_badges",
+    trainingMissions: "training_missions",
+    trainingMissionCompletions: "training_mission_completions",
     academyItems: "academy_items",
     eventMedia: "event_media"
   },

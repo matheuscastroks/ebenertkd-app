@@ -6,6 +6,7 @@ import { saveAttendanceBatch } from "@/features/classes/attendance-service";
 import { createLesson, publishLessonChange } from "@/features/classes/lesson-service";
 import { requireProfile } from "@/lib/auth/session";
 import { adminClassPath, adminLessonPath, ROUTES } from "@/lib/navigation/routes";
+import { recordOnboardingEvent } from "./onboarding-metrics";
 
 export async function createLessonAction(formData: FormData) {
   const admin = await requireProfile("admin");
@@ -40,6 +41,7 @@ export async function saveAttendanceAction(formData: FormData) {
     const code = error instanceof Error && error.message === "attendance_correction_reason_required" ? "reason" : "attendance";
     redirect(`${adminLessonPath(classId, lessonId)}?error=${code}`);
   }
+  await recordOnboardingEvent("admin_value").catch(() => undefined);
   revalidatePath(adminLessonPath(classId, lessonId));
   redirect(`${adminLessonPath(classId, lessonId)}?saved=1`);
 }

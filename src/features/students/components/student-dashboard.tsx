@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRightIcon } from "@/components/ui/chevron-right";
 import type { Profile } from "@/features/auth/types";
@@ -16,6 +16,7 @@ import { getLatestParqForStudent } from "@/features/students/parq-service";
 import { saoPauloToday } from "@/lib/dates";
 import { GraduationCard } from "./graduation-card";
 import { ROUTES, studentContractPath } from "@/lib/navigation/routes";
+import { StudentAchievementsHighlight } from "./student-achievements-highlight";
 
 /**
  * Início do aluno, em uma coluna: pendências (só quando houver) → próximo treino com a
@@ -59,14 +60,14 @@ export async function StudentDashboardDynamic({ profile, minor, footer }: { prof
     {pendencies.length > 0 ? (
       <section aria-labelledby="pendencies-title" className="space-y-2.5">
         <h2 id="pendencies-title" className="text-base font-semibold">Pendências</h2>
-        <div className="overflow-hidden rounded-xl bg-card px-4 py-3 shadow-xs">
+        <div className="rounded-xl bg-card p-4 shadow-xs sm:p-5">
           <PendencyList items={pendencies} primaryKey={primary?.id} />
         </div>
       </section>
     ) : null}
 
-    <section aria-labelledby="next-training-title" className="divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
-      <div className="space-y-1.5 p-5">
+    <section aria-labelledby="next-training-title" className="space-y-3 border-b border-border">
+      <div className="space-y-1.5">
         <h2 id="next-training-title" className="text-sm font-medium text-muted-foreground">Próximo treino</h2>
         <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatNextTraining(next)}</p>
         <p className="text-sm text-muted-foreground">
@@ -77,13 +78,21 @@ export async function StudentDashboardDynamic({ profile, minor, footer }: { prof
       </div>
       <Link
         href={ROUTES.studentAttendance}
-        className="flex min-h-12 items-center justify-between gap-3 px-5 py-3 text-sm transition-colors duration-(--duration-quick) hover:bg-muted motion-reduce:transition-none"
+        className="flex min-h-12 items-center justify-between gap-3 rounded-sm py-3 text-sm transition-colors duration-(--duration-quick) hover:text-primary-text focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
       >
         <span className="tabular-nums">{summary.total ? `Frequência ${summary.rate}% · ${summary.attended} de ${summary.total} aulas` : "Ainda sem aulas registradas"}</span>
         <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </Link>
     </section>
 
+    {student && trainingClass?.status === "active" ? (
+      <Suspense fallback={null}>
+        <StudentAchievementsHighlight studentId={student.$id} entries={attendance.entries.map(({ lesson, record }) => ({
+          lessonDate: lesson.lesson_date.slice(0, 10),
+          status: record.status,
+        }))} />
+      </Suspense>
+    ) : null}
     {pendencies.length === 0 ? <p className="text-sm text-muted-foreground">Tudo em dia. Nada precisa da sua atenção agora.</p> : null}
     </div>
 

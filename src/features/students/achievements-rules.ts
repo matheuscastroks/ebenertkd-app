@@ -2,6 +2,7 @@ import { DEFAULT_BADGES, type BadgeDefinition } from "@/features/academy/default
 import type { BeltHistory } from "@/features/exams/types";
 import { summarizeBadges, type EarnedBadgeKind } from "@/features/students/badge-rules";
 import { daysBetweenIsoDates, saoPauloToday } from "@/lib/dates";
+import type { AttendanceRecord, Lesson } from "@/features/classes/types";
 
 export type AchievementEntry = {
   lessonDate: string;
@@ -51,6 +52,23 @@ function addDaysUtc(isoDay: string, delta: number): string {
   return new Date(ms + delta * 86400000).toISOString().slice(0, 10);
 }
 
+export function trainingSpiritPoints(entries: ReadonlyArray<{
+  lesson: Pick<Lesson, "$id" | "lesson_type" | "lesson_date" | "status" | "teacher_confirmed_at">;
+  record: Pick<AttendanceRecord, "status" | "source">;
+}>) {
+  const weeks = new Map<string, number>();
+  const lessons = new Set<string>();
+  for (const { lesson, record } of entries) {
+    if (lesson.status !== "completed" || lesson.lesson_type !== "regular" || record.status !== "present" ||
+      (!lesson.teacher_confirmed_at && record.source !== "admin") || lessons.has(lesson.$id)) continue;
+    lessons.add(lesson.$id);
+    const week = startOfIsoWeekUtc(lesson.lesson_date.slice(0, 10));
+    weeks.set(week, (weeks.get(week) ?? 0) + 1);
+  }
+  const bonusWeeks = [...weeks.values()].filter((count) => count >= 3).length;
+  return { attendance: lessons.size * 10, streak: bonusWeeks * 20 };
+}
+
 function makeBadge(
   id: string,
   metric: BadgeDefinition["metric"],
@@ -78,6 +96,7 @@ export function buildStudentConsistencyReport(input: {
   beltHistory: BeltHistory[];
   startedAt?: string | null;
   referenceDate?: string;
+  spiritPoints?: number;
   /** Conquistas da academia (padrão = as 8 originais). A métrica de cada uma é fixa; título, descrição e meta são editáveis. */
   badges?: readonly BadgeDefinition[];
   /** Conquistas de eventos já concedidas (`student_badges`): alimentam as metas de eventos e medalhas. */
@@ -142,7 +161,8 @@ export function buildStudentConsistencyReport(input: {
     byMonth.set(month, list);
   }
   let perfectMonthsCount = 0;
-  for (const monthEntries of byMonth.values()) {
+  for (const [month, monthEntries] of byMonth) {
+    if (month >= referenceDay.slice(0, 7)) continue;
     const presents = monthEntries.filter((e) => e.status === "present").length;
     const unexcused = monthEntries.filter((e) => e.status === "absent").length;
     if (presents >= 4 && unexcused === 0) {
@@ -164,6 +184,7 @@ export function buildStudentConsistencyReport(input: {
     tenure_months: tenureMonths,
     events_attended: earnedTotals.events,
     medals: earnedTotals.medals,
+    spirit_points: input.spiritPoints ?? 0,
   };
   const badges: StudentBadge[] = (input.badges ?? DEFAULT_BADGES).map((badge) =>
     makeBadge(badge.id, badge.metric, badge.title, badge.description, metricValues[badge.metric], badge.target)

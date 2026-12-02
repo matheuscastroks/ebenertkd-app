@@ -5,6 +5,8 @@ export type PolicyDefaults = {
     enrollment_fee_cents: number;
     due_day_options: number[];
     charge_lead_days: number;
+    referral_reward_enabled: boolean;
+    referral_reward_percent: number;
     adjustment_min_notice_days: number;
     late_fee_bps: number;
     late_interest_bps_month: number;

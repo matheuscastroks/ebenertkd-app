@@ -85,7 +85,7 @@ export async function saveAttendanceBatch(actor: Profile, raw: unknown) {
         ? tables.updateRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.attendanceRecords, rowId: current.$id, data, transactionId: transaction.$id })
         : tables.createRow<AttendanceRecord>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.attendanceRecords, rowId: attendanceId(sheet.lesson.$id, row.classEnrollment.$id), permissions: [], transactionId: transaction.$id, data: { lesson_id: sheet.lesson.$id, class_enrollment_id: row.classEnrollment.$id, enrollment_id: row.classEnrollment.enrollment_id, student_id: row.classEnrollment.student_id, ...recorded, created_at: now } });
     }));
-    await tables.updateRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.lessons, rowId: sheet.lesson.$id, data: { status: "completed", updated_at: now }, transactionId: transaction.$id });
+    await tables.updateRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.lessons, rowId: sheet.lesson.$id, data: { status: "completed", teacher_confirmed_at: now, updated_at: now }, transactionId: transaction.$id });
     await tables.updateTransaction({ transactionId: transaction.$id, commit: true });
   } catch (error) {
     await tables.updateTransaction({ transactionId: transaction.$id, rollback: true }).catch(() => undefined);

@@ -75,6 +75,8 @@ export const DEFAULT_BILLING_POLICY = {
   enrollment_fee_cents: 0,
   due_day_options: [5, 10, 15, 20, 25, 30] as number[],
   charge_lead_days: 7,
+  referral_reward_enabled: false,
+  referral_reward_percent: 10,
   adjustment_min_notice_days: 30,
   late_fee_bps: 0,
   late_interest_bps_month: 0
@@ -151,7 +153,7 @@ export const DEFAULT_NOTIFICATIONS_POLICY = {
 };
 
 /** O que cada conquista mede. A métrica é fixa por conquista; o professor ajusta título, descrição e meta. */
-export const BADGE_METRICS = ["total_presences", "best_week_streak", "perfect_months", "graduations", "tenure_months", "events_attended", "medals"] as const;
+export const BADGE_METRICS = ["total_presences", "best_week_streak", "perfect_months", "graduations", "tenure_months", "events_attended", "medals", "spirit_points"] as const;
 export type BadgeMetric = (typeof BADGE_METRICS)[number];
 
 export const BADGE_METRIC_LABELS: Record<BadgeMetric, string> = {
@@ -161,7 +163,8 @@ export const BADGE_METRIC_LABELS: Record<BadgeMetric, string> = {
   graduations: "Graduações conquistadas",
   tenure_months: "Meses de academia",
   events_attended: "Eventos e campeonatos de que participou",
-  medals: "Medalhas em campeonatos"
+  medals: "Medalhas em campeonatos",
+  spirit_points: "Pontos de Espírito"
 };
 
 export type BadgeDefinition = { id: string; title: string; description: string; metric: BadgeMetric; target: number };
@@ -176,7 +179,8 @@ export const DEFAULT_BADGES: BadgeDefinition[] = [
   { id: "first-graduation", title: "Primeira graduação", description: "Conquiste sua primeira troca de faixa em exame.", metric: "graduations", target: 1 },
   { id: "one-year", title: "1 ano de Taekwondo", description: "Complete 12 meses de prática na academia.", metric: "tenure_months", target: 12 },
   { id: "first-event", title: "Primeiro evento", description: "Participe de um campeonato, aulão ou seminário.", metric: "events_attended", target: 1 },
-  { id: "first-medal", title: "Primeira medalha", description: "Suba ao pódio em um campeonato.", metric: "medals", target: 1 }
+  { id: "first-medal", title: "Primeira medalha", description: "Suba ao pódio em um campeonato.", metric: "medals", target: 1 },
+  { id: "spirit-perseverance", title: "Perseverança", description: "Acumule 100 pontos de espírito.", metric: "spirit_points", target: 100 }
 ];
 
 export const DEFAULT_GAMIFICATION_POLICY = {

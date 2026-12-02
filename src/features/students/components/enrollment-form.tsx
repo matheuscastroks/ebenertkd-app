@@ -6,6 +6,8 @@ import { saveEnrollmentDraftAction, submitEnrollmentAction } from "@/app/actions
 import { OperationToast } from "@/components/shared/operation-toast";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TrainingClass } from "@/features/classes/types";
@@ -42,6 +44,8 @@ export function EnrollmentForm({
   contractsHref,
   message,
   feedback,
+  referralEnabled,
+  referralCode,
 }: {
   bundle: EnrollmentBundle;
   targetProfileId: string;
@@ -49,6 +53,8 @@ export function EnrollmentForm({
   contractsHref?: string;
   message?: string;
   feedback?: Feedback | null;
+  referralEnabled?: boolean;
+  referralCode?: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const isDraft = bundle.enrollment.status === "draft";
@@ -304,6 +310,14 @@ export function EnrollmentForm({
                   classes={classes}
                   onValueChange={(name, value) => saveLocal({ [name]: value })}
                 />
+                {index === 0 && referralEnabled ? (
+                  bundle.enrollment.referrer_student_id
+                    ? <p className="mt-4 text-sm text-muted-foreground">Indicação registrada.</p>
+                    : <div className="mt-4 max-w-xs space-y-2">
+                        <Label htmlFor="enrollment-referral-code">Código de indicação (opcional)</Label>
+                        <Input id="enrollment-referral-code" name="referral_code" defaultValue={draft.values?.referral_code ?? referralCode} maxLength={12} autoCapitalize="none" spellCheck={false} />
+                      </div>
+                ) : null}
               </fieldset>
             ))}
           </div>
