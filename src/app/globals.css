@@ -1,6 +1,7 @@
 @import "tailwindcss" source("../");
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./ui-motion.css";
 
 /*
  * A aparência segue apenas o sistema (HIG: sem ajuste de tema próprio do app),
@@ -548,37 +549,9 @@
   }
 }
 
-/* Dropdown morph: o menu nasce do ponto do botão como um círculo e se abre até o painel;
-   o conteúdo entra com fade e leve desfoque. Fecha mais rápido, no sentido inverso. */
-.t-morph-menu[data-state="open"] {
-  animation:
-    t-morph-reveal var(--duration-medium) var(--ease-smooth-out) both,
-    t-morph-content var(--duration-fast) var(--ease-smooth-out) both;
-}
-.t-morph-menu[data-state="closed"] {
-  animation:
-    t-morph-reveal var(--duration-quick) var(--ease-out) reverse both,
-    t-morph-content var(--duration-quick) var(--ease-out) reverse both;
-}
-@keyframes t-morph-reveal {
-  from {
-    clip-path: circle(20px at var(--radix-dropdown-menu-content-transform-origin, 50% 0%));
-  }
-  to {
-    clip-path: circle(150% at var(--radix-dropdown-menu-content-transform-origin, 50% 0%));
-  }
-}
-@keyframes t-morph-content {
-  from {
-    opacity: 0;
-    scale: 0.97;
-    filter: blur(var(--blur-small));
-  }
-}
-
 /* Tooltip: entra com atraso curto e escala, sai na hora; entre gatilhos vizinhos só desliza. */
 .t-tooltip[data-state="delayed-open"] {
-  animation: t-tooltip-in var(--duration-quick) var(--ease-out) 80ms backwards;
+  animation: t-tooltip-in var(--duration-quick) var(--ease-out) var(--duration-micro) backwards;
 }
 .t-tooltip[data-state="instant-open"] {
   animation: t-tooltip-travel 160ms var(--ease-smooth-out) backwards;
@@ -779,8 +752,7 @@
   ::view-transition-old(.t-page-side), ::view-transition-new(.t-page-side) { animation: none; }
   .t-shake,
   .t-error-msg,
-  .t-tooltip[data-state],
-  .t-morph-menu[data-state] { animation: none !important; }
+  .t-tooltip[data-state] { animation: none !important; }
   .t-text-reveal > *,
   .t-text-reveal-headers [data-slot="card-header"] > * { animation: none !important; }
   .t-avatar {

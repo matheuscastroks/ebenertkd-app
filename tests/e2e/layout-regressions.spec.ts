@@ -155,3 +155,34 @@ test("@authenticated @readonly a agenda cabe em telas estreitas e permite seleci
   await page.getByRole("button", { name: "Visão do mês", exact: true }).click();
   await expect(page.getByRole("button", { name: "Visão do mês", exact: true })).toHaveCount(0);
 });
+
+test("@authenticated @readonly menus e avisos compartilham a transição e respeitam movimento reduzido", async ({ page, baseURL }) => {
+  test.skip(!configured, "Exige servidor e contas de desenvolvimento locais.");
+  test.setTimeout(60_000);
+  expect(["localhost", "127.0.0.1"]).toContain(new URL(baseURL!).hostname);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await login(page, 1);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+
+  const account = page.locator("[data-slot=dropdown-menu-trigger]").filter({ hasText: testPersonas()[1].name });
+  const menu = page.locator("[data-slot=dropdown-menu-content]");
+  await account.press("Enter");
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveCSS("animation-name", "t-surface-in");
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(account).toBeFocused();
+
+  const notifications = page.getByRole("button", { name: /^Avisos(?:,|$)/ });
+  const popover = page.locator("[data-slot=popover-content]");
+  await notifications.click();
+  await expect(popover).toBeVisible();
+  await expect(popover).toHaveCSS("animation-name", "t-surface-in");
+  await page.keyboard.press("Escape");
+  await expect(popover).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await notifications.click();
+  await expect(popover).toBeVisible();
+  await expect(popover).toHaveCSS("animation-name", "none");
+});

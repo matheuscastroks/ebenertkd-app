@@ -1,0 +1,88 @@
+/* Transitions.dev surfaces. Distinct keyframes let Radix finish closing before unmounting. */
+.t-dropdown {
+  --surface-enter-scale: var(--scale-medium);
+  --surface-exit-scale: var(--scale-tiny);
+}
+
+.t-modal {
+  --surface-enter-scale: var(--scale-large);
+  --surface-exit-scale: var(--scale-large);
+}
+
+.t-sheet {
+  --surface-enter-animation: t-sheet-in;
+  --surface-exit-animation: t-sheet-out;
+  --surface-enter-duration: var(--duration-slow);
+  --surface-exit-duration: var(--duration-medium);
+}
+
+.t-sheet[data-side="top"] { --surface-offset: 0 -2.5rem; }
+.t-sheet[data-side="bottom"] { --surface-offset: 0 2.5rem; }
+.t-sheet[data-side="left"] { --surface-offset: -2.5rem 0; }
+.t-sheet[data-side="right"] { --surface-offset: 2.5rem 0; }
+
+:is(.t-dropdown, .t-modal, .t-overlay, .t-sheet)[data-state="open"] {
+  animation: var(--surface-enter-animation, t-surface-in) var(--surface-enter-duration, var(--duration-fast)) var(--ease-smooth-out) backwards;
+}
+
+:is(.t-dropdown, .t-modal, .t-overlay, .t-sheet)[data-state="closed"] {
+  pointer-events: none;
+  animation: var(--surface-exit-animation, t-surface-out) var(--surface-exit-duration, var(--duration-quick)) var(--ease-smooth-out) forwards;
+}
+
+@keyframes t-surface-in {
+  from {
+    opacity: 0;
+    scale: var(--surface-enter-scale, 1);
+  }
+}
+
+@keyframes t-surface-out {
+  to {
+    opacity: 0;
+    scale: var(--surface-exit-scale, 1);
+  }
+}
+
+@keyframes t-sheet-in {
+  from {
+    opacity: 0;
+    translate: var(--surface-offset, 0);
+  }
+}
+
+@keyframes t-sheet-out {
+  to {
+    opacity: 0;
+    translate: var(--surface-offset, 0);
+  }
+}
+
+/* Radix provides the target height for both disclosure primitives. */
+.t-disclosure {
+  --disclosure-height: var(--radix-accordion-content-height, var(--radix-collapsible-content-height));
+}
+
+.t-disclosure[data-state="open"] {
+  animation: t-disclosure-in var(--duration-fast) var(--ease-smooth-out);
+}
+
+.t-disclosure[data-state="closed"] {
+  animation: t-disclosure-out var(--duration-fast) var(--ease-smooth-out) forwards;
+}
+
+@keyframes t-disclosure-in {
+  from { height: 0; }
+  to { height: var(--disclosure-height); }
+}
+
+@keyframes t-disclosure-out {
+  from { height: var(--disclosure-height); }
+  to { height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.t-dropdown, .t-modal, .t-overlay, .t-sheet, .t-disclosure)[data-state] {
+    animation: none;
+  }
+}

@@ -83,7 +83,7 @@ function SelectContent({
         data-slot="select-content"
         data-position={position}
         className={cn(
-          "relative z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-xl bg-popover text-popover-foreground shadow-elevation-2 border border-border/80 [box-shadow:var(--shadow-elevation-2),var(--card-highlight)] ease-(--ease-smooth-out) motion-reduce:animate-none motion-reduce:transition-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-97 data-open:duration-(--duration-fast) data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-99 data-closed:duration-(--duration-quick)",
+          "t-dropdown relative z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-xl bg-popover text-popover-foreground shadow-elevation-2 border border-border/80 [box-shadow:var(--shadow-elevation-2),var(--card-highlight)]",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
           className
