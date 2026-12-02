@@ -86,3 +86,29 @@
     animation: none;
   }
 }
+
+/* Transitions.dev accordion: grow the in-flow submenu without measuring it. */
+.t-sidebar-disclosure-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-fast) var(--ease-smooth-out);
+}
+
+.t-sidebar-disclosure-chevron {
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
+}
+
+.t-sidebar-disclosure[data-open="true"] > .t-sidebar-disclosure-panel {
+  grid-template-rows: 1fr;
+}
+
+.t-sidebar-disclosure[data-open="true"] .t-sidebar-disclosure-chevron {
+  transform: scaleY(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-sidebar-disclosure-panel,
+  .t-sidebar-disclosure-chevron {
+    transition: none;
+  }
+}

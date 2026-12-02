@@ -15,7 +15,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { InlineCardsSkeleton, MetricStripSkeleton } from "@/components/skeletons";
+import { InlineRowsSkeleton, MetricStripSkeleton } from "@/components/skeletons";
 import { getPolicy } from "@/features/academy/config-service";
 import { examEventLabels, examEventTones, formatExamDate } from "@/features/exams/labels";
 import { getExamsOverview } from "@/features/exams/service";
@@ -29,15 +29,15 @@ type ExamOverview = Awaited<ReturnType<typeof getExamsOverview>>;
 
 function ExamList({ events }: { events: ExamOverview["events"] }) {
   return (
-    <ul className="t-stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <ul className="divide-y divide-border rounded-xl bg-card">
       {events.map((event) => (
         <li
           key={event.$id}
-          className="t-interactive-row flex flex-col justify-between gap-4 rounded-xl bg-card p-4 shadow-xs hover:bg-muted/40 sm:p-5"
+          className="t-interactive-row grid min-w-0 items-center gap-3 px-4 py-4 hover:bg-muted/40 sm:px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
         >
           <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="truncate text-base font-medium text-foreground">{event.name}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-base font-medium text-foreground [overflow-wrap:anywhere]">{event.name}</p>
               <StatusBadge tone={examEventTones[event.status]}>{examEventLabels[event.status]}</StatusBadge>
             </div>
             <p className="text-sm text-muted-foreground">
@@ -46,7 +46,7 @@ function ExamList({ events }: { events: ExamOverview["events"] }) {
               {event.location || "Local não informado"}
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <AvatarGroup people={event.candidates} total={event.participantCount} max={4} size="sm" surface="card" />
               <div className="text-left">
@@ -60,7 +60,7 @@ function ExamList({ events }: { events: ExamOverview["events"] }) {
                 </p>
               </div>
             </div>
-            <Button asChild variant="outline" size="sm" className="h-10 shrink-0 px-3">
+            <Button asChild variant="outline" size="sm" className="min-h-11 shrink-0 px-3">
               <Link href={adminExamPath(event.$id)}>
                 Abrir banca
                 <ArrowRightIcon className="size-3.5" aria-hidden="true" />
@@ -263,7 +263,7 @@ export default async function ExamsPage({
               />
               <section className="space-y-3" aria-labelledby="exames-abertos">
                 <h2 id="exames-abertos" className="text-base font-semibold">Exames em aberto</h2>
-                <InlineCardsSkeleton count={2} columns={2} label="Carregando exames em aberto…" />
+                <InlineRowsSkeleton rows={2} label="Carregando exames em aberto…" />
               </section>
             </div>
           }

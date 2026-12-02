@@ -69,7 +69,7 @@ describe("ReviewPanel", () => {
     render(<ReviewPanel bundle={bundle} reviews={[]} />);
 
     // Structured student info check
-    expect(screen.getByText("Ficha cadastral do aluno")).toBeInTheDocument();
+    expect(screen.getAllByText(student.full_name)[0]).toBeVisible();
     expect(screen.getByRole("button", { name: "Editar dados" })).toBeInTheDocument();
     expect(screen.getByText("Identificação e contato")).toBeInTheDocument();
     expect(screen.getByText("Sem restrições")).toBeInTheDocument();

@@ -24,12 +24,12 @@ export function PortalContractList({ contracts, hrefFor, canSign, canOpen = true
   if (contracts === null) return <p role="alert" className="rounded-xl bg-card p-4 text-sm">Não foi possível carregar os contratos. Atualize a página para tentar de novo.</p>;
   if (!contracts.length) return <EmptyState illustration="empty-documents" title="Nenhum contrato emitido" description={emptyDescription} />;
   const firstPending = canSign ? contracts.find((contract) => contract.status === "pending_signature")?.$id : undefined;
-  return <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+  return <ul className="divide-y divide-border rounded-xl bg-card">
       {contracts.map((contract) => {
         const view = statusView[contract.status] ?? statusView.expired;
         const pending = contract.status === "pending_signature";
         const label = pending && canSign ? "Assinar" : "Ver contrato";
-        return <li key={contract.$id} className="flex flex-col justify-between gap-4 rounded-xl bg-card p-5 shadow-xs sm:flex-row sm:items-center">
+        return <li key={contract.$id} className="flex flex-col justify-between gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm font-medium">Contrato de matrícula · versão {contract.version_number}</p>

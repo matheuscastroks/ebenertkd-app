@@ -117,7 +117,7 @@ function EventParticipation({ item, props }: { item: StudentOpenEvent; props: Ev
     : `${item.seatsLeft} ${item.seatsLeft === 1 ? "vaga restante" : "vagas restantes"}`;
 
   return (
-    <aside aria-labelledby="event-participation" className="space-y-4 rounded-xl bg-card p-5 shadow-xs">
+    <aside aria-labelledby="event-participation" className="space-y-4 rounded-xl bg-card p-5 shadow-elevation-1 lg:sticky lg:top-6 lg:self-start">
       <div className="space-y-1">
         <h3 id="event-participation" className="text-base font-semibold">Participação</h3>
         {price ? <p className="text-xl font-semibold tabular-nums">{price}</p> : null}

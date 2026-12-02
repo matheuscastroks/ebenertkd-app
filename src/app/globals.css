@@ -7,7 +7,7 @@
  * A aparência segue apenas o sistema (HIG: sem ajuste de tema próprio do app),
  * inclusive quando o modo Automático troca claro/escuro com o app aberto.
  */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   color-scheme: light;
@@ -151,91 +151,89 @@
   --card-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    /*
-     * Dark Mode: fundos mais escuros e primeiro plano mais claro, sem inverter o claro.
-     * Base preta e camadas elevadas (#1C1C1E → #2C2C2E) dão profundidade sem sombra;
-     * cores de marca/status sobem de luminosidade, como as variantes dark do sistema.
-     */
-    --background: oklch(0 0 0);
-    --foreground: oklch(0.975 0.002 286);
-    --card: oklch(0.227 0.004 286);
-    --card-foreground: oklch(0.975 0.002 286);
-    --card-elevated: oklch(0.294 0.004 286);
-    --popover: oklch(0.294 0.004 286);
-    --popover-foreground: oklch(0.975 0.002 286);
-    --surface-recessed: oklch(0.175 0.004 286);
-    --primary: oklch(0.782 0.165 67);
-    --primary-foreground: oklch(0.18 0.006 286);
-    --secondary: oklch(0.575 0.012 286 / 32%);
-    --secondary-foreground: oklch(0.975 0.002 286);
-    --muted: oklch(0.575 0.012 286 / 24%);
-    --muted-foreground: oklch(0.74 0.008 286);
-    --accent: oklch(0.575 0.012 286 / 24%);
-    --accent-foreground: oklch(0.975 0.002 286);
-    --destructive: oklch(0.663 0.224 28.3);
-    --border: oklch(0.6 0.006 286 / 30%);
-    --input: oklch(0.65 0.006 286 / 45%);
-    --ring: oklch(0.782 0.165 67);
-    --chart-1: oklch(0.782 0.165 67);
-    --chart-2: oklch(0.771 0.118 212);
-    --chart-3: oklch(0.6 0.19 278.1);
-    --chart-4: oklch(0.68 0.2 312.4);
-    --chart-5: oklch(0.68 0.21 16);
-    --sidebar: oklch(0.205 0.004 286);
-    --sidebar-foreground: oklch(0.975 0.002 286);
-    --sidebar-primary: oklch(0.782 0.165 67);
-    --sidebar-primary-foreground: oklch(0.18 0.006 286);
-    --sidebar-accent: oklch(0.575 0.012 286 / 24%);
-    --sidebar-accent-foreground: oklch(0.975 0.002 286);
-    --sidebar-border: oklch(0.6 0.006 286 / 24%);
-    --sidebar-ring: oklch(0.782 0.165 67);
-    --primary-hover: oklch(0.82 0.15 70);
-    --primary-text: oklch(0.82 0.14 70);
-    --primary-border: oklch(0.782 0.165 67);
-    --destructive-hover: oklch(0.71 0.19 26);
-    --destructive-foreground: oklch(0.145 0 0);
-    --success: oklch(0.756 0.19 147);
-    --success-foreground: oklch(0.82 0.15 148);
-    --success-soft: oklch(0.756 0.19 147 / 16%);
-    --warning: oklch(0.885 0.17 94);
-    --warning-foreground: oklch(0.88 0.14 92);
-    --warning-soft: oklch(0.885 0.17 94 / 14%);
-    --info: oklch(0.624 0.206 255.5);
-    --info-foreground: oklch(0.78 0.12 252);
-    --info-soft: oklch(0.624 0.206 255.5 / 20%);
-    --danger-soft: oklch(0.663 0.224 28.3 / 18%);
-    --danger-text: oklch(0.78 0.13 24);
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /*
+   * Dark Mode: fundos mais escuros e primeiro plano mais claro, sem inverter o claro.
+   * Base preta e camadas elevadas (#1C1C1E → #2C2C2E) dão profundidade sem sombra;
+   * cores de marca/status sobem de luminosidade, como as variantes dark do sistema.
+   */
+  --background: oklch(0 0 0);
+  --foreground: oklch(0.975 0.002 286);
+  --card: oklch(0.227 0.004 286);
+  --card-foreground: oklch(0.975 0.002 286);
+  --card-elevated: oklch(0.294 0.004 286);
+  --popover: oklch(0.294 0.004 286);
+  --popover-foreground: oklch(0.975 0.002 286);
+  --surface-recessed: oklch(0.175 0.004 286);
+  --primary: oklch(0.782 0.165 67);
+  --primary-foreground: oklch(0.18 0.006 286);
+  --secondary: oklch(0.575 0.012 286 / 32%);
+  --secondary-foreground: oklch(0.975 0.002 286);
+  --muted: oklch(0.575 0.012 286 / 24%);
+  --muted-foreground: oklch(0.74 0.008 286);
+  --accent: oklch(0.575 0.012 286 / 24%);
+  --accent-foreground: oklch(0.975 0.002 286);
+  --destructive: oklch(0.663 0.224 28.3);
+  --border: oklch(0.6 0.006 286 / 30%);
+  --input: oklch(0.65 0.006 286 / 45%);
+  --ring: oklch(0.782 0.165 67);
+  --chart-1: oklch(0.782 0.165 67);
+  --chart-2: oklch(0.771 0.118 212);
+  --chart-3: oklch(0.6 0.19 278.1);
+  --chart-4: oklch(0.68 0.2 312.4);
+  --chart-5: oklch(0.68 0.21 16);
+  --sidebar: oklch(0.205 0.004 286);
+  --sidebar-foreground: oklch(0.975 0.002 286);
+  --sidebar-primary: oklch(0.782 0.165 67);
+  --sidebar-primary-foreground: oklch(0.18 0.006 286);
+  --sidebar-accent: oklch(0.575 0.012 286 / 24%);
+  --sidebar-accent-foreground: oklch(0.975 0.002 286);
+  --sidebar-border: oklch(0.6 0.006 286 / 24%);
+  --sidebar-ring: oklch(0.782 0.165 67);
+  --primary-hover: oklch(0.82 0.15 70);
+  --primary-text: oklch(0.82 0.14 70);
+  --primary-border: oklch(0.782 0.165 67);
+  --destructive-hover: oklch(0.71 0.19 26);
+  --destructive-foreground: oklch(0.145 0 0);
+  --success: oklch(0.756 0.19 147);
+  --success-foreground: oklch(0.82 0.15 148);
+  --success-soft: oklch(0.756 0.19 147 / 16%);
+  --warning: oklch(0.885 0.17 94);
+  --warning-foreground: oklch(0.88 0.14 92);
+  --warning-soft: oklch(0.885 0.17 94 / 14%);
+  --info: oklch(0.624 0.206 255.5);
+  --info-foreground: oklch(0.78 0.12 252);
+  --info-soft: oklch(0.624 0.206 255.5 / 20%);
+  --danger-soft: oklch(0.663 0.224 28.3 / 18%);
+  --danger-text: oklch(0.78 0.13 24);
 
-    /*
-     * Profundidade no Modo Escuro (Sajid Depth System):
-     * Oclusão profunda combinada com realce de borda superior (top rim light),
-     * separando claramente o cartão do fundo sem poluir com bordas grossas.
-     */
-    --shadow-s: inset 0 1px 2px rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.25);
-    --shadow-m: inset 0 1px 2px rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.5), 0 4px 8px rgba(0, 0, 0, 0.3);
-    --shadow-l: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 4px 6px rgba(0, 0, 0, 0.6), 0 6px 10px rgba(0, 0, 0, 0.4);
+  /*
+   * Profundidade no Modo Escuro (Sajid Depth System):
+   * Oclusão profunda combinada com realce de borda superior (top rim light),
+   * separando claramente o cartão do fundo sem poluir com bordas grossas.
+   */
+  --shadow-s: inset 0 1px 2px rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.25);
+  --shadow-m: inset 0 1px 2px rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.5), 0 4px 8px rgba(0, 0, 0, 0.3);
+  --shadow-l: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 4px 6px rgba(0, 0, 0, 0.6), 0 6px 10px rgba(0, 0, 0, 0.4);
 
-    --shadow-elevation-1: var(--shadow-s);
-    --shadow-elevation-hover: inset 0 1px 2px rgba(255, 255, 255, 0.25), 0 2px 4px rgba(0, 0, 0, 0.5), 0 8px 16px -2px rgba(0, 0, 0, 0.6);
-    --shadow-elevation-2: var(--shadow-m);
-    --shadow-elevation-3: var(--shadow-l);
+  --shadow-elevation-1: var(--shadow-s);
+  --shadow-elevation-hover: inset 0 1px 2px rgba(255, 255, 255, 0.25), 0 2px 4px rgba(0, 0, 0, 0.5), 0 8px 16px -2px rgba(0, 0, 0, 0.6);
+  --shadow-elevation-2: var(--shadow-m);
+  --shadow-elevation-3: var(--shadow-l);
 
-    --shadow-input: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 -1px 1px rgba(255, 255, 255, 0.07);
-    --shadow-inset-well: inset 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(0, 0, 0, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
-    --shadow-btn: 0 1px 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
-    --shadow-inset-frame: inset 0 2px 8px rgba(0, 0, 0, 0.7), inset 2px 0 8px rgba(0, 0, 0, 0.6);
-    --card-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
-  }
+  --shadow-input: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 -1px 1px rgba(255, 255, 255, 0.07);
+  --shadow-inset-well: inset 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(0, 0, 0, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-btn: 0 1px 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
+  --shadow-inset-frame: inset 0 2px 8px rgba(0, 0, 0, 0.7), inset 2px 0 8px rgba(0, 0, 0, 0.6);
+  --card-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
 }
 
 /*
  * Increase Contrast (HIG: toda cor customizada precisa de variante de alto contraste).
  */
-@media (prefers-contrast: more) and (prefers-color-scheme: light) {
-  :root {
+@media (prefers-contrast: more) {
+  :root:not([data-theme="dark"]) {
     --foreground: oklch(0.1 0.004 286);
     --card-foreground: oklch(0.1 0.004 286);
     --popover-foreground: oklch(0.1 0.004 286);
@@ -252,8 +250,8 @@
   }
 }
 
-@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
-  :root {
+@media (prefers-contrast: more) {
+  :root[data-theme="dark"] {
     --foreground: oklch(1 0 0);
     --card-foreground: oklch(1 0 0);
     --popover-foreground: oklch(1 0 0);
@@ -436,12 +434,9 @@
     height: 0;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .segmented-indicator,
-    .segmented-selected {
-      background-color: var(--card-elevated);
-      box-shadow: var(--shadow-elevation-1), var(--card-highlight);
-    }
+  [data-theme="dark"] :is(.segmented-indicator, .segmented-selected) {
+    background-color: var(--card-elevated);
+    box-shadow: var(--shadow-elevation-1), var(--card-highlight);
   }
 }
 

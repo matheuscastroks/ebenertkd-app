@@ -23,6 +23,67 @@ test.describe("@authenticated @readonly espaçamento e limites dos formulários"
     await login(page);
   });
 
+  test("grade de turmas e submenus funcionam sem estourar o conteúdo", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/admin/turmas");
+    const table = page.getByRole("table", { name: "Grade de turmas" });
+    await expect(table.getByRole("columnheader", { name: "Horário" })).toBeVisible();
+    await expect(table.getByRole("link", { name: "Fazer chamada" }).first()).toBeVisible();
+
+    const sidebar = page.locator('[data-sidebar="content"]');
+    const classes = sidebar.getByRole("button", { name: "Turmas", exact: true });
+    const students = sidebar.getByRole("button", { name: /^Alunos/ });
+    await expect(classes).toHaveAttribute("aria-expanded", "false");
+    await expect(students).toHaveAttribute("aria-expanded", "false");
+    await classes.focus();
+    await page.keyboard.press("Enter");
+    await expect(sidebar.getByRole("link", { name: "Grade" })).toHaveAttribute("aria-current", "page");
+    await students.click();
+    await expect(classes).toHaveAttribute("aria-expanded", "false");
+    await expect(sidebar.getByRole("link", { name: "Fichas" })).toHaveAttribute("href", "/admin/matriculas");
+
+    await page.setViewportSize({ width: 320, height: 780 });
+    await expect(table).toBeVisible();
+    const scroll = await table.evaluate((element) => {
+      const container = element.parentElement!;
+      return { pageFits: document.documentElement.scrollWidth <= innerWidth, tableScrolls: container.scrollWidth > container.clientWidth };
+    });
+    expect(scroll).toEqual({ pageFits: true, tableScrolls: true });
+  });
+
+  test("tema claro e escuro prevalecem sobre o sistema e persistem", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/configuracoes?tab=preferences");
+    const appearance = page.getByRole("group", { name: "Tema do aplicativo" });
+    const root = page.locator("html");
+    await expect(root).toHaveAttribute("data-theme", "light");
+    await appearance.getByText("Escuro", { exact: true }).click();
+    await expect(root).toHaveCSS("color-scheme", "dark");
+    await page.reload();
+    await expect(appearance.getByRole("radio", { name: "Escuro" })).toBeChecked();
+    await page.emulateMedia({ colorScheme: "dark" });
+    await appearance.getByText("Claro", { exact: true }).click();
+    await expect(root).toHaveCSS("color-scheme", "light");
+    await appearance.getByText("Sistema", { exact: true }).click();
+    await expect(root).toHaveCSS("color-scheme", "dark");
+  });
+
+  test("ficha de matrícula usa o mosaico disponível e empilha no celular", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/admin/matriculas");
+    const firstEnrollment = page.locator('main a[href^="/admin/matriculas/"]:visible')
+      .filter({ hasText: /ficha|análise|docs|renovar|ver contrato/i }).first();
+    await firstEnrollment.click();
+    const identity = page.locator("#dados");
+    await expect(identity).toBeVisible();
+    const grid = identity.locator("..");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect.poll(() => grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length)).toBe(12);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length)).toBe(1);
+    expect(await grid.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
   test("os vencimentos cabem no cartão inclusive em colunas estreitas", async ({ page }) => {
     await page.goto("/admin/academia/financeiro", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("button", { name: "Salvar política financeira", exact: true })).toBeVisible();

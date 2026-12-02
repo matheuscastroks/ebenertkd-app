@@ -55,7 +55,7 @@ export async function StudentDashboardDynamic({ profile, minor, footer }: { prof
   const { summary } = attendance;
 
   // Celular: uma coluna na ordem de prioridade. Desktop: rotina à esquerda, faixa à direita.
-  return <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+  return <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
     <div className="min-w-0 space-y-6">
     {pendencies.length > 0 ? (
       <section aria-labelledby="pendencies-title" className="space-y-2.5">
@@ -66,10 +66,10 @@ export async function StudentDashboardDynamic({ profile, minor, footer }: { prof
       </section>
     ) : null}
 
-    <section aria-labelledby="next-training-title" className="space-y-3 border-b border-border">
+    <section aria-labelledby="next-training-title" className="space-y-3 rounded-xl border border-border bg-card px-4 pt-4 sm:px-5 sm:pt-5">
       <div className="space-y-1.5">
         <h2 id="next-training-title" className="text-sm font-medium text-muted-foreground">Próximo treino</h2>
-        <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatNextTraining(next)}</p>
+        <p className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{formatNextTraining(next)}</p>
         <p className="text-sm text-muted-foreground">
           {trainingClass || student?.training_class
             ? `${trainingClass?.name ?? student?.training_class} · ${next?.location || trainingClass?.location || "Local não informado"}`
@@ -78,7 +78,7 @@ export async function StudentDashboardDynamic({ profile, minor, footer }: { prof
       </div>
       <Link
         href={ROUTES.studentAttendance}
-        className="flex min-h-12 items-center justify-between gap-3 rounded-sm py-3 text-sm transition-colors duration-(--duration-quick) hover:text-primary-text focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+        className="flex min-h-12 items-center justify-between gap-3 rounded-sm border-t border-border py-3 text-sm transition-colors duration-(--duration-quick) hover:text-primary-text focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
       >
         <span className="tabular-nums">{summary.total ? `Frequência ${summary.rate}% · ${summary.attended} de ${summary.total} aulas` : "Ainda sem aulas registradas"}</span>
         <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

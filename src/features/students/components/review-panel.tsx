@@ -74,6 +74,7 @@ import type { EnrollmentBundle } from "@/features/students/types";
 import { centsToReaisInput } from "@/lib/money";
 import { formatBrazilianPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
+import styles from "./review-panel.module.css";
 import { ENROLLMENT_STATUS_LABELS } from "@/features/students/enrollment-labels";
 import {
   Calendar,
@@ -173,7 +174,7 @@ export function ReviewPanel({
   // nos demais status ela continua junto do contrato.
   const decisionOnTop = DECISION_STATUSES.has(enrollment.status);
   const decisionPanel = (
-    <div className={cn("lg:col-span-5 overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border", decisionOnTop && "lg:col-start-8 lg:row-start-1")}>
+    <div className={cn("min-w-0 overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border", decisionOnTop ? styles.decision : "lg:col-span-5")}>
       {enrollment.status === "awaiting_renewal" ? (
         <section className="p-5 space-y-4">
           <div>
@@ -260,17 +261,16 @@ export function ReviewPanel({
   );
 
   return (
-    <div className="space-y-6">
-      {/* 1. Cabeçalho do Aluno com Avatar e Status Geral */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-card p-4 sm:p-5 shadow-xs">
-        <div className="flex items-center gap-4">
+    <div className={cn("space-y-6", styles.panel)}>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+        <div className="flex min-w-0 items-center gap-4">
           <StudentAvatar
             name={student.full_name} sex={student.sex}
             photoDocumentId={profilePhoto?.$id}
             size="lg"
           />
           <div>
-            <p className="text-base font-semibold text-foreground">Ficha cadastral do aluno</p>
+            <p className="break-words text-lg font-semibold text-foreground">{student.full_name}</p>
             <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-muted-foreground">
               <span>CPF {student.cpf || "não informado"}</span>
               <BeltBadge rankKey={student.rank_key} size="sm" />
@@ -302,10 +302,9 @@ export function ReviewPanel({
         />
       ) : null}
 
-      <div className={decisionOnTop ? "grid grid-cols-1 items-start gap-6 lg:grid-cols-12" : undefined}>
+      <div className={styles.grid} data-decision-first={decisionOnTop}>
         {decisionOnTop ? decisionPanel : null}
-        <div className={decisionOnTop ? "min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-1" : undefined}>
-          <section id="dados" aria-label="Dados" className="scroll-mt-24 space-y-4">
+        <section id="dados" aria-label="Dados" className={cn("@container/identity min-w-0 scroll-mt-24", styles.identity)}>
           <div className="overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border">
             {editingBlock === "dados" ? (
               <form action={adminUpdateStudentAction} className="divide-y divide-border">
@@ -329,20 +328,20 @@ export function ReviewPanel({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-12">
-                    <div className="sm:col-span-12 lg:col-span-5">
+                  <div className="grid grid-cols-1 items-start gap-4 @min-[27rem]/identity:grid-cols-12">
+                    <div className="@min-[27rem]/identity:col-span-12 @min-[40rem]/identity:col-span-5">
                       <Field>
                         <FieldLabel htmlFor="inline-full-name">Nome completo *</FieldLabel>
                         <Input id="inline-full-name" name="full_name" defaultValue={student.full_name} required />
                       </Field>
                     </div>
-                    <div className="sm:col-span-6 lg:col-span-3">
+                    <div className="@min-[27rem]/identity:col-span-6 @min-[40rem]/identity:col-span-3">
                       <Field>
                         <FieldLabel htmlFor="inline-cpf">CPF</FieldLabel>
                         <MaskedInput mask="cpf" id="inline-cpf" name="cpf" defaultValue={student.cpf ?? ""} />
                       </Field>
                     </div>
-                    <div className="sm:col-span-6 lg:col-span-2">
+                    <div className="@min-[27rem]/identity:col-span-6 @min-[40rem]/identity:col-span-2">
                       <DateField
                         id="inline-birth-date"
                         name="birth_date"
@@ -351,7 +350,7 @@ export function ReviewPanel({
                         max={today}
                       />
                     </div>
-                    <div className="sm:col-span-6 lg:col-span-2">
+                    <div className="@min-[27rem]/identity:col-span-6 @min-[40rem]/identity:col-span-2">
                       <Field>
                         <FieldLabel htmlFor="inline-sex">Sexo</FieldLabel>
                         <Select name="sex" defaultValue={student.sex ?? ""}>
@@ -365,7 +364,7 @@ export function ReviewPanel({
                         </Select>
                       </Field>
                     </div>
-                    <div className="sm:col-span-6 lg:col-span-4">
+                    <div className="@min-[27rem]/identity:col-span-6 @min-[40rem]/identity:col-span-4">
                       <PhoneField
                         id="inline-whatsapp"
                         name="whatsapp"
@@ -373,7 +372,7 @@ export function ReviewPanel({
                         defaultValue={student.whatsapp ?? ""}
                       />
                     </div>
-                    <div className="sm:col-span-12 lg:col-span-5">
+                    <div className="@min-[27rem]/identity:col-span-12 @min-[40rem]/identity:col-span-5">
                       <Field>
                         <FieldLabel htmlFor="inline-guardian">Contato do responsável</FieldLabel>
                         <Input
@@ -384,7 +383,7 @@ export function ReviewPanel({
                         />
                       </Field>
                     </div>
-                    <div className="sm:col-span-12">
+                    <div className="@min-[27rem]/identity:col-span-12">
                       <AddressFields defaultValue={student.address} compact />
                     </div>
                   </div>
@@ -394,20 +393,20 @@ export function ReviewPanel({
                   <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
                     <Users className="size-4 text-muted-foreground" aria-hidden="true" /> Contato de emergência
                   </h3>
-                  <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-12">
-                    <div className="sm:col-span-12 lg:col-span-5">
+                  <div className="grid grid-cols-1 items-start gap-4 @min-[27rem]/identity:grid-cols-12">
+                    <div className="@min-[27rem]/identity:col-span-12 @min-[40rem]/identity:col-span-5">
                       <Field>
                         <FieldLabel htmlFor="inline-em-name">Nome do contato</FieldLabel>
                         <Input id="inline-em-name" name="emergency_contact_name" defaultValue={student.emergency_contact_name ?? ""} />
                       </Field>
                     </div>
-                    <div className="sm:col-span-6 lg:col-span-3">
+                    <div className="@min-[27rem]/identity:col-span-6 @min-[40rem]/identity:col-span-3">
                       <Field>
                         <FieldLabel htmlFor="inline-em-rel">Parentesco</FieldLabel>
                         <Input id="inline-em-rel" name="emergency_contact_relationship" defaultValue={student.emergency_contact_relationship ?? ""} />
                       </Field>
                     </div>
-                    <div className="sm:col-span-6 lg:col-span-4">
+                    <div className="@min-[27rem]/identity:col-span-6 @min-[40rem]/identity:col-span-4">
                       <PhoneField
                         id="inline-em-phone"
                         name="emergency_contact_phone"
@@ -443,7 +442,7 @@ export function ReviewPanel({
                     </Button>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 text-sm">
+                  <div className="grid grid-cols-1 gap-x-8 gap-y-5 @min-[27rem]/identity:grid-cols-2 @min-[40rem]/identity:grid-cols-3 text-sm">
                     <div className="space-y-0.5">
                       <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Calendar className="size-3.5" aria-hidden="true" />Data de nascimento</span>
                       <span className="font-medium text-foreground">
@@ -462,7 +461,7 @@ export function ReviewPanel({
                       <span className="text-xs text-muted-foreground block">Contato do responsável</span>
                       <span className="font-medium text-foreground">{student.guardian_contact || "Não informado / próprio aluno"}</span>
                     </div>
-                    <div className="space-y-0.5 sm:col-span-2 lg:col-span-3">
+                    <div className="space-y-0.5 @min-[27rem]/identity:col-span-2 @min-[40rem]/identity:col-span-3">
                       <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="size-3.5" aria-hidden="true" />Endereço</span>
                       <span className="font-medium text-foreground">{student.address || "—"}</span>
                     </div>
@@ -473,7 +472,7 @@ export function ReviewPanel({
                   <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
                     <Users className="size-4 text-muted-foreground" aria-hidden="true" /> Contato de emergência
                   </h3>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 text-sm">
+                  <div className="grid grid-cols-1 gap-4 @min-[27rem]/identity:grid-cols-3 text-sm">
                     <div className="space-y-0.5">
                       <span className="text-xs text-muted-foreground block">Nome</span>
                       <span className="font-medium text-foreground">{student.emergency_contact_name || "—"}</span>
@@ -494,12 +493,8 @@ export function ReviewPanel({
             )}
           </div>
         </section>
-        </div>
-      </div>
 
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-          <section id="treino" aria-label="Treino e acesso" className="min-w-0 scroll-mt-24 space-y-4">
+        <section id="treino" aria-label="Treino e acesso" className={cn("@container/training min-w-0 scroll-mt-24", styles.training)}>
           <div className="overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border">
             <div className="p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -531,7 +526,7 @@ export function ReviewPanel({
                   <input type="hidden" name="allergies" value={student.allergies ?? ""} />
                   <input type="hidden" name="injuries" value={student.injuries ?? ""} />
 
-                  <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 items-start gap-4 @min-[27rem]/training:grid-cols-3">
                     <Field>
                       <FieldLabel htmlFor="inline-class">Turma</FieldLabel>
                       <Select name="training_class_id" defaultValue={student.training_class_id ?? ""}>
@@ -567,7 +562,7 @@ export function ReviewPanel({
                   </div>
                 </form>
               ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 text-sm">
+                <div className="grid grid-cols-1 gap-4 @min-[27rem]/training:grid-cols-3 text-sm">
                   <div className="space-y-0.5">
                     <span className="text-xs text-muted-foreground block">Turma</span>
                     <span className="font-medium text-foreground">{student.training_class || "—"}</span>
@@ -605,7 +600,7 @@ export function ReviewPanel({
                   </StatusBadge>
                 </div>
 
-                <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-lg bg-muted p-4 text-sm">
+                <dl className="grid grid-cols-1 gap-3 @min-[27rem]/training:grid-cols-3 rounded-lg bg-muted p-4 text-sm">
                   <div>
                     <dt className="text-xs text-muted-foreground">Último pagamento</dt>
                     <dd className="mt-0.5 font-medium tabular-nums text-foreground">
@@ -659,7 +654,7 @@ export function ReviewPanel({
           </div>
         </section>
 
-        <section id="saude" aria-label="Saúde" className="min-w-0 scroll-mt-24 space-y-4">
+        <section id="saude" aria-label="Saúde" className={cn("@container/health min-w-0 scroll-mt-24", styles.health)}>
           <div className="overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border">
             <div className="p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -727,7 +722,7 @@ export function ReviewPanel({
                   </Field>
 
                   {hasHealthCondition === "yes" ? (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 @min-[27rem]/health:grid-cols-2">
                       <Field>
                         <FieldLabel htmlFor="inline-health-details">Detalhes da condição</FieldLabel>
                         <Textarea
@@ -784,7 +779,7 @@ export function ReviewPanel({
                       <p className="font-medium text-foreground mt-0.5">{student.health_details}</p>
                     </div>
                   ) : null}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 pt-1">
+                  <div className="grid grid-cols-1 gap-3 @min-[27rem]/health:grid-cols-3 pt-1">
                     <div>
                       <span className="text-xs font-medium text-muted-foreground block">Medicamentos</span>
                       <span className="text-foreground">{student.medications || "Nenhum informado"}</span>
@@ -824,7 +819,7 @@ export function ReviewPanel({
 
               {parqAssessment && parqAssessment.signedAt ? (
                 <div className="space-y-3 rounded-lg bg-muted p-4 text-sm">
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-3 @min-[27rem]/health:grid-cols-3">
                     <div>
                       <span className="text-xs text-muted-foreground block">Assinado em</span>
                       <span className="font-medium tabular-nums text-foreground">
@@ -876,10 +871,9 @@ export function ReviewPanel({
             </div>
           </div>
         </section>
-        </div>
 
-        <section id="documentos" aria-label="Documentos" className="scroll-mt-24 space-y-4">
-          <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+        <section id="documentos" aria-label="Documentos" className={cn("@container/documents min-w-0 scroll-mt-24", styles.documents)}>
+          <div className="grid divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs @min-[36rem]/documents:grid-cols-2 @min-[36rem]/documents:divide-x @min-[36rem]/documents:divide-y-0">
             {/* Foto do Aluno */}
             <div className="p-5 space-y-3">
               <div className="flex items-center justify-between gap-3">
@@ -898,7 +892,7 @@ export function ReviewPanel({
                 )}
               </div>
               {profilePhoto ? (
-                <Attachment className="w-full">
+                <Attachment className="w-full border-0 bg-transparent has-data-[slot=attachment-content]:p-0 has-data-[slot=attachment-media]:p-0">
                   <AttachmentMedia>
                     <ImageIcon aria-hidden="true" />
                   </AttachmentMedia>
@@ -961,7 +955,7 @@ export function ReviewPanel({
               </div>
 
               {medicalCertificate ? (
-                <Attachment className="w-full">
+                <Attachment className="w-full border-0 bg-transparent has-data-[slot=attachment-content]:p-0 has-data-[slot=attachment-media]:p-0">
                   <AttachmentMedia>
                     <FileText aria-hidden="true" />
                   </AttachmentMedia>
@@ -1057,7 +1051,7 @@ export function ReviewPanel({
           </div>
         </section>
 
-        <section id="contrato" aria-label="Contrato" className="scroll-mt-24 space-y-4">
+        <section id="contrato" aria-label="Contrato" className={cn("min-w-0 scroll-mt-24", styles.contract)}>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
             {/* Coluna 1: Condições Contratuais e Valores */}
             <div className={cn(decisionOnTop ? "lg:col-span-12" : "lg:col-span-7", "overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border")}>

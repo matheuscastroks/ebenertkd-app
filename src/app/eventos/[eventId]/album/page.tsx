@@ -26,14 +26,14 @@ export default async function EventAlbumPage({ params }: { params: Promise<{ eve
       <div className="space-y-4">
         {admin ? <PublishEventMediaForm eventId={eventId} /> : null}
         {media.length ? (
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Fotos e vídeos do evento">
+          <ul className="grid gap-x-4 gap-y-8 sm:grid-cols-2 xl:grid-cols-3" aria-label="Fotos e vídeos do evento">
             {media.map((item) => {
               const url = "/api/events/" + encodeURIComponent(eventId) + "/media/" + encodeURIComponent(item.$id);
               const label = item.caption || item.original_name;
               return (
-                <li key={item.$id} className="overflow-hidden rounded-xl bg-card shadow-xs">
+                <li key={item.$id} className="min-w-0 rounded-xl border border-border bg-card p-2 [--album-card-inset:--spacing(2)]">
                   <figure>
-                    <div className="relative aspect-video bg-muted">
+                    <div className="relative aspect-video overflow-hidden rounded-[max(8px,calc(var(--radius-xl)-var(--album-card-inset)))] border border-border bg-muted">
                       {item.mime_type.startsWith("video/") ? (
                         <video className="size-full object-contain" aria-label={label} controls playsInline preload="metadata">
                           <source src={url} type={item.mime_type} />
@@ -41,7 +41,7 @@ export default async function EventAlbumPage({ params }: { params: Promise<{ eve
                       ) : <Image src={url} alt={label} className="object-cover" sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" fill unoptimized />}
                     </div>
                     <figcaption className="flex flex-wrap items-center justify-between gap-2 p-3">
-                      <span className="min-w-0 break-words text-sm">{label}</span>
+                      <span className="min-w-0 text-sm [overflow-wrap:anywhere]">{label}</span>
                       <Button asChild variant="ghost" size="sm">
                         <a href={url} download={item.original_name} aria-label={"Baixar " + label}>Baixar</a>
                       </Button>

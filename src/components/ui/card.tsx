@@ -48,7 +48,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "text-base leading-snug font-semibold text-foreground group-data-[size=sm]/card:text-sm",
+        "min-w-0 text-base leading-snug font-semibold text-foreground [overflow-wrap:anywhere] supports-[text-box:trim-both_cap_alphabetic]:[text-box:trim-both_cap_alphabetic] group-data-[size=sm]/card:text-sm",
         className
       )}
       {...props}

@@ -1,25 +1,25 @@
 import Link from "next/link";
-import { Clock, MapPin } from "@/components/ui/icons";
 import { CalendarCheck2Icon } from "@/components/ui/calendar-check-2";
 import { PlusIcon } from "@/components/ui/plus";
 import { SquarePenIcon } from "@/components/ui/square-pen";
-import { UsersRoundIcon } from "@/components/ui/users-round";
 import { createTrainingClassAction, updateTrainingClassAction } from "@/app/actions/training-classes";
 import { EmptyState } from "@/components/shared/empty-state";
 import { OperationToast } from "@/components/shared/operation-toast";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { ResponsiveDialog } from "@/components/shared/responsive-dialog";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ClassStatusToggle } from "@/features/classes/components/class-status-toggle";
 import { WEEKDAYS, type TrainingClass } from "@/features/classes/types";
 import { LocationSelect } from "@/features/locations/components/location-select";
 import type { TrainingLocation } from "@/features/locations/types";
 import { adminClassPath } from "@/lib/navigation/routes";
+
+export const TRAINING_CLASS_COLUMNS = ["Turma", "Dias", "Horário", "Local", "Capacidade", "Situação", "Ações"] as const;
 
 const weekdayLabels: Record<string, string> = {
   Segunda: "Seg",
@@ -187,86 +187,68 @@ export function ClassManager({
             description="Use Nova turma para cadastrar o primeiro horário. Os alunos escolhem a turma no cadastro."
           />
         ) : (
-          <ul className="t-stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {classes.map((trainingClass) => {
-              const active = trainingClass.status === "active";
-              return (
-                <li
-                  key={trainingClass.$id}
-                  className="t-interactive-row flex flex-col justify-between gap-4 rounded-xl bg-card p-5 shadow-xs"
-                >
-                  <div className="min-w-0 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-lg font-semibold text-foreground">
-                        {trainingClass.name}
-                      </p>
-                      <StatusBadge tone={active ? "success" : "neutral"}>
-                        {active ? "Ativa" : "Pausada"}
-                      </StatusBadge>
-                    </div>
+          <div className="min-w-0 overflow-hidden rounded-xl bg-card shadow-xs">
+            <Table aria-label="Grade de turmas">
+              <TableHeader className="bg-muted/40">
+                <TableRow>
+                  {TRAINING_CLASS_COLUMNS.map((column) => <TableHead key={column} scope="col">{column}</TableHead>)}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {classes.map((trainingClass) => {
+                  const active = trainingClass.status === "active";
+                  return (
+                    <TableRow key={trainingClass.$id}>
+                      <TableCell className="min-w-36 max-w-56 whitespace-normal break-words font-semibold">
+                        <Link href={adminClassPath(trainingClass.$id)} className="rounded-sm underline-offset-4 hover:underline focus-visible:underline">
+                          {trainingClass.name}
+                        </Link>
+                      </TableCell>
+                      <TableCell>{trainingClass.weekdays.map((day) => weekdayLabels[day] ?? day).join(", ") || "—"}</TableCell>
+                      <TableCell className="tabular-nums">{trainingClass.start_time} às {trainingClass.end_time}</TableCell>
+                      <TableCell className="whitespace-normal">{trainingClass.location || "—"}</TableCell>
+                      <TableCell className="tabular-nums">{trainingClass.capacity ?? "Ilimitada"}</TableCell>
+                      <TableCell>
+                        <StatusBadge tone={active ? "success" : "neutral"}>{active ? "Ativa" : "Pausada"}</StatusBadge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                            <ClassStatusToggle classId={trainingClass.$id} active={active} />
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                      <span className="flex items-center gap-1 font-medium text-foreground tabular-nums">
-                        <Clock className="size-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
-                        {trainingClass.start_time} às {trainingClass.end_time}
-                      </span>
-                      {trainingClass.location ? (
-                        <span className="flex items-center gap-1">
-                          <MapPin className="size-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
-                          {trainingClass.location}
-                        </span>
-                      ) : null}
-                      {trainingClass.capacity ? (
-                        <span className="flex items-center gap-1">
-                          <UsersRoundIcon className="size-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
-                          Até {trainingClass.capacity} alunos
-                        </span>
-                      ) : null}
-                    </div>
+                            <Button asChild size="sm" variant="outline" className="min-h-11 touch-manipulation">
+                              <Link href={adminClassPath(trainingClass.$id)}>
+                                <CalendarCheck2Icon className="size-4 mr-1.5" aria-hidden="true" />
+                                Fazer chamada
+                              </Link>
+                            </Button>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {trainingClass.weekdays.map((day) => (
-                        <Badge key={day} variant="secondary" className="px-2 py-0.5 text-xs font-medium">
-                          {weekdayLabels[day] ?? day.slice(0, 3)}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/50 pt-3">
-                    <ClassStatusToggle classId={trainingClass.$id} active={active} />
-
-                    <Button asChild size="sm" variant="outline" className="min-h-11 touch-manipulation">
-                      <Link href={adminClassPath(trainingClass.$id)}>
-                        <CalendarCheck2Icon className="size-4 mr-1.5" aria-hidden="true" />
-                        Fazer chamada
-                      </Link>
-                    </Button>
-
-                    <ResponsiveDialog
-                      size="xl"
-                      trigger={
-                        <Button variant="ghost" size="sm" className="min-h-11 touch-manipulation">
-                          <SquarePenIcon className="size-3.5 mr-1.5" aria-hidden="true" />
-                          Editar
-                        </Button>
-                      }
-                      title={`Editar ${trainingClass.name}`}
-                      description="Atualize nome, dias, horário, local e capacidade da turma."
-                    >
-                      <form action={updateTrainingClassAction} className="space-y-5">
-                        <input type="hidden" name="class_id" value={trainingClass.$id} />
-                        <Fields trainingClass={trainingClass} locations={locations} />
-                        <FormSubmitButton className="min-h-11 w-full sm:w-auto" pendingLabel="Salvando…">
-                          Salvar alterações
-                        </FormSubmitButton>
-                      </form>
-                    </ResponsiveDialog>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                            <ResponsiveDialog
+                              size="xl"
+                              trigger={
+                                <Button variant="ghost" size="sm" className="min-h-11 touch-manipulation">
+                                  <SquarePenIcon className="size-3.5 mr-1.5" aria-hidden="true" />
+                                  Editar
+                                </Button>
+                              }
+                              title={`Editar ${trainingClass.name}`}
+                              description="Atualize nome, dias, horário, local e capacidade da turma."
+                            >
+                              <form action={updateTrainingClassAction} className="space-y-5">
+                                <input type="hidden" name="class_id" value={trainingClass.$id} />
+                                <Fields trainingClass={trainingClass} locations={locations} />
+                                <FormSubmitButton className="min-h-11 w-full sm:w-auto" pendingLabel="Salvando…">
+                                  Salvar alterações
+                                </FormSubmitButton>
+                              </form>
+                            </ResponsiveDialog>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </section>
     </div>

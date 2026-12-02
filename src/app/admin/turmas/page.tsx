@@ -1,11 +1,11 @@
 import { Suspense } from "react";
-import { ClassManager } from "@/features/classes/components/class-manager";
+import { ClassManager, TRAINING_CLASS_COLUMNS } from "@/features/classes/components/class-manager";
 import { listTrainingClasses } from "@/features/classes/service";
 import { listLocations } from "@/features/locations/locations-service";
 import { requireProfile } from "@/lib/auth/session";
 import { toClientData } from "@/lib/client-data";
 import { PortalShell } from "@/components/dashboard/portal-shell";
-import { InlineCardsSkeleton } from "@/components/skeletons";
+import { InlineTableSkeleton } from "@/components/skeletons";
 
 async function ClassManagerSection({
   searchParams,
@@ -49,7 +49,7 @@ export default async function TrainingClassesPage({
       subtitle="Horários, locais e a chamada de cada turma."
     >
       <div className="w-full min-w-0">
-        <Suspense fallback={<InlineCardsSkeleton count={6} columns={3} label="Carregando turmas…" />}>
+        <Suspense fallback={<InlineTableSkeleton headers={TRAINING_CLASS_COLUMNS} label="Carregando turmas…" />}>
           <ClassManagerSection searchParams={searchParams} />
         </Suspense>
       </div>

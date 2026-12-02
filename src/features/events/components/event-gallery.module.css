@@ -35,7 +35,7 @@
   inline-size: clamp(5rem, 25cqi, 7rem);
   block-size: auto;
   aspect-ratio: 1;
-  border-radius: calc(var(--card-radius) - var(--card-inset));
+  border-radius: max(8px, calc(var(--card-radius) - var(--card-inset)));
   background-image: radial-gradient(color-mix(in oklab, var(--muted-foreground) 20%, transparent) 1px, transparent 1px);
   background-size: 1rem 1rem;
 }

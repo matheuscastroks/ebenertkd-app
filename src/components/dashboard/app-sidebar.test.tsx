@@ -32,7 +32,7 @@ describe("AppSidebar", () => {
     expect(screen.getByRole("link", { name: "Visão geral" })).toHaveAttribute("data-active", "true");
   });
 
-  it("renders one level of sections, counts and the footer settings item", () => {
+  it("opens only one submenu at a time while keeping counts and footer links", () => {
     render(
       <TooltipProvider>
         <SidebarProvider>
@@ -40,7 +40,10 @@ describe("AppSidebar", () => {
             badge="Professor"
             profileName="Ricardo Almeida"
             navItems={[
-              { label: "Alunos", href: "/admin/matriculas", group: "Rotina", icon: "students", badge: 3 },
+              { label: "Alunos", href: "/admin/matriculas", group: "Rotina", icon: "students", badge: 3, segments: [
+                { label: "Fichas", href: "/admin/matriculas" },
+                { label: "Acessos", href: "/admin/matriculas/acessos" }
+              ] },
               { label: "Contratos", href: "/admin/contratos/renovacoes", group: "Gestão", icon: "contracts", active: true, segments: [
                 { label: "Renovações", href: "/admin/contratos/renovacoes" },
                 { label: "Modelo", href: "/admin/contratos/modelo" }
@@ -52,9 +55,22 @@ describe("AppSidebar", () => {
       </TooltipProvider>
     );
     expect(screen.getByLabelText("3 pendentes")).toHaveTextContent("3");
-    expect(screen.getByRole("link", { name: "Contratos" })).toHaveAttribute("data-active", "true");
+    const students = screen.getByRole("button", { name: /^Alunos/ });
+    const contracts = screen.getByRole("button", { name: "Contratos" });
+    expect(contracts).toHaveAttribute("data-active", "true");
+    expect(students).toHaveAttribute("aria-expanded", "false");
+    expect(contracts).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("link", { name: "Modelo" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /submenu/i })).not.toBeInTheDocument();
+
+    fireEvent.click(students);
+    expect(screen.getByRole("link", { name: "Acessos" })).toHaveAttribute("href", "/admin/matriculas/acessos");
+    fireEvent.click(contracts);
+    expect(students).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: "Acessos" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Modelo" })).toHaveAttribute("href", "/admin/contratos/modelo");
+    fireEvent.click(contracts);
+    expect(contracts).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: "Modelo" })).not.toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Rodapé" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ajustes" })).toBeInTheDocument();
   });

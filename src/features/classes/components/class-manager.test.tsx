@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/app/actions/training-classes", () => ({ createTrainingClassAction: vi.fn(), updateTrainingClassAction: vi.fn() }));
 vi.mock("@/components/shared/operation-toast", () => ({ OperationToast: ({ tone, title }: { tone: string; title: string }) => <div role="status" data-tone={tone}>{title}</div> }));
@@ -18,6 +18,10 @@ describe("ClassManager", () => {
   it("deixa a criação de turma como única ação primária", () => {
     render(<ClassManager classes={[{ $id: "t1", name: "Adulto", status: "active", weekdays: ["Segunda"], start_time: "19:00", end_time: "20:00" }, { $id: "t2", name: "Infantil", status: "inactive", weekdays: ["Terça"], start_time: "18:00", end_time: "19:00" }] as never} />);
     expect(screen.getByText("1 de 2 turmas ativas")).toBeInTheDocument();
+    const table = within(screen.getByRole("table", { name: "Grade de turmas" }));
+    expect(table.getByRole("columnheader", { name: "Horário" })).toBeInTheDocument();
+    expect(within(table.getByRole("row", { name: /Adulto/ })).getByText("19:00 às 20:00")).toBeInTheDocument();
+    expect(within(table.getByRole("row", { name: /Infantil/ })).getByText("Pausada")).toBeInTheDocument();
     for (const link of screen.getAllByRole("link", { name: "Fazer chamada" })) expect(link).toHaveAttribute("data-variant", "outline");
     expect(screen.getByRole("button", { name: "Nova turma" })).toHaveAttribute("data-variant", "default");
   });

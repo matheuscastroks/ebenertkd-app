@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { MapPin, Pencil, Plus, Trash2 } from "@/components/ui/icons";
 import { PortalShell } from "@/components/dashboard/portal-shell";
-import { InlineCardsSkeleton } from "@/components/skeletons";
+import { InlineRowsSkeleton } from "@/components/skeletons";
 import { ResponsiveDialog } from "@/components/shared/responsive-dialog";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -67,13 +67,13 @@ async function LocationsListContent() {
     );
   }
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="divide-y divide-border rounded-xl bg-card">
       {locations.map((loc) => (
-        <div
+        <li
           key={loc.id}
-          className="flex flex-col justify-between rounded-xl bg-card p-5 shadow-xs transition-colors duration-(--duration-quick) hover:border-border/80"
+          className="grid min-w-0 items-start gap-3 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5"
         >
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
@@ -107,13 +107,13 @@ async function LocationsListContent() {
             </p>
 
             {loc.notes ? (
-              <p className="rounded-lg bg-muted/40 p-2 text-xs text-muted-foreground italic">
+              <p className="text-sm text-muted-foreground">
                 {loc.notes}
               </p>
             ) : null}
           </div>
 
-          <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-border/60 pt-3">
+          <div className="flex flex-wrap justify-end gap-2">
             <ResponsiveDialog
               size="lg"
               trigger={
@@ -160,9 +160,9 @@ async function LocationsListContent() {
               </AlertDialog>
           ) : null}
           </div>
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -223,7 +223,7 @@ export default async function AdminLocationsPage({
           />
         ) : null}
 
-        <Suspense fallback={<InlineCardsSkeleton count={3} columns={3} label="Carregando locais…" />}>
+        <Suspense fallback={<InlineRowsSkeleton rows={3} label="Carregando locais…" />}>
           <LocationsListContent />
         </Suspense>
       </div>
