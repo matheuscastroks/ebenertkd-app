@@ -13,7 +13,7 @@ export interface UserIconHandle {
   stopAnimation: () => void;
 }
 
-interface UserIconProps extends HTMLAttributes<HTMLDivElement> {
+interface UserIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -55,7 +55,7 @@ const UserIcon = forwardRef<UserIconHandle, UserIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -73,7 +73,7 @@ const UserIcon = forwardRef<UserIconHandle, UserIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -84,7 +84,7 @@ const UserIcon = forwardRef<UserIconHandle, UserIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -94,7 +94,7 @@ const UserIcon = forwardRef<UserIconHandle, UserIconProps>(
       [hasInteractiveParentRef, onMouseLeave, stop]
     );
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -132,7 +132,7 @@ const UserIcon = forwardRef<UserIconHandle, UserIconProps>(
             variants={PATH_VARIANT}
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

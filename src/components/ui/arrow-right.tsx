@@ -13,7 +13,7 @@ export interface ArrowRightIconHandle {
   stopAnimation: () => void;
 }
 
-interface ArrowRightIconProps extends HTMLAttributes<HTMLDivElement> {
+interface ArrowRightIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -54,7 +54,7 @@ const ArrowRightIcon = forwardRef<ArrowRightIconHandle, ArrowRightIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -72,7 +72,7 @@ const ArrowRightIcon = forwardRef<ArrowRightIconHandle, ArrowRightIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -83,7 +83,7 @@ const ArrowRightIcon = forwardRef<ArrowRightIconHandle, ArrowRightIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -94,7 +94,7 @@ const ArrowRightIcon = forwardRef<ArrowRightIconHandle, ArrowRightIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -125,7 +125,7 @@ const ArrowRightIcon = forwardRef<ArrowRightIconHandle, ArrowRightIconProps>(
             variants={SECONDARY_PATH_VARIANTS}
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

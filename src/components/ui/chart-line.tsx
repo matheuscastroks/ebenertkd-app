@@ -13,7 +13,7 @@ export interface ChartLineIconHandle {
   stopAnimation: () => void;
 }
 
-interface ChartLineIconProps extends HTMLAttributes<HTMLDivElement> {
+interface ChartLineIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -72,14 +72,14 @@ export const ChartLineIcon = forwardRef<ChartLineIconHandle, ChartLineIconProps>
       [start, stop]
     );
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
     );
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (!isControlledRef.current) start();
         onMouseEnter?.(e);
       },
@@ -87,7 +87,7 @@ export const ChartLineIcon = forwardRef<ChartLineIconHandle, ChartLineIconProps>
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (!isControlledRef.current) stop();
         onMouseLeave?.(e);
       },
@@ -95,7 +95,7 @@ export const ChartLineIcon = forwardRef<ChartLineIconHandle, ChartLineIconProps>
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         className={cn("inline-flex select-none items-center justify-center", className)}
         onMouseEnter={handleMouseEnter}
@@ -122,7 +122,7 @@ export const ChartLineIcon = forwardRef<ChartLineIconHandle, ChartLineIconProps>
             animate={controls}
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

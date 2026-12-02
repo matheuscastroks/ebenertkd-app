@@ -26,7 +26,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
 
   return (
     <ViewTransition key={transitionKey} enter="t-page-side" exit="t-page-side" default="none">
-      <div className="flex min-h-svh min-w-0 flex-1 flex-col bg-sidebar md:h-full md:min-h-0 md:overflow-hidden">
+      <div className="flex min-h-svh min-w-0 flex-1 flex-col bg-background md:h-full md:min-h-0 md:overflow-hidden">
         {children}
       </div>
     </ViewTransition>

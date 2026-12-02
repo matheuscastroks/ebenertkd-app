@@ -35,7 +35,7 @@ function dayKey(date: Date) {
 function AgendaDayButton(props: React.ComponentProps<typeof DayButton>) {
   const { modifiers } = props;
   const labels = [modifiers.training && "treino", modifiers.event && "evento", modifiers.present && "presença registrada", modifiers.absent && "falta registrada", modifiers.excused && "falta justificada"].filter(Boolean);
-  return <CalendarDayButton {...props} aria-label={`${props["aria-label"] ?? ""}${labels.length ? `, ${labels.join(", ")}` : ""}`} className={cn("h-12 min-h-11 gap-1 sm:h-14", props.className)}>
+  return <CalendarDayButton {...props} aria-label={`${props["aria-label"] ?? ""}${labels.length ? `, ${labels.join(", ")}` : ""}`} className={cn("h-12 min-h-11 min-w-0 gap-1 sm:h-14", props.className)}>
     {props.children}
     <span className="flex h-3 items-center justify-center gap-1" aria-hidden="true">
       {modifiers.present ? <Check className="size-3 text-success-foreground" /> : modifiers.absent ? <X className="size-3 text-danger-text" /> : modifiers.excused ? <Minus className="size-3 text-warning-foreground" /> : modifiers.training ? <span className="size-1.5 rounded-full bg-muted-foreground" /> : null}
@@ -65,6 +65,7 @@ export function MonthlyAgenda({ month, today, now, training, events, trainingCla
   const firstClassDate = trainingClass?.weekdays.length ? findFirstOccurrenceDate(trainingClass.weekdays, today) : null;
 
   return <div className="space-y-6" aria-busy={pending}>
+    {!trainingClass ? <p className="rounded-xl bg-card p-4 text-sm text-muted-foreground">Você ainda não tem uma turma vinculada. Quando a academia vincular sua turma, os treinos aparecerão aqui.</p> : null}
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <section className="min-w-0 space-y-5 rounded-xl bg-card p-4 sm:p-5" aria-labelledby="agenda-month">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -83,7 +84,7 @@ export function MonthlyAgenda({ month, today, now, training, events, trainingCla
           disabled={pending ? true : { before: monthDate, after: lastDate }}
           modifiers={{ training: marked(() => true), event: events.map((event) => new Date(`${event.date}T12:00:00`)), present: marked((item) => item.status === "present"), absent: marked((item) => item.status === "absent"), excused: marked((item) => item.status === "excused") }}
           components={{ DayButton: AgendaDayButton }}
-          classNames={{ root: "w-full", months: "w-full", month: "flex w-full flex-col gap-3", month_caption: "sr-only", week: "mt-1 flex w-full" }}
+          classNames={{ root: "w-full", months: "w-full", month: "flex w-full flex-col gap-3", month_caption: "sr-only", month_grid: "w-full table-fixed border-collapse", week: "mt-1 flex w-full", day: "group/day relative min-w-0 flex-1 rounded-(--cell-radius) p-0 text-center select-none" }}
           className="mx-auto w-full max-w-lg bg-transparent p-0 [--cell-size:--spacing(9)]"
         />
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground" aria-label="Legenda do calendário">
@@ -112,7 +113,7 @@ export function MonthlyAgenda({ month, today, now, training, events, trainingCla
 
     <div className="space-y-6 rounded-xl bg-card p-4 sm:p-5">
       <MonthlyFrequency data={frequency} scheduled={training.filter((item) => item.status === "scheduled" && Date.parse(`${item.date}T${item.endTime}:00-03:00`) >= Date.parse(now)).length} />
-      {trainingClass ? <details className="text-sm"><summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:outline-2 focus-visible:outline-ring">Grade da turma · {trainingClass.name}</summary><div className="space-y-3 pb-2"><p className="text-muted-foreground">{trainingClass.weekdays.join(", ")} · {trainingClass.start_time} às {trainingClass.end_time}</p>{trainingClass.location ? <p className="text-muted-foreground">{trainingClass.location}</p> : null}{firstClassDate ? <AddToCalendarButton uid={`class-weekly-${trainingClass.$id}`} title={`Taekwondo · ${trainingClass.name}`} date={firstClassDate} startTime={trainingClass.start_time} endTime={trainingClass.end_time} location={trainingClass.location} recurrenceWeekdays={trainingClass.weekdays} fileName={`grade-${trainingClass.$id}`} label="Salvar grade na agenda" variant="ghost" align="start" /> : null}</div></details> : <p className="text-sm text-muted-foreground">Sua turma será vinculada quando a matrícula for aprovada.</p>}
+      {trainingClass ? <details className="text-sm"><summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:outline-2 focus-visible:outline-ring">Grade da turma · {trainingClass.name}</summary><div className="space-y-3 pb-2"><p className="text-muted-foreground">{trainingClass.weekdays.join(", ")} · {trainingClass.start_time} às {trainingClass.end_time}</p>{trainingClass.location ? <p className="text-muted-foreground">{trainingClass.location}</p> : null}{firstClassDate ? <AddToCalendarButton uid={`class-weekly-${trainingClass.$id}`} title={`Taekwondo · ${trainingClass.name}`} date={firstClassDate} startTime={trainingClass.start_time} endTime={trainingClass.end_time} location={trainingClass.location} recurrenceWeekdays={trainingClass.weekdays} fileName={`grade-${trainingClass.$id}`} label="Salvar grade na agenda" variant="ghost" align="start" /> : null}</div></details> : null}
     </div>
   </div>;
 }

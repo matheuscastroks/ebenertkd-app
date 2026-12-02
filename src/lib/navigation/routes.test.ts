@@ -20,9 +20,9 @@ function pageRoutes(area: string) {
 const toPath = (route: string) => route.replace(/\[[^\]]+\]/g, "x");
 
 describe("navigationForProfile (Seção → Segmento → Pilha)", () => {
-  it("oferece certificados nos menus de Faixa e Eventos", () => {
+  it("oferece certificados nos menus de Graduação e Eventos", () => {
     for (const role of ["adult_student", "minor_student"] as const) {
-      expect(nav(role).find(item => item.label === "Faixa")?.segments).toContainEqual({ label: "Certificados", href: "/certificados" });
+      expect(nav(role).find(item => item.label === "Graduação")?.segments).toContainEqual({ label: "Certificados", href: "/certificados" });
     }
     expect(nav("admin").find(item => item.label === "Eventos")?.segments).toContainEqual({ label: "Certificados", href: "/admin/eventos/exames/certificados" });
   });
@@ -60,8 +60,8 @@ describe("navigationForProfile (Seção → Segmento → Pilha)", () => {
 
   it("keeps money and family away from minors", () => {
     const labels = sidebar(nav("minor_student")).map((item) => item.label);
-    expect(labels).toEqual(["Início", "Agenda", "Faixa", "Eventos", "Cadastro"]);
-    expect(sidebar(nav("adult_student", ["guardian"])).map((item) => item.label)).toEqual(["Início", "Agenda", "Faixa", "Eventos", "Cadastro", "Pagamentos", "Família"]);
+    expect(labels).toEqual(["Início", "Agenda", "Graduação", "Eventos", "Cadastro"]);
+    expect(sidebar(nav("adult_student", ["guardian"])).map((item) => item.label)).toEqual(["Início", "Agenda", "Graduação", "Eventos", "Cadastro", "Pagamentos", "Família"]);
     expect(sidebar(nav("adult_student")).some((item) => item.label === "Família")).toBe(false);
     expect(guardianExamsPath("minor 1")).toBe("/responsavel/dependentes/minor%201/exames");
   });
@@ -70,7 +70,7 @@ describe("navigationForProfile (Seção → Segmento → Pilha)", () => {
     const cases = [
       { role: "admin", capabilities: ["admin"], labels: ["Turmas", "Financeiro"] },
       { role: "guardian", capabilities: ["guardian"], labels: [] },
-      { role: "minor_student", capabilities: [], labels: ["Agenda", "Faixa"] },
+      { role: "minor_student", capabilities: [], labels: ["Agenda", "Graduação"] },
       { role: "adult_student", capabilities: ["guardian"], labels: ["Agenda", "Pagamentos"] }
     ] as const;
     for (const { role, capabilities, labels } of cases) {

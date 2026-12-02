@@ -61,7 +61,7 @@ export function BeltBadgeView({
 }) {
   const showCompactRank = !showName && Boolean(rankLabel);
   return (
-    <div
+    <span
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-muted font-sans text-foreground select-none",
         size === "sm" && "h-6 px-2 text-xs",
@@ -83,7 +83,7 @@ export function BeltBadgeView({
           ) : null}
         </>
       )}
-    </div>
+    </span>
   );
 }
 
@@ -113,14 +113,14 @@ export function BeltBadge({
   const appearance = configured && nameOverride ? { ...configured, name: nameOverride } : configured;
   if (!appearance || !isRankKey(rankKey)) {
     return (
-      <div
+      <span
         className={cn(
           "inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-md bg-muted px-2.5 text-xs font-semibold text-muted-foreground",
           className
         )}
       >
         Não informada
-      </div>
+      </span>
     );
   }
   const danDegree = danDegreeOf(rankKey);

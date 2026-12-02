@@ -13,7 +13,7 @@ export interface MoonIconHandle {
   stopAnimation: () => void;
 }
 
-interface MoonIconProps extends HTMLAttributes<HTMLDivElement> {
+interface MoonIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -47,7 +47,7 @@ const MoonIcon = forwardRef<MoonIconHandle, MoonIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -65,7 +65,7 @@ const MoonIcon = forwardRef<MoonIconHandle, MoonIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -76,7 +76,7 @@ const MoonIcon = forwardRef<MoonIconHandle, MoonIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -86,7 +86,7 @@ const MoonIcon = forwardRef<MoonIconHandle, MoonIconProps>(
       [hasInteractiveParentRef, onMouseLeave, stop]
     );
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -111,7 +111,7 @@ const MoonIcon = forwardRef<MoonIconHandle, MoonIconProps>(
         >
           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
         </motion.svg>
-      </div>
+      </span>
     );
   }
 );

@@ -125,32 +125,34 @@ export default async function AdminAcademyOverviewPage() {
         </Suspense>
       }
     >
-      <div className="mx-auto w-full min-w-0 max-w-3xl space-y-6">
+      <div className="w-full min-w-0 space-y-6">
         <Suspense fallback={null}>
           <IncompleteIdentityBanner />
         </Suspense>
 
-        {GROUPS.map((group) => (
-          <section key={group.title} aria-labelledby={`ajustes-${group.title}`} className="space-y-2">
-            <h2 id={`ajustes-${group.title}`} className="px-1 text-sm font-medium text-muted-foreground">{group.title}</h2>
-            <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
-              {group.rows.map((row) => (
-                <li key={row.href}>
-                  <Link href={row.href} className="t-interactive-row flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-muted sm:px-5">
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-foreground">{row.title}</span>
-                      <span className="block text-sm text-muted-foreground">{row.description}</span>
-                    </span>
-                    <Suspense fallback={null}>
-                      <RowStatusBadge badgeKey={row.badgeKey} />
-                    </Suspense>
-                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+          {GROUPS.map((group) => (
+            <section key={group.title} aria-labelledby={`ajustes-${group.title}`} className="min-w-0 space-y-2">
+              <h2 id={`ajustes-${group.title}`} className="px-1 text-sm font-medium text-muted-foreground">{group.title}</h2>
+              <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
+                {group.rows.map((row) => (
+                  <li key={row.href}>
+                    <Link href={row.href} className="t-interactive-row flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-muted sm:px-5">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium text-foreground">{row.title}</span>
+                        <span className="block text-sm text-muted-foreground">{row.description}</span>
+                      </span>
+                      <Suspense fallback={null}>
+                        <RowStatusBadge badgeKey={row.badgeKey} />
+                      </Suspense>
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
     </PortalShell>
   );

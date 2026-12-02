@@ -13,7 +13,7 @@ export interface UploadIconHandle {
   stopAnimation: () => void;
 }
 
-interface UploadIconProps extends HTMLAttributes<HTMLDivElement> {
+interface UploadIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -46,7 +46,7 @@ const UploadIcon = forwardRef<UploadIconHandle, UploadIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -64,7 +64,7 @@ const UploadIcon = forwardRef<UploadIconHandle, UploadIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -75,7 +75,7 @@ const UploadIcon = forwardRef<UploadIconHandle, UploadIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -86,7 +86,7 @@ const UploadIcon = forwardRef<UploadIconHandle, UploadIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -112,7 +112,7 @@ const UploadIcon = forwardRef<UploadIconHandle, UploadIconProps>(
             <line x1="12" x2="12" y1="3" y2="15" />
           </motion.g>
         </svg>
-      </div>
+      </span>
     );
   }
 );

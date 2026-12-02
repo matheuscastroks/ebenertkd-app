@@ -33,6 +33,7 @@ import { toClientData } from "@/lib/client-data";
 import { formatBrl } from "@/lib/money";
 import { adminEnrollmentPath, adminExamPath, ROUTES } from "@/lib/navigation/routes";
 import { ArrowRight, CheckCircle2 } from "@/components/ui/icons";
+import { FirstStepCompletion } from "@/features/onboarding/components/first-step-completion";
 
 const STATUS_LABELS: Record<ExamEligibilityStatus, string> = {
   eligible: "Apto para exame",
@@ -142,7 +143,7 @@ function EligibilityActions({
   );
 }
 
-async function EligibilityContent({ searchParams }: { searchParams: SearchParams }) {
+async function EligibilityContent({ searchParams, profileId }: { searchParams: SearchParams; profileId: string }) {
   const params = await searchParams;
   const status = allowedStatuses.has(params.status as ExamEligibilityStatus)
     ? (params.status as ExamEligibilityStatus)
@@ -169,6 +170,7 @@ async function EligibilityContent({ searchParams }: { searchParams: SearchParams
 
   return (
     <div className="space-y-6">
+      {rows.length > 0 && <FirstStepCompletion profileId={profileId} step={ROUTES.adminExamEligibility} value="admin_value" />}
       <FilterChips
         label="Aptidão"
         items={[
@@ -407,7 +409,7 @@ export default async function AdminExamEligibilityPage({
             />
           }
         >
-          <EligibilityContent searchParams={searchParams} />
+          <EligibilityContent searchParams={searchParams} profileId={admin.$id} />
         </Suspense>
       </div>
     </PortalShell>

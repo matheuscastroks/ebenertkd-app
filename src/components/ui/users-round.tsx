@@ -11,7 +11,7 @@ export interface UsersRoundIconHandle {
   stopAnimation: () => void;
 }
 
-interface UsersRoundIconProps extends HTMLAttributes<HTMLDivElement> {
+interface UsersRoundIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -53,7 +53,7 @@ const UsersRoundIcon = forwardRef<UsersRoundIconHandle, UsersRoundIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -70,7 +70,7 @@ const UsersRoundIcon = forwardRef<UsersRoundIconHandle, UsersRoundIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -81,7 +81,7 @@ const UsersRoundIcon = forwardRef<UsersRoundIconHandle, UsersRoundIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -92,7 +92,7 @@ const UsersRoundIcon = forwardRef<UsersRoundIconHandle, UsersRoundIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -121,7 +121,7 @@ const UsersRoundIcon = forwardRef<UsersRoundIconHandle, UsersRoundIconProps>(
             variants={PATH_VARIANTS}
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

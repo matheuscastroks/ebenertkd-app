@@ -12,7 +12,7 @@ export interface EyeIconHandle {
   stopAnimation: () => void;
 }
 
-interface EyeIconProps extends HTMLAttributes<HTMLDivElement> {
+interface EyeIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -32,7 +32,7 @@ const EyeIcon = forwardRef<EyeIconHandle, EyeIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -49,7 +49,7 @@ const EyeIcon = forwardRef<EyeIconHandle, EyeIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -60,7 +60,7 @@ const EyeIcon = forwardRef<EyeIconHandle, EyeIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -71,7 +71,7 @@ const EyeIcon = forwardRef<EyeIconHandle, EyeIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -113,7 +113,7 @@ const EyeIcon = forwardRef<EyeIconHandle, EyeIconProps>(
             }}
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

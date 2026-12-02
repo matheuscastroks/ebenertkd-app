@@ -163,7 +163,7 @@ export function ExamPolicyForm({ policy, revision }: { policy: ExamPolicy; revis
       <div className="flex justify-end">
         <ConsequenceDialog
           formId={formId}
-          trigger={<Button type="button" className="min-h-11">Salvar regras de exame</Button>}
+          trigger={<Button type="button" className="h-auto min-h-11 max-w-full whitespace-normal">Salvar regras de exame</Button>}
           title="Salvar regras de exame?"
           effect={notes.length > 0 ? notes.join(" ") : "Nenhum valor foi alterado em relação ao que já está salvo."}
           summary={[

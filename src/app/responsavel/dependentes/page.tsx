@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { CreateMinorForm } from "@/features/families/components/create-minor-form";
@@ -66,9 +65,8 @@ async function GuardianMinorsList({ guardian, openId }: { guardian: Profile; ope
       action={<CreateMinorDialog idPrefix="minor-empty" trigger={<Button className="min-h-11"><UserPlusIcon aria-hidden="true" />Cadastrar dependente</Button>} />} />;
   }
 
-  return <Card><CardContent>
-    <ul className="divide-y divide-border">
-      {minors.map((minor) => <li key={minor.$id} id={`dependente-${minor.$id}`} className="scroll-mt-24 py-4 first:pt-0 last:pb-0">
+  return <ul className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      {minors.map((minor) => <li key={minor.$id} id={`dependente-${minor.$id}`} className="scroll-mt-24 rounded-xl bg-card p-5 shadow-xs">
         <Collapsible defaultOpen={minor.$id === openId}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
@@ -122,8 +120,7 @@ async function GuardianMinorsList({ guardian, openId }: { guardian: Profile; ope
           </CollapsibleContent>
         </Collapsible>
       </li>)}
-    </ul>
-  </CardContent></Card>;
+    </ul>;
 }
 
 export default async function DependentsPage({ searchParams }: { searchParams: Promise<{ error?: string; created?: string; reset?: string; revoked?: string; acesso?: string }> }) {

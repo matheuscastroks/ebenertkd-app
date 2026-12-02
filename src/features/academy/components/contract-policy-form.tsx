@@ -117,7 +117,7 @@ export function ContractPolicyForm({
       <div className="flex justify-end">
         <ConsequenceDialog
           formId={formId}
-          trigger={<Button type="button" className="min-h-11">Salvar regras de contrato</Button>}
+          trigger={<Button type="button" className="h-auto min-h-11 max-w-full whitespace-normal">Salvar regras de contrato</Button>}
           title="Salvar regras de contrato?"
           effect={notes.length > 0 ? notes.join(" ") : "Nenhum valor foi alterado em relação ao que já está salvo."}
           summary={[

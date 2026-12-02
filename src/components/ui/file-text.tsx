@@ -13,7 +13,7 @@ export interface FileTextIconHandle {
   stopAnimation: () => void;
 }
 
-interface FileTextIconProps extends HTMLAttributes<HTMLDivElement> {
+interface FileTextIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -33,7 +33,7 @@ const FILE_TEXT = forwardRef<FileTextIconHandle, FileTextIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -51,7 +51,7 @@ const FILE_TEXT = forwardRef<FileTextIconHandle, FileTextIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -62,7 +62,7 @@ const FILE_TEXT = forwardRef<FileTextIconHandle, FileTextIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -73,7 +73,7 @@ const FILE_TEXT = forwardRef<FileTextIconHandle, FileTextIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -172,7 +172,7 @@ const FILE_TEXT = forwardRef<FileTextIconHandle, FileTextIconProps>(
             }}
           />
         </motion.svg>
-      </div>
+      </span>
     );
   }
 );

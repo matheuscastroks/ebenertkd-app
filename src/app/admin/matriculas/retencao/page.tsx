@@ -105,13 +105,13 @@ async function RetentionContent({ searchParams }: { searchParams: SearchParams }
             </p>
           </div>
 
-          <ul className="t-stagger divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
+          <ul className="t-stagger grid grid-cols-1 gap-4 lg:grid-cols-2">
             {rows.map((row) => {
               const waHref = whatsappLink(row.whatsapp);
               return (
                 <li
                   key={row.studentId}
-                  className="t-interactive-row flex flex-col gap-3 px-4 py-3.5 hover:bg-muted/50 lg:flex-row lg:items-center lg:justify-between sm:px-5"
+                  className="t-interactive-row flex flex-col justify-between gap-3 rounded-xl bg-card p-4 shadow-xs hover:bg-muted/50 sm:p-5"
                 >
                   <div className="flex min-w-0 items-start gap-3">
                     <StudentAvatar
@@ -145,7 +145,7 @@ async function RetentionContent({ searchParams }: { searchParams: SearchParams }
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+                  <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/50 pt-3">
                     {row.riskLevel !== "healthy" ? (
                       <form action={sendTargetedNotificationAction}>
                         <input type="hidden" name="profile_id" value={row.profileId} />

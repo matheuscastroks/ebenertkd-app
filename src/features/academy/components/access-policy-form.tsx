@@ -70,7 +70,7 @@ export function AccessPolicyForm({ policy, revision }: { policy: AccessPolicy; r
           )}
 
           <div className="space-y-2 rounded-lg border border-border p-3">
-            <Button type="button" variant="outline" className="min-h-11" onClick={calculateImpact} disabled={calculating}>
+            <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal" onClick={calculateImpact} disabled={calculating}>
               {calculating ? "Calculando…" : "Ver quantos alunos seriam bloqueados hoje"}
             </Button>
             {impact ? (

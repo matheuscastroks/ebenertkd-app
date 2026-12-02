@@ -11,7 +11,7 @@ export interface SendIconHandle {
   stopAnimation: () => void;
 }
 
-interface SendIconProps extends HTMLAttributes<HTMLDivElement> {
+interface SendIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -31,7 +31,7 @@ const SendIcon = forwardRef<SendIconHandle, SendIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -48,7 +48,7 @@ const SendIcon = forwardRef<SendIconHandle, SendIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -59,7 +59,7 @@ const SendIcon = forwardRef<SendIconHandle, SendIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -70,7 +70,7 @@ const SendIcon = forwardRef<SendIconHandle, SendIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -132,7 +132,7 @@ const SendIcon = forwardRef<SendIconHandle, SendIconProps>(
             }}
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

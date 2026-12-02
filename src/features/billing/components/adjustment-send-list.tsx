@@ -215,13 +215,13 @@ export function AdjustmentSendList({ data, professorName, academyName, billingDe
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nenhum aluno incluído nesta campanha.</p>
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
+        <ul className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {rows.map((row) => {
             const text = messageFor(row);
             const link = buildWhatsappMessageLink(row.whatsappBase, text);
             const done = Boolean(notified[row.enrollmentId]);
             return (
-              <li key={row.enrollmentId} className="flex flex-col gap-3 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+              <li key={row.enrollmentId} className="flex flex-col justify-between gap-3 rounded-xl bg-card p-4 shadow-xs">
                 <div className="min-w-0 space-y-1">
                   <p className="truncate text-sm font-medium">{row.payerName}</p>
                   <p className="text-xs text-muted-foreground tabular-nums">
@@ -229,7 +229,7 @@ export function AdjustmentSendList({ data, professorName, academyName, billingDe
                     {formatBrl(netFeeCents(row.previousFeeCents, row.discountCents))} → {formatBrl(netFeeCents(row.newFeeCents, row.discountCents))}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
                   <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => copy(row)} aria-label={`Copiar mensagem para ${row.payerName}`}>
                     {copiedId === row.enrollmentId ? "Copiada" : "Copiar mensagem"}
                   </Button>

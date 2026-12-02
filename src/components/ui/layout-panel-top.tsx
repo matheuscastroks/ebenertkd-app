@@ -12,7 +12,7 @@ export interface LayoutPanelTopIconHandle {
   stopAnimation: () => void;
 }
 
-interface LayoutPanelTopIconProps extends HTMLAttributes<HTMLDivElement> {
+interface LayoutPanelTopIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -34,7 +34,7 @@ const LayoutPanelTopIcon = forwardRef<
     controls.start("normal");
   }, [controls]);
 
-  const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+  const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
     isControlledRef,
     start,
     stop
@@ -52,7 +52,7 @@ const LayoutPanelTopIcon = forwardRef<
   });
 
   const handleMouseEnter = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.MouseEvent<HTMLSpanElement>) => {
       if (isControlledRef.current) {
         onMouseEnter?.(e);
       } else if (!hasInteractiveParentRef.current) {
@@ -63,7 +63,7 @@ const LayoutPanelTopIcon = forwardRef<
   );
 
   const handleMouseLeave = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.MouseEvent<HTMLSpanElement>) => {
       if (isControlledRef.current) {
         onMouseLeave?.(e);
       } else if (!hasInteractiveParentRef.current) {
@@ -74,7 +74,7 @@ const LayoutPanelTopIcon = forwardRef<
   );
 
   return (
-    <div
+    <span
       ref={containerRef}
       aria-hidden={resolvedAriaHidden}
       className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -157,7 +157,7 @@ const LayoutPanelTopIcon = forwardRef<
           y="14"
         />
       </svg>
-    </div>
+    </span>
   );
 });
 

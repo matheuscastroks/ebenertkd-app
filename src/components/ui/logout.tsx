@@ -13,7 +13,7 @@ export interface LogoutIconHandle {
   stopAnimation: () => void;
 }
 
-interface LogoutIconProps extends HTMLAttributes<HTMLDivElement> {
+interface LogoutIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -47,7 +47,7 @@ const LogoutIcon = forwardRef<LogoutIconHandle, LogoutIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -65,7 +65,7 @@ const LogoutIcon = forwardRef<LogoutIconHandle, LogoutIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -76,7 +76,7 @@ const LogoutIcon = forwardRef<LogoutIconHandle, LogoutIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -87,7 +87,7 @@ const LogoutIcon = forwardRef<LogoutIconHandle, LogoutIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -122,7 +122,7 @@ const LogoutIcon = forwardRef<LogoutIconHandle, LogoutIconProps>(
             y2="12"
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

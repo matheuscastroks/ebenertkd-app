@@ -43,8 +43,8 @@ beforeEach(() => {
   );
 });
 
-describe("DashboardShell (moldura integrada à sidebar)", () => {
-  it("mantém a navegação entre seções no conteúdo, fora do cabeçalho", () => {
+describe("DashboardShell", () => {
+  it("mantém a navegação entre seções e o sino na mesma linha", () => {
     const { container } = render(
       <NotificationCountProvider initialCount={0}>
         <DashboardShell title="Ficha" subtitle="Cadastro" badge="Aluno" segments={[{ label: "Resumo", href: "/aluno/ficha" }, { label: "Saúde", href: "/aluno/ficha/saude" }]}>
@@ -54,9 +54,11 @@ describe("DashboardShell (moldura integrada à sidebar)", () => {
     );
     const nav = screen.getByRole("navigation", { name: "Seções de Ficha" });
     expect(container.querySelector("main")).toContainElement(nav);
-    expect(container.querySelector("header")).not.toContainElement(nav);
+    const toolbar = container.querySelector("[data-slot='dashboard-toolbar']");
+    expect(toolbar).toContainElement(nav);
+    expect(toolbar?.lastElementChild).toBe(screen.getByRole("button", { name: "Avisos" }));
   });
-  it("integra o cabeçalho ao fundo da sidebar e isola o conteúdo no painel saltado", () => {
+  it("mantém o título acessível e exibe as ações na página", () => {
     const { container } = render(
       <NotificationCountProvider initialCount={2}>
         <DashboardShell
@@ -73,9 +75,9 @@ describe("DashboardShell (moldura integrada à sidebar)", () => {
     const header = container.querySelector("header");
     const main = container.querySelector("main[data-slot='dashboard-content']");
 
-    expect(header).toHaveClass("bg-sidebar", "shrink-0");
-    expect(main).toHaveClass("bg-background", "md:rounded-xl", "md:overflow-y-auto");
-    expect(header).toContainElement(screen.getByRole("heading", { name: "Visão geral" }));
+    expect(main).toHaveClass("bg-background", "md:overflow-y-auto");
+    expect(main).not.toHaveClass("md:rounded-xl");
+    expect(screen.getByRole("heading", { name: "Visão geral" }).closest(".sr-only")).toBeInTheDocument();
     expect(header).toContainElement(screen.getByRole("button", { name: "Nova turma" }));
     expect(header).toContainElement(screen.getByRole("button", { name: /Avisos, 2 não lidos/i }));
     expect(main).toContainElement(screen.getByText("Conteúdo principal"));

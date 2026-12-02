@@ -12,7 +12,7 @@ export interface KeyIconHandle {
   stopAnimation: () => void;
 }
 
-interface KeyIconProps extends HTMLAttributes<HTMLDivElement> {
+interface KeyIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -32,7 +32,7 @@ const KeyIcon = forwardRef<KeyIconHandle, KeyIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -49,7 +49,7 @@ const KeyIcon = forwardRef<KeyIconHandle, KeyIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -60,7 +60,7 @@ const KeyIcon = forwardRef<KeyIconHandle, KeyIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -71,7 +71,7 @@ const KeyIcon = forwardRef<KeyIconHandle, KeyIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -117,7 +117,7 @@ const KeyIcon = forwardRef<KeyIconHandle, KeyIconProps>(
           <path d="m21 2-9.6 9.6" />
           <circle cx="7.5" cy="15.5" r="5.5" />
         </motion.svg>
-      </div>
+      </span>
     );
   }
 );

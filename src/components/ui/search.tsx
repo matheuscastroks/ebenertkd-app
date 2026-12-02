@@ -12,7 +12,7 @@ export interface SearchIconHandle {
   stopAnimation: () => void;
 }
 
-interface SearchIconProps extends HTMLAttributes<HTMLDivElement> {
+interface SearchIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -32,7 +32,7 @@ const SearchIcon = forwardRef<SearchIconHandle, SearchIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -50,7 +50,7 @@ const SearchIcon = forwardRef<SearchIconHandle, SearchIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -61,7 +61,7 @@ const SearchIcon = forwardRef<SearchIconHandle, SearchIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -72,7 +72,7 @@ const SearchIcon = forwardRef<SearchIconHandle, SearchIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -107,7 +107,7 @@ const SearchIcon = forwardRef<SearchIconHandle, SearchIconProps>(
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
         </motion.svg>
-      </div>
+      </span>
     );
   }
 );

@@ -106,11 +106,11 @@ export async function RenewalsContent({ bucket, search }: { bucket?: RenewalBuck
             <p className="text-sm text-muted-foreground">Ao renovar, a versão publicada do modelo vai para assinatura.</p>
           </div>
 
-          <ul className="t-stagger divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
+          <ul className="t-stagger grid grid-cols-1 gap-4 lg:grid-cols-2">
             {rows.map((item) => (
               <li
                 key={item.contractId}
-                className="flex flex-col gap-3 px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between"
+                className="flex flex-col justify-between gap-3 rounded-xl bg-card p-4 shadow-xs sm:p-5"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -133,7 +133,7 @@ export async function RenewalsContent({ bucket, search }: { bucket?: RenewalBuck
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/50 pt-3">
                   {item.enrollmentStatus !== "awaiting_signature" ? (
                     <ResponsiveDialog
                       trigger={

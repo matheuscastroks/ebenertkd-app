@@ -13,11 +13,15 @@ import { ROUTES } from "@/lib/navigation/routes";
 async function AcademyFinanceBody() {
   const [billing, access, pix] = await Promise.all([getPolicyForEdit("billing"), getPolicyForEdit("access"), getBillingSettings().catch(() => null)]);
   return (
-    <>
-      <BillingPolicyForm policy={billing.policy} revision={billing.revision} />
-      <PixSettingsForm settings={toClientData(pix)} />
-      <AccessPolicyForm policy={access.policy} revision={access.revision} />
-    </>
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+      <div className="min-w-0">
+        <BillingPolicyForm policy={billing.policy} revision={billing.revision} />
+      </div>
+      <div className="min-w-0 space-y-6">
+        <PixSettingsForm settings={toClientData(pix)} />
+        <AccessPolicyForm policy={access.policy} revision={access.revision} />
+      </div>
+    </div>
   );
 }
 

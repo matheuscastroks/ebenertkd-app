@@ -21,7 +21,7 @@ export default async function StudentBillingPage({
     <PortalShell
       profile={profile}
       title="Pagamentos"
-      subtitle="Consulte suas cobranças, copie a chave PIX da academia e envie seus comprovantes."
+      subtitle="Consulte suas cobranças e acompanhe seus pagamentos."
     >
       <div className="w-full min-w-0 space-y-4">
         {query.updated ? (

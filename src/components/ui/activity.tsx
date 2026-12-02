@@ -13,7 +13,7 @@ export interface ActivityIconHandle {
   stopAnimation: () => void;
 }
 
-interface ActivityIconProps extends HTMLAttributes<HTMLDivElement> {
+interface ActivityIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -55,7 +55,7 @@ const ActivityIcon = forwardRef<ActivityIconHandle, ActivityIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -73,7 +73,7 @@ const ActivityIcon = forwardRef<ActivityIconHandle, ActivityIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -84,7 +84,7 @@ const ActivityIcon = forwardRef<ActivityIconHandle, ActivityIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -95,7 +95,7 @@ const ActivityIcon = forwardRef<ActivityIconHandle, ActivityIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -122,7 +122,7 @@ const ActivityIcon = forwardRef<ActivityIconHandle, ActivityIconProps>(
             variants={VARIANTS}
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

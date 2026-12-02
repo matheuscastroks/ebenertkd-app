@@ -13,7 +13,7 @@ export interface ChevronRightIconHandle {
   stopAnimation: () => void;
 }
 
-interface ChevronRightIconProps extends HTMLAttributes<HTMLDivElement> {
+interface ChevronRightIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -40,7 +40,7 @@ const ChevronRightIcon = forwardRef<
     controls.start("normal");
   }, [controls]);
 
-  const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+  const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
     isControlledRef,
     start,
     stop
@@ -57,7 +57,7 @@ const ChevronRightIcon = forwardRef<
   });
 
   const handleMouseEnter = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.MouseEvent<HTMLSpanElement>) => {
       if (isControlledRef.current) {
         onMouseEnter?.(e);
       } else if (!hasInteractiveParentRef.current) {
@@ -68,7 +68,7 @@ const ChevronRightIcon = forwardRef<
   );
 
   const handleMouseLeave = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.MouseEvent<HTMLSpanElement>) => {
       if (isControlledRef.current) {
         onMouseLeave?.(e);
       } else if (!hasInteractiveParentRef.current) {
@@ -79,7 +79,7 @@ const ChevronRightIcon = forwardRef<
   );
 
   return (
-    <div
+    <span
       ref={containerRef}
       aria-hidden={resolvedAriaHidden}
       className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -109,7 +109,7 @@ const ChevronRightIcon = forwardRef<
           }}
         />
       </svg>
-    </div>
+    </span>
   );
 });
 

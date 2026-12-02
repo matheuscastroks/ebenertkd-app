@@ -13,7 +13,7 @@ export interface SunIconHandle {
   stopAnimation: () => void;
 }
 
-interface SunIconProps extends HTMLAttributes<HTMLDivElement> {
+interface SunIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -41,7 +41,7 @@ const SunIcon = forwardRef<SunIconHandle, SunIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -59,7 +59,7 @@ const SunIcon = forwardRef<SunIconHandle, SunIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -70,7 +70,7 @@ const SunIcon = forwardRef<SunIconHandle, SunIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -80,7 +80,7 @@ const SunIcon = forwardRef<SunIconHandle, SunIconProps>(
       [hasInteractiveParentRef, onMouseLeave, stop]
     );
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -120,7 +120,7 @@ const SunIcon = forwardRef<SunIconHandle, SunIconProps>(
             />
           ))}
         </svg>
-      </div>
+      </span>
     );
   }
 );

@@ -73,7 +73,7 @@ export type SidebarNavIcon =
   | "settings";
 
 /** Grupos do sidebar. "Principal" abre a navegação sem rótulo visível; "Rodapé" fica fixo acima da conta. */
-export type SidebarNavGroup = "Principal" | "Rotina" | "Gestão" | "Rodapé";
+export type SidebarNavGroup = "Principal" | "Rotina" | "Gestão" | "Treino" | "Conta" | "Rodapé";
 
 /** Visão irmã dentro de uma seção: aparece como controle segmentado abaixo do título. */
 export type NavSegment = {
@@ -216,11 +216,11 @@ export function navigationForProfile(
       match: [ROUTES.studentAttendance]
     },
     {
-      label: "Faixa",
+      label: "Graduação",
       bottomNav: minor,
       href: ROUTES.studentEvolution,
       icon: "belt",
-      group: "Principal",
+      group: "Treino",
       segments: [
         { label: "Progresso", href: ROUTES.studentEvolution },
         { label: "Exames", href: ROUTES.studentExams },
@@ -229,12 +229,12 @@ export function navigationForProfile(
         { label: "Certificados", href: ROUTES.certificates }
       ]
     },
-    { label: "Eventos", href: ROUTES.studentEvents, icon: "events", group: "Principal", match: ["/eventos"] },
+    { label: "Eventos", href: ROUTES.studentEvents, icon: "events", group: "Treino", match: ["/eventos"] },
     {
       label: "Cadastro",
       href: ROUTES.studentCard,
       icon: "enrollment",
-      group: "Principal",
+      group: "Conta",
       segments: [
         { label: "Carteirinha", href: ROUTES.studentCard },
         { label: "Ficha", href: ROUTES.studentEnrollment },
@@ -246,9 +246,9 @@ export function navigationForProfile(
 
   if (minor) return items;
 
-  items.push({ label: "Pagamentos", bottomNav: true, href: ROUTES.studentBilling, icon: "billing", group: "Principal" });
+  items.push({ label: "Pagamentos", bottomNav: true, href: ROUTES.studentBilling, icon: "billing", group: "Conta" });
 
-  if (profile.capabilities.includes("guardian")) items.push(family);
+  if (profile.capabilities.includes("guardian")) items.push({ ...family, group: "Conta" });
 
   return items;
 }

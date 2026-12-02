@@ -13,7 +13,7 @@ export interface CopyIconHandle {
   stopAnimation: () => void;
 }
 
-interface CopyIconProps extends HTMLAttributes<HTMLDivElement> {
+interface CopyIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -40,7 +40,7 @@ const CopyIcon = forwardRef<CopyIconHandle, CopyIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -58,7 +58,7 @@ const CopyIcon = forwardRef<CopyIconHandle, CopyIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -69,7 +69,7 @@ const CopyIcon = forwardRef<CopyIconHandle, CopyIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -79,7 +79,7 @@ const CopyIcon = forwardRef<CopyIconHandle, CopyIconProps>(
       [hasInteractiveParentRef, onMouseLeave, stop]
     );
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -123,7 +123,7 @@ const CopyIcon = forwardRef<CopyIconHandle, CopyIconProps>(
             }}
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

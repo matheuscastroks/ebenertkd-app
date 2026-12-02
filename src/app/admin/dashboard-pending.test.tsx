@@ -34,7 +34,7 @@ describe("dashboard do professor", () => {
       { $id: "t1", name: "Manhã", status: "active", weekdays: ["Segunda"], start_time: "09:00", end_time: "10:00" },
     ] as never);
     render(await TodayClassesSection());
-    expect(screen.getAllByRole("link", { name: "Fazer chamada" })[0]).toHaveAttribute("href", "/admin/turmas/t1");
+    expect(screen.getAllByRole("link", { name: "Abrir treino" })[0]).toHaveAttribute("href", "/admin/turmas/t1");
     expect(screen.getAllByText(/Local não informado/)).toHaveLength(2);
   });
   it("reserva a ação primária para um único treino do dia", async () => {
@@ -43,7 +43,7 @@ describe("dashboard do professor", () => {
       { $id: "t2", name: "Noite", status: "active", weekdays: ["Segunda"], start_time: "23:58", end_time: "23:59" },
     ] as never);
     render(await TodayClassesSection());
-    const links = screen.getAllByRole("link", { name: "Fazer chamada" });
+    const links = screen.getAllByRole("link", { name: "Abrir treino" });
     expect(links.filter((link) => link.dataset.variant === "default")).toHaveLength(1);
   });
   it("resume o dinheiro numa linha que leva às cobranças em atraso", async () => {
