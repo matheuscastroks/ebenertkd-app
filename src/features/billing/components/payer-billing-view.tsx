@@ -46,7 +46,14 @@ export function mostUrgentChargeId(charges: Charge[]) {
 function ChargeDetails({ charge, proof, settings, profileId }: { charge: Charge; proof?: PaymentProof; settings: BillingSettings | null; profileId?: string }) {
   const canUpload = charge.status === "pending" || charge.status === "overdue" || charge.status === "proof_under_review";
   return <div className="space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/50 bg-surface-recessed/60 p-4 "><div><p className="text-sm text-muted-foreground">Valor</p><p className="text-2xl font-semibold tabular-nums">{money(charge.amount_cents)}</p><p className="text-sm text-muted-foreground">Vencimento: {date(charge.due_date)}</p></div><StatusBadge tone={tones[charge.status]}>{labels[charge.status]}</StatusBadge></div>
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <p className="text-sm text-muted-foreground">Valor</p>
+        <p className="text-2xl font-semibold tabular-nums">{money(charge.amount_cents)}</p>
+        <p className="mt-1 text-sm text-muted-foreground">Vencimento: {date(charge.due_date)}</p>
+      </div>
+      <StatusBadge tone={tones[charge.status]}>{labels[charge.status]}</StatusBadge>
+    </div>
     {proof ? <div className="flex items-start gap-2 text-sm"><FileTextIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><p>Comprovante enviado · {proof.status === "rejected" ? `Recusado: ${proof.rejection_reason ?? "envie um novo arquivo"}` : proof.status === "pending" ? "aguardando análise" : "aprovado"}</p></div> : null}
     {canUpload ? <><div className="space-y-2 border-t pt-4"><h3 className="font-medium">Pagar por PIX</h3>{settings ? <><p className="text-sm">Beneficiário: <strong>{settings.beneficiary_name}</strong></p><div className="flex flex-wrap items-center gap-2"><code className="max-w-full break-all rounded bg-muted px-2 py-1 text-sm">{settings.pix_key}</code><CopyPixButton value={settings.pix_key} /></div>{settings.instructions ? <p className="text-sm text-muted-foreground">{settings.instructions}</p> : null}</> : <p className="text-sm text-muted-foreground">A academia ainda não informou a chave PIX.</p>}</div><form action={uploadPaymentProofAction} className="space-y-3 border-t pt-4"><input type="hidden" name="charge_id" value={charge.$id} />{profileId ? <input type="hidden" name="profile_id" value={profileId} /> : null}<FileField name="proof" label={proof?.status === "rejected" ? "Enviar outro comprovante" : "Comprovante"} accept="image/jpeg,image/png,image/webp,application/pdf" description="Imagem ou PDF de até 5 MB." required /><FormSubmitButton pendingLabel="Enviando…"><UploadIcon aria-hidden="true" />Enviar comprovante</FormSubmitButton></form></> : null}
   </div>;
@@ -91,6 +98,10 @@ export function PayerBillingView({ charges, proofs, settings, profileId, initial
       </ResponsiveDialog>
     );
   };
+  if (charges.length === 0) {
+    return <EmptyState icon={<WalletCards className="size-5" aria-hidden="true" />} title="Você ainda não tem cobranças" description="Quando a academia gerar uma cobrança, ela aparecerá aqui com o valor, o vencimento e as instruções de pagamento." />;
+  }
+
   return <div className="space-y-5">
     <div className="flex flex-wrap gap-2" aria-label="Filtrar pagamentos por situação">{views.map((option) => <Button key={option.value} type="button" variant="outline" size="sm" className="min-h-11 sm:min-h-9 aria-pressed:border-foreground aria-pressed:bg-muted aria-pressed:text-foreground" onClick={() => changeView(option.value)} aria-pressed={view === option.value}>{option.label}</Button>)}</div>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]"><InputGroup className="h-10"><InputGroupAddon><SearchIcon className="size-4" aria-hidden="true" /></InputGroupAddon><InputGroupInput aria-label="Buscar cobrança" placeholder="Buscar cobrança" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} /></InputGroup><Select value={competence || ALL_MONTHS} onValueChange={(value) => { setCompetence(value === ALL_MONTHS ? "" : value); setPage(1); }}><SelectTrigger aria-label="Filtrar por mês" className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={ALL_MONTHS}>Todos os meses</SelectItem>{months.map((value) => <SelectItem key={value} value={value}>{formatCompetence(value)}</SelectItem>)}</SelectContent></Select></div>

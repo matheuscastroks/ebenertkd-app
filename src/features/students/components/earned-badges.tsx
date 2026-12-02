@@ -34,9 +34,9 @@ export function EarnedBadges({ badges, heading = "Conquistas em eventos e exames
       {badges.length === 0 ? (
         <EmptyState illustration="empty-achievements" title="Sua história de conquistas começa aqui" description="Participe de campeonatos, aulões e exames para conquistar medalhas e marcos que aparecem aqui." />
       ) : (
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] items-stretch gap-3">
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] items-stretch gap-x-4 gap-y-7">
           {badges.map((badge) => (
-            <li key={badge.$id} className="flex min-w-0 items-start gap-3 rounded-xl bg-card p-4 shadow-xs [overflow-wrap:anywhere]">
+            <li key={badge.$id} className="flex min-w-0 items-start gap-3 rounded-xl bg-card p-4 [overflow-wrap:anywhere]">
               <AppIllustration name={earnedBadgeIllustrations[badge.kind]} context="recognition" />
               <div className="flex min-w-0 flex-1 flex-col gap-2 self-stretch">
                 <h3 className="text-sm font-semibold leading-snug text-foreground">{badge.title}</h3>

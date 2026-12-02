@@ -16,13 +16,6 @@ import {
 import type { ReactNode } from "react";
 import { ReadableDate } from "@/components/shared/readable-date";
 import { StatusBadge } from "@/components/shared/status-badge";
-import {
-  Attachment,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "@/components/ui/attachment";
 import { Button } from "@/components/ui/button";
 import type { TrainingClass } from "@/features/classes/types";
 import type { EnrollmentBundle, EnrollmentStatus } from "@/features/students/types";
@@ -429,36 +422,29 @@ export function EnrollmentStatusView({
           <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
             <FileText aria-hidden="true" className="size-4 text-muted-foreground" />Documentos enviados
           </h3>
-          <div className="flex flex-wrap gap-3">
-            {documents.map((document) => (
-              <Attachment key={document.$id}>
-                <AttachmentMedia>
-                  {document.document_type === "profile_photo" ? (
-                    <ImageIcon aria-hidden="true" />
-                  ) : (
-                    <FileText aria-hidden="true" />
-                  )}
-                </AttachmentMedia>
-                <AttachmentContent>
-                  <AttachmentTitle>
-                    <Link
-                      className="inline-flex min-h-11 items-center underline"
-                      href={`/api/student-documents/${document.$id}`}
-                    >
-                      {DOCUMENT_LABELS[document.document_type]}
-                    </Link>
-                  </AttachmentTitle>
-                  <AttachmentDescription>
-                    {document.status === "rejected"
-                      ? document.rejection_reason
-                        ? `Correção: ${document.rejection_reason}`
-                        : "Precisa de correção"
-                      : DOCUMENT_STATUS_LABELS[document.status] ?? document.status}
-                  </AttachmentDescription>
-                </AttachmentContent>
-              </Attachment>
-            ))}
-          </div>
+          <ul className="divide-y divide-border">
+            {documents.map((document) => {
+              const Icon = document.document_type === "profile_photo" ? ImageIcon : FileText;
+              const status = document.status === "rejected"
+                ? document.rejection_reason
+                  ? `Correção: ${document.rejection_reason}`
+                  : "Precisa de correção"
+                : DOCUMENT_STATUS_LABELS[document.status] ?? document.status;
+
+              return (
+                <li key={document.$id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-1.5">
+                  <Link
+                    className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-sm text-sm font-medium underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring"
+                    href={`/api/student-documents/${document.$id}`}
+                  >
+                    <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    {DOCUMENT_LABELS[document.document_type]}
+                  </Link>
+                  <span className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{status}</span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       ) : null}
     </section>

@@ -26,7 +26,7 @@ async function AnnualReportContent({ searchParams }: { searchParams: SearchParam
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 rounded-xl bg-card p-4 shadow-xs sm:flex-row sm:items-end sm:justify-between sm:px-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <AnnualYearPicker year={report.year} years={years} />
         <p className="text-xs text-muted-foreground tabular-nums">
           Pagamentos em dia no ano:{" "}

@@ -59,11 +59,12 @@ function OpenEventCard({ item, props }: { item: StudentOpenEvent; props: Props }
   const allMine = item.options.length > 0 && item.options.every((entry) => entry.mine);
   const price = props.showFinancial ? priceText(item) : null;
   const championship = event.event_type === "championship";
+  const hasPriceOrSeats = price || !championship;
   const eligibilityReasons = [...new Set(item.options.filter((entry) => !entry.eligible).flatMap((entry) => entry.reasons))];
   const guestsAllowed = event.audience !== "students" && props.viewer.kind !== "minor" && !championship;
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-xl bg-card shadow-elevation-1 p-4 sm:p-5">
-      <div className="min-w-0 flex-1 space-y-3">
+    <li className="flex min-w-0 flex-col gap-3 rounded-xl bg-card p-4 shadow-elevation-1 sm:p-5 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
+      <div className="min-w-0 space-y-3">
         <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-x-4">
           <AppIllustration name={eventIllustration(event.event_type)} context="event" className="sm:row-span-2" />
           <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
@@ -85,7 +86,14 @@ function OpenEventCard({ item, props }: { item: StudentOpenEvent; props: Props }
             </div>
           </dl>
         </div>
-        {event.description ? <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{event.description}</p> : null}
+        {event.description ? (
+          event.description.length > 140 || event.description.includes("\n") ? (
+            <details className="text-sm text-muted-foreground">
+              <summary className="min-h-11 cursor-pointer py-3 font-medium text-foreground">Sobre o evento</summary>
+              <p className="whitespace-pre-line leading-relaxed [overflow-wrap:anywhere]">{event.description}</p>
+            </details>
+          ) : <p className="text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{event.description}</p>
+        ) : null}
         {championship ? <p className="pt-2 text-sm text-muted-foreground">{event.organizer_name ? `Organização: ${event.organizer_name}` : "A academia monta a equipe e envia à federação"}</p> : null}
         {championship && item.deadlines ? <StudentDeadlineList deadlines={item.deadlines} /> : null}
         {item.attendeeCount ? <div className="flex flex-wrap items-center gap-2"><AvatarGroup people={item.attendees ?? []} max={4} total={item.attendeeCount} size="sm" surface="card" label={`${item.attendeeCount} ${item.attendeeCount === 1 ? "aluno inscrito" : "alunos inscritos"}`} /><span className="text-sm text-muted-foreground">{item.attendeeCount} {item.attendeeCount === 1 ? "aluno inscrito" : "alunos inscritos"}</span><span className="sr-only">Inscrições</span></div> : null}
@@ -102,13 +110,13 @@ function OpenEventCard({ item, props }: { item: StudentOpenEvent; props: Props }
           </details>
         ) : null}
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-3">
-        <dl className="flex min-w-0 flex-wrap items-end gap-x-4 gap-y-2">
+      {hasPriceOrSeats ? (
+        <dl className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-border pt-3">
           {price ? <div><dt className="text-xs text-muted-foreground">Valor</dt><dd className="mt-1 text-lg font-semibold tabular-nums">{price}</dd></div> : null}
           {!championship ? <div className="text-sm"><dt className="sr-only">Vagas</dt><dd className="flex items-center gap-2 text-muted-foreground"><Users aria-hidden="true" className="size-4 shrink-0" />{item.seatsLeft === null ? "Vagas ilimitadas" : item.seatsLeft === 0 ? "Lotado (lista de espera)" : `${item.seatsLeft} vagas restantes`}</dd></div> : null}
         </dl>
-        <div className="flex flex-wrap items-center gap-2">
-
+      ) : <div className="hidden lg:block" aria-hidden="true" />}
+      <div className="flex flex-wrap items-start gap-2">
           {item.registrationState === "open" ? (
             allMine ? (
               <StatusBadge tone="success">Você já está inscrito</StatusBadge>
@@ -121,7 +129,6 @@ function OpenEventCard({ item, props }: { item: StudentOpenEvent; props: Props }
           ) : (
             <StatusBadge tone="warning">{item.registrationState === "closed" ? "Inscrições encerradas" : "Inscrições ainda não abertas"}</StatusBadge>
           )}
-        </div>
       </div>
     </li>
   );
@@ -134,25 +141,24 @@ function RegistrationRow({ entry, props, canCancel }: { entry: StudentEventEntry
   const confirmInterest = props.viewer.kind === "guardian" && registration.status === "interested" && !championship;
   const cancellable = canCancel && ["interested", "pending_approval", "confirmed", "waitlisted"].includes(registration.status) && isRegistrationOpen(event) && !paid && (props.viewer.kind !== "minor" || registration.status === "interested");
   return (
-    <li className="rounded-xl bg-card shadow-elevation-1 p-5">
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0 space-y-3">
+    <li className="space-y-3 py-4 first:pt-0 last:pb-0">
+    <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,10rem)]">
+      <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
+        <h3 className="text-sm font-semibold leading-snug text-foreground">{event.title}</h3>
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-lg font-semibold leading-snug text-foreground">{event.title}</p>
           <RegistrationStatusBadge status={registration.status} />
-          {EVENT_ALBUM_REGISTRATION_STATUSES.some((status) => status === registration.status) ? (
-            <Button asChild variant="outline" size="sm" className="min-h-11"><Link href={eventAlbumPath(event.$id)}>Álbum</Link></Button>
-          ) : null}
           {registration.status === "waitlisted" && registration.waitlist_position ? <StatusBadge tone="neutral">{registration.waitlist_position}º na fila</StatusBadge> : null}
         </div>
-        <div className="text-sm text-muted-foreground">
-          <When startsAt={event.starts_at} />
-        </div>
-        {event.location_text ? <div className="flex items-start gap-2 text-sm text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{event.location_text}</div> : null}
-        <p className="text-sm text-muted-foreground">
+        {option?.label || registration.companions > 0 ? <p className="text-sm text-muted-foreground">
           {option?.label}
-          {registration.companions > 0 ? ` · +${registration.companions} acompanhante${registration.companions > 1 ? "s" : ""}` : ""}
-        </p>
+          {registration.companions > 0 ? `${option?.label ? " · " : ""}+${registration.companions} acompanhante${registration.companions > 1 ? "s" : ""}` : ""}
+        </p> : null}
+      </div>
+      <div className="min-w-0 space-y-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+        <When startsAt={event.starts_at} />
+        {event.location_text ? <div className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{event.location_text}</div> : null}
+      </div>
+      <div className="space-y-2 empty:hidden xl:empty:block">
         {props.showFinancial
           ? [
               { label: championship ? "Academia" : "", charge },
@@ -172,9 +178,11 @@ function RegistrationRow({ entry, props, canCancel }: { entry: StudentEventEntry
               ) : null
             )
           : null}
-        {paid && canCancel && ["confirmed", "pending_approval"].includes(registration.status) ? <p className="text-sm text-muted-foreground">Para cancelar uma inscrição paga, fale com o professor.</p> : null}
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        {EVENT_ALBUM_REGISTRATION_STATUSES.some((status) => status === registration.status) ? (
+          <Button asChild variant="outline" size="sm" className="min-h-11"><Link href={eventAlbumPath(event.$id)}>Álbum</Link></Button>
+        ) : null}
         {confirmInterest ? (
           <form action={confirmInterestAction}>
             <input type="hidden" name="registration_id" value={registration.$id} />
@@ -187,6 +195,7 @@ function RegistrationRow({ entry, props, canCancel }: { entry: StudentEventEntry
         {cancellable ? <CancelRegistrationDialog registrationId={registration.$id} returnTo={props.returnTo} personName={event.title} hasPaidCharge={false} /> : null}
       </div>
     </div>
+    {paid && canCancel && ["confirmed", "pending_approval"].includes(registration.status) ? <p className="text-sm text-muted-foreground">Para cancelar uma inscrição paga, fale com o professor.</p> : null}
     {championship ? <ChampionshipEntryDetails entry={entry} viewer={props.viewer} returnTo={props.returnTo} /> : null}
     </li>
   );
@@ -205,7 +214,7 @@ export function StudentEventsView(props: Props) {
         {props.open.length === 0 ? (
           <EmptyState illustration="empty-agenda" title="Nenhum evento no momento" description="Campeonatos, aulões, seminários e confraternizações aparecem aqui assim que o professor publicar." />
         ) : (
-          <ul className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-x-4 gap-y-8 lg:grid-cols-2 2xl:grid-cols-3">
             {props.open.map((item) => (
               <OpenEventCard key={item.event.$id} item={item} props={props} />
             ))}
@@ -218,9 +227,9 @@ export function StudentEventsView(props: Props) {
           Minhas inscrições
         </h2>
         {props.upcoming.length === 0 ? (
-          <p className="rounded-xl bg-card p-4 text-sm text-muted-foreground shadow-xs sm:px-5">Nenhuma inscrição ativa.</p>
+          <p className="text-sm text-muted-foreground">Nenhuma inscrição ativa.</p>
         ) : (
-          <ul className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+          <ul className="divide-y divide-border">
             {props.upcoming.map((entry) => (
               <RegistrationRow key={entry.registration.$id} entry={entry} props={props} canCancel />
             ))}
@@ -233,7 +242,7 @@ export function StudentEventsView(props: Props) {
           <h2 id="historico-eventos" className="text-base font-semibold">
             Histórico
           </h2>
-          <ul className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+          <ul className="divide-y divide-border">
             {props.past.map((entry) => (
               <RegistrationRow key={entry.registration.$id} entry={entry} props={props} canCancel={false} />
             ))}
@@ -243,7 +252,7 @@ export function StudentEventsView(props: Props) {
       <p className="text-sm text-muted-foreground">
         Exames de faixa ficam em{" "}
         <Link href={props.examsHref} className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline">
-          Faixa › Exames
+          Graduação › Exames
         </Link>
         .
       </p>
