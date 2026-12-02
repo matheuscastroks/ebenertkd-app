@@ -1,3 +1,4 @@
+import { profileAvatarUrl } from "@/features/profiles/avatar-url";
 import type { ReactNode } from "react";
 import { DashboardFrame } from "@/components/dashboard/dashboard-shell";
 import type { Profile } from "@/features/auth/types";
@@ -11,17 +12,7 @@ export async function PortalFrame({ profile, children }: { profile: Profile; chi
   const [enrollments, notifications, avatarSex] = await Promise.all([profile.role === "admin" ? countEnrollmentsRequiringReview().catch(() => 0) : Promise.resolve(undefined), countUnreadNotifications(profile).catch(() => 0), getOwnStudentAvatarSex(profile).catch(() => null)]);
   const email = profile.email || (profile.username ? `@${profile.username}` : undefined);
 
-  let avatarUrl: string | undefined;
-  try {
-    if (profile.onboarding_preferences) {
-      const prefs = JSON.parse(profile.onboarding_preferences) as { avatar_file_id?: string };
-      if (prefs.avatar_file_id) {
-        avatarUrl = `/api/profile/avatar/${prefs.avatar_file_id}`;
-      }
-    }
-  } catch {
-    // Ignore invalid JSON in preferences
-  }
+  const avatarUrl = profileAvatarUrl(profile.onboarding_preferences);
 
   return (
     <DashboardFrame

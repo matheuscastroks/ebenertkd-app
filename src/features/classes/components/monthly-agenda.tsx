@@ -35,7 +35,7 @@ function dayKey(date: Date) {
 function AgendaDayButton(props: React.ComponentProps<typeof DayButton>) {
   const { modifiers } = props;
   const labels = [modifiers.training && "treino", modifiers.event && "evento", modifiers.present && "presença registrada", modifiers.absent && "falta registrada", modifiers.excused && "falta justificada"].filter(Boolean);
-  return <CalendarDayButton {...props} aria-label={`${props["aria-label"] ?? ""}${labels.length ? `, ${labels.join(", ")}` : ""}`} className={cn("h-12 min-h-11 min-w-0 gap-1 sm:h-14", props.className)}>
+  return <CalendarDayButton {...props} aria-label={`${props["aria-label"] ?? ""}${labels.length ? `, ${labels.join(", ")}` : ""}`} className={cn("h-11 min-w-0 gap-0.5 lg:pointer-fine:h-10", props.className)}>
     {props.children}
     <span className="flex h-3 items-center justify-center gap-1" aria-hidden="true">
       {modifiers.present ? <Check className="size-3 text-success-foreground" /> : modifiers.absent ? <X className="size-3 text-danger-text" /> : modifiers.excused ? <Minus className="size-3 text-warning-foreground" /> : modifiers.training ? <span className="size-1.5 rounded-full bg-muted-foreground" /> : null}
@@ -66,11 +66,11 @@ export function MonthlyAgenda({ month, today, now, training, events, trainingCla
 
   return <div className="space-y-6" aria-busy={pending}>
     {!trainingClass ? <p className="rounded-xl bg-card p-4 text-sm text-muted-foreground">Você ainda não tem uma turma vinculada. Quando a academia vincular sua turma, os treinos aparecerão aqui.</p> : null}
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <section className="min-w-0 space-y-5 rounded-xl bg-card p-4 sm:p-5" aria-labelledby="agenda-month">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="agenda-month" className="text-lg font-semibold capitalize">{monthLabel}</h2>
-          <div className="flex items-center gap-1">
+    <div className="grid rounded-xl bg-card lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      <section className="min-w-0 space-y-3 p-4 sm:p-5" aria-labelledby="agenda-month">
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
+          <h2 id="agenda-month" className="text-base font-semibold capitalize">{monthLabel}</h2>
+          <div className="flex shrink-0 items-center">
             <Button variant="ghost" size="sm" className="min-h-11" disabled={pending} onClick={() => { setSelection({ month: today.slice(0, 7), day: today }); changeMonth(new Date(`${today}T12:00:00`)); }}>Hoje</Button>
             <Button variant="ghost" size="icon" className="min-h-11 min-w-11" disabled={pending} aria-label="Mês anterior" onClick={() => changeMonth(new Date(monthDate.getFullYear(), monthDate.getMonth() - 1, 1, 12))}><ChevronLeft className="size-4" aria-hidden="true" /></Button>
             <Button variant="ghost" size="icon" className="min-h-11 min-w-11" disabled={pending} aria-label="Próximo mês" onClick={() => changeMonth(new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1, 12))}><ChevronRight className="size-4" aria-hidden="true" /></Button>
@@ -84,8 +84,8 @@ export function MonthlyAgenda({ month, today, now, training, events, trainingCla
           disabled={pending ? true : { before: monthDate, after: lastDate }}
           modifiers={{ training: marked(() => true), event: events.map((event) => new Date(`${event.date}T12:00:00`)), present: marked((item) => item.status === "present"), absent: marked((item) => item.status === "absent"), excused: marked((item) => item.status === "excused") }}
           components={{ DayButton: AgendaDayButton }}
-          classNames={{ root: "w-full", months: "w-full", month: "flex w-full flex-col gap-3", month_caption: "sr-only", month_grid: "w-full table-fixed border-collapse", week: "mt-1 flex w-full", day: "group/day relative min-w-0 flex-1 rounded-(--cell-radius) p-0 text-center select-none" }}
-          className="mx-auto w-full max-w-lg bg-transparent p-0 [--cell-size:--spacing(9)]"
+          classNames={{ root: "w-full", months: "w-full", month: "w-full", month_caption: "sr-only", month_grid: "w-full table-fixed border-collapse", week: "flex w-full", day: "group/day relative min-w-0 flex-1 rounded-(--cell-radius) p-0 text-center select-none" }}
+          className="mx-auto w-full max-w-xs bg-transparent p-0"
         />
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground" aria-label="Legenda do calendário">
           <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-muted-foreground" aria-hidden="true" />Treino</span>
@@ -94,16 +94,16 @@ export function MonthlyAgenda({ month, today, now, training, events, trainingCla
           <span className="inline-flex items-center gap-1.5"><X className="size-3 text-danger-text" aria-hidden="true" />Falta</span>
           <span className="inline-flex items-center gap-1.5"><Minus className="size-3 text-warning-foreground" aria-hidden="true" />Justificada</span>
         </div>
-        <p className="text-sm text-muted-foreground">Selecione um dia para ver os horários e registros.</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">Selecione um dia para ver os horários e registros.</p>
       </section>
 
-      <aside className="min-w-0 space-y-5 rounded-xl bg-card p-4 sm:p-5" aria-label="Compromissos da agenda">
-        {pending ? <p role="status" className="text-sm text-muted-foreground">Carregando mês…</p> : selectedDay ? <div className="space-y-5" aria-live="polite">
-          <div className="flex flex-wrap items-start justify-between gap-2">
+      <aside className="min-w-0 border-t border-border p-4 sm:p-5 lg:border-t-0 lg:border-l" aria-label="Compromissos da agenda">
+        {pending ? <p role="status" className="text-sm text-muted-foreground">Carregando mês…</p> : selectedDay ? <div className="space-y-3" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
             <h2 className="text-base font-semibold"><ReadableDate value={selectedDay} weekday /></h2>
             <Button variant="ghost" size="sm" className="min-h-11" onClick={() => setSelection({ month, day: null })}>Visão do mês</Button>
           </div>
-          {selectedTraining.length || selectedEvents.length ? <div className="space-y-6" aria-label="Atividades do dia">
+          {selectedTraining.length || selectedEvents.length ? <div className="divide-y divide-border" aria-label="Atividades do dia">
             {selectedTraining.map((item) => <AgendaTrainingDetail key={item.id} item={item} />)}
             {selectedEvents.map((event) => <AgendaEventDetail key={event.id} event={event} />)}
           </div> : <p className="text-sm text-muted-foreground">Nenhuma atividade neste dia.</p>}

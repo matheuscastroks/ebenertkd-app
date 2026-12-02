@@ -200,7 +200,7 @@ export function StudentEventDetails({ event, item, props }: { event: StudentOpen
       {props.upcoming.length > 0 || props.past.length > 0 ? (
         <section aria-labelledby="event-registration-summary" className="space-y-3 border-t border-border pt-5">
           <h3 id="event-registration-summary" className="text-base font-semibold">Minhas inscrições</h3>
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-border rounded-xl bg-card">
             {props.upcoming.map((entry) => <RegistrationRow key={entry.registration.$id} entry={entry} props={props} canCancel />)}
             {props.past.map((entry) => <RegistrationRow key={entry.registration.$id} entry={entry} props={props} canCancel={false} />)}
           </ul>
@@ -217,10 +217,10 @@ function RegistrationRow({ entry, props, canCancel }: { entry: StudentEventEntry
   const confirmInterest = props.viewer.kind === "guardian" && registration.status === "interested" && !championship;
   const cancellable = canCancel && ["interested", "pending_approval", "confirmed", "waitlisted"].includes(registration.status) && isRegistrationOpen(event) && !paid && (props.viewer.kind !== "minor" || registration.status === "interested");
   return (
-    <li className="space-y-3 py-4 first:pt-0 last:pb-0">
-    <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,10rem)]">
+    <li className="space-y-3 px-4 py-4 sm:px-5">
+    <div className="grid items-start gap-x-5 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto]">
       <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
-        <h3 className="text-sm font-semibold leading-snug text-foreground">{event.title}</h3>
+        <h3 className="text-base font-semibold leading-snug text-foreground">{event.title}</h3>
         <div className="flex flex-wrap items-center gap-2">
           <RegistrationStatusBadge status={registration.status} />
           {registration.status === "waitlisted" && registration.waitlist_position ? <StatusBadge tone="neutral">{registration.waitlist_position}º na fila</StatusBadge> : null}
@@ -230,11 +230,11 @@ function RegistrationRow({ entry, props, canCancel }: { entry: StudentEventEntry
           {registration.companions > 0 ? `${option?.label ? " · " : ""}+${registration.companions} acompanhante${registration.companions > 1 ? "s" : ""}` : ""}
         </p> : null}
       </div>
-      <div className="min-w-0 space-y-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+      <div className="min-w-0 space-y-1.5 text-sm text-muted-foreground [overflow-wrap:anywhere] md:row-start-2">
         <When startsAt={event.starts_at} />
         {event.location_text ? <div className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{event.location_text}</div> : null}
       </div>
-      <div className="space-y-2 empty:hidden xl:empty:block">
+      <div className="min-w-0 space-y-2 empty:hidden md:col-span-2">
         {props.showFinancial
           ? [
               { label: championship ? "Academia" : "", charge },
@@ -255,7 +255,7 @@ function RegistrationRow({ entry, props, canCancel }: { entry: StudentEventEntry
             )
           : null}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 empty:hidden md:col-start-2 md:row-start-1 md:justify-end">
         {EVENT_ALBUM_REGISTRATION_STATUSES.some((status) => status === registration.status) ? (
           <Button asChild variant="outline" size="sm" className="min-h-11"><Link href={eventAlbumPath(event.$id)}>Álbum</Link></Button>
         ) : null}
@@ -303,7 +303,7 @@ export function StudentEventsView(props: StudentEventsViewProps) {
         {props.upcoming.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma inscrição ativa.</p>
         ) : (
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-border rounded-xl bg-card">
             {props.upcoming.map((entry) => (
               <RegistrationRow key={entry.registration.$id} entry={entry} props={props} canCancel />
             ))}
@@ -316,7 +316,7 @@ export function StudentEventsView(props: StudentEventsViewProps) {
           <h2 id="historico-eventos" className="text-base font-semibold">
             Histórico
           </h2>
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-border rounded-xl bg-card">
             {props.past.map((entry) => (
               <RegistrationRow key={entry.registration.$id} entry={entry} props={props} canCancel={false} />
             ))}

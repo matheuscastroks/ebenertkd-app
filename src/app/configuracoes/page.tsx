@@ -1,3 +1,4 @@
+import { profileAvatarUrl } from "@/features/profiles/avatar-url";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { Bell, ChevronRight, Shield, User } from "@/components/ui/icons";
@@ -90,17 +91,7 @@ export default async function SettingsPage({
   const [profile, query] = await Promise.all([requireProfile(), searchParams]);
   const minor = profile.role === "minor_student";
 
-  let avatarUrl: string | undefined;
-  try {
-    if (profile.onboarding_preferences) {
-      const prefs = JSON.parse(profile.onboarding_preferences) as { avatar_file_id?: string };
-      if (prefs.avatar_file_id) {
-        avatarUrl = `/api/profile/avatar/${prefs.avatar_file_id}`;
-      }
-    }
-  } catch {
-    // Ignore invalid JSON
-  }
+  const avatarUrl = profileAvatarUrl(profile.onboarding_preferences);
 
   const defaultTab = query.tab || (profile.role === "admin" ? "profile" : "preferences");
 

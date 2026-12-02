@@ -23,6 +23,7 @@ import { formatAddress, parseAddress } from "@/lib/address";
 import { cn } from "@/lib/utils";
 import { BeltBadge } from "./belt-badge";
 import { StudentAvatar } from "./student-avatar";
+import type { EnrollmentStepId } from "./enrollment-stepper";
 
 type StatusMeta = {
   badge: string;
@@ -64,10 +65,9 @@ const STATUS_META: Record<Exclude<EnrollmentStatus, "draft">, StatusMeta> = {
   active: {
     badge: "Matrícula ativa",
     tone: "success",
-    title: "Matrícula ativa e regular",
-    description:
-      "Sua ficha está homologada na academia. Você pode consultar o resumo abaixo ou atualizar algum dado quando precisar.",
-    stageIndex: 3,
+    title: "Matrícula ativa",
+    description: "",
+    stageIndex: null,
   },
   awaiting_renewal: {
     badge: "Renovação pendente",
@@ -144,11 +144,11 @@ function formatSubmittedDate(iso?: string | null): string | null {
   });
 }
 
-function SummaryRow({ label, value }: { label: string; value: ReactNode }) {
+function SummaryRow({ label, value, className }: { label: string; value: ReactNode; className?: string }) {
   return (
-    <div className="space-y-1 py-2 text-sm first:pt-0 last:pb-0">
+    <div className={cn("min-w-0 space-y-0.5 text-sm", className)}>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 break-words font-medium leading-relaxed text-foreground">{value}</dd>
+      <dd className="break-words font-medium text-foreground">{value}</dd>
     </div>
   );
 }
@@ -162,10 +162,11 @@ export function EnrollmentStatusView({
   bundle: EnrollmentBundle;
   classes: TrainingClass[];
   contractsHref?: string;
-  onEdit: (initialStep?: number) => void;
+  onEdit: (initialStep?: EnrollmentStepId) => void;
 }) {
   const { student, enrollment, documents } = bundle;
   const status = enrollment.status === "draft" ? "submitted" : enrollment.status;
+  const isActive = status === "active";
   const meta = STATUS_META[status];
 
   const profilePhoto = documents.find(
@@ -182,7 +183,7 @@ export function EnrollmentStatusView({
   const parsedAddress = parseAddress(student.address);
   const addressSummary =
     formatAddress(parsedAddress) || student.address || "Não informado";
-  const submittedLabel = formatSubmittedDate(enrollment.submitted_at);
+  const submittedLabel = isActive ? null : formatSubmittedDate(enrollment.submitted_at);
   const emergencySummary = student.emergency_contact_name
     ? `${student.emergency_contact_name}${
         student.emergency_contact_relationship
@@ -190,6 +191,16 @@ export function EnrollmentStatusView({
           : ""
       } · ${formatPhoneDisplay(student.emergency_contact_phone)}`
     : "Não informado";
+  const healthSummary = student.health_condition === "yes"
+    ? student.health_details || "Condição informada"
+    : student.health_condition === "no"
+      ? "Nenhuma condição informada"
+      : "Não informada";
+  const trainingCare = [
+    { label: "Medicamentos", value: student.medications },
+    { label: "Alergias", value: student.allergies },
+    { label: "Lesões ou restrições", value: student.injuries },
+  ].filter(({ value }) => value?.trim());
 
   const canEdit = status !== "cancelled";
 
@@ -198,8 +209,7 @@ export function EnrollmentStatusView({
       aria-labelledby="enrollment-status-heading"
       className="divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs"
     >
-      {/* Cabeçalho de Status + Ações */}
-      <div className="space-y-4 p-5">
+      <div className="space-y-3 px-4 py-3 sm:px-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3.5">
             <StudentAvatar
@@ -208,6 +218,12 @@ export function EnrollmentStatusView({
               size="md"
             />
             <div className="min-w-0 space-y-1">
+              <h2
+                id="enrollment-status-heading"
+                className="break-words text-lg font-semibold tracking-tight text-foreground"
+              >
+                {isActive ? student.full_name : meta.title}
+              </h2>
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge tone={meta.tone}>{meta.badge}</StatusBadge>
                 {submittedLabel ? (
@@ -217,15 +233,9 @@ export function EnrollmentStatusView({
                   </span>
                 ) : null}
               </div>
-              <h2
-                id="enrollment-status-heading"
-                className="text-lg font-semibold tracking-tight text-foreground"
-              >
-                {meta.title}
-              </h2>
-              <p className="max-w-2xl text-sm text-muted-foreground">
-                {meta.description}
-              </p>
+              {meta.description ? (
+                <p className="max-w-2xl text-sm text-muted-foreground">{meta.description}</p>
+              ) : null}
             </div>
           </div>
 
@@ -242,19 +252,18 @@ export function EnrollmentStatusView({
             {canEdit ? (
               <Button
                 type="button"
-                variant={meta.showContractsCta ? "outline" : "secondary"}
+                variant={isActive ? "ghost" : meta.showContractsCta ? "outline" : "secondary"}
                 size="sm"
-                className="min-h-10"
-                onClick={() => onEdit(0)}
+                className="min-h-11"
+                onClick={() => onEdit()}
               >
                 <Pencil className="size-3.5" aria-hidden="true" />
-                Atualizar dados
+                Editar ficha
               </Button>
             ) : null}
           </div>
         </div>
 
-        {/* Trilha de Progresso de 3 Etapas (Apple HIG) */}
         {meta.stageIndex !== null ? (
           <ol
             aria-label="Etapas da matrícula"
@@ -297,7 +306,6 @@ export function EnrollmentStatusView({
         ) : null}
       </div>
 
-      {/* Alerta de Correção de Documentos (se houver rejeição) */}
       {rejectedDocuments.length > 0 ? (
         <div
           role="alert"
@@ -329,124 +337,87 @@ export function EnrollmentStatusView({
             variant="outline"
             size="sm"
             className="min-h-9 shrink-0"
-            onClick={() => onEdit(3)}
+            onClick={() => onEdit("documentos")}
           >
             Corrigir documentos
           </Button>
         </div>
       ) : null}
 
-      {/* Resumo Estruturado em 2 Colunas (sem scroll, sem excesso de cards) */}
-      <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-        <div className="space-y-2.5 p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
-              <User aria-hidden="true" className="size-4 text-muted-foreground" />Identificação e contato
+      <div className="grid lg:grid-cols-2 lg:divide-x lg:divide-border">
+        <div className="divide-y divide-border">
+          <div className="space-y-2.5 px-4 py-3 sm:px-5">
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <User aria-hidden="true" className="size-4 text-muted-foreground" />
+              Identificação e contato
             </h3>
-            {canEdit ? (
-              <Button type="button" variant="ghost" size="sm" className="h-8 gap-1 text-xs" onClick={() => onEdit(0)}>
-                <Pencil className="size-3" aria-hidden="true" />
-                Editar
-              </Button>
-            ) : null}
-          </div>
-          <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-            <SummaryRow label="Aluno" value={student.full_name} />
-            <SummaryRow label="CPF" value={formatCpfMask(student.cpf)} />
-            <SummaryRow
-              label="Nascimento"
-              value={
-                student.birth_date
-                  ? <ReadableDate value={student.birth_date} />
-                  : "Não informada"
-              }
-            />
-            <SummaryRow
-              label="WhatsApp"
-              value={formatPhoneDisplay(student.whatsapp)}
-            />
-            <SummaryRow label="Endereço" value={addressSummary} />
-          </dl>
-        </div>
-
-        <div className="space-y-2.5 p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
-              <User aria-hidden="true" className="size-4 text-muted-foreground" />Treino
-            </h3>
-            {canEdit ? (
-              <Button type="button" variant="ghost" size="sm" className="h-8 gap-1 text-xs" onClick={() => onEdit(2)}>
-                <Pencil className="size-3" aria-hidden="true" />
-                Editar
-              </Button>
-            ) : null}
-          </div>
-          <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-            <SummaryRow label="Turma" value={classSummary} />
-            <SummaryRow label="Graduação" value={<BeltBadge rankKey={student.rank_key} size="sm" />} />
-            <SummaryRow
-              label="Vencimento"
-              value={dueDay ? `Todo dia ${dueDay}` : "A definir"}
-            />
-          </dl>
-          <div className="mt-6 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-base font-semibold"><HeartPulse aria-hidden="true" className="size-4 text-muted-foreground" />Saúde e emergência</h3>
-              {canEdit ? (
-                <Button type="button" variant="ghost" size="sm" className="h-8 gap-1 text-xs" onClick={() => onEdit(1)}>
-                  <Pencil className="size-3" aria-hidden="true" />
-                  Editar
-                </Button>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
+              {!isActive ? <SummaryRow label="Aluno" value={student.full_name} className="col-span-2" /> : null}
+              <SummaryRow label="CPF" value={formatCpfMask(student.cpf)} />
+              <SummaryRow
+                label="Nascimento"
+                value={student.birth_date ? <ReadableDate value={student.birth_date} /> : "Não informada"}
+              />
+              <SummaryRow label="WhatsApp" value={formatPhoneDisplay(student.whatsapp)} />
+              {student.guardian_contact ? (
+                <SummaryRow label="Contato do responsável" value={formatPhoneDisplay(student.guardian_contact)} />
               ) : null}
-            </div>
-            <dl className="space-y-3">
-            <SummaryRow label="Emergência" value={emergencySummary} />
-            <SummaryRow
-              label="Condição de saúde"
-              value={
-                student.health_condition === "yes"
-                  ? student.health_details || "Sim (informada)"
-                  : student.health_condition === "no"
-                    ? "Nenhuma informada"
-                    : "Não informada"
-              }
-            />
+              <SummaryRow label="Endereço" value={addressSummary} className="col-span-2" />
+            </dl>
+          </div>
+
+          <div className="space-y-2.5 px-4 py-3 sm:px-5">
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <HeartPulse aria-hidden="true" className="size-4 text-muted-foreground" />
+              Saúde e emergência
+            </h3>
+            <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+              <SummaryRow label="Condição de saúde" value={healthSummary} />
+              <SummaryRow label="Contato de emergência" value={emergencySummary} />
+              {trainingCare.map(({ label, value }) => <SummaryRow key={label} label={label} value={value} />)}
             </dl>
           </div>
         </div>
-      </div>
 
-      {/* Documentos Enviados */}
-      {documents.length > 0 ? (
-        <div className="space-y-2.5 px-5 py-4">
-          <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
-            <FileText aria-hidden="true" className="size-4 text-muted-foreground" />Documentos enviados
-          </h3>
-          <ul className="divide-y divide-border">
-            {documents.map((document) => {
-              const Icon = document.document_type === "profile_photo" ? ImageIcon : FileText;
-              const status = document.status === "rejected"
-                ? document.rejection_reason
-                  ? `Correção: ${document.rejection_reason}`
-                  : "Precisa de correção"
-                : DOCUMENT_STATUS_LABELS[document.status] ?? document.status;
+        <div className="divide-y divide-border border-t border-border lg:border-t-0">
+          <div className="space-y-2.5 px-4 py-3 sm:px-5">
+            <h3 className="text-sm font-semibold">Treino</h3>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
+              <SummaryRow label="Turma" value={classSummary} className="col-span-2" />
+              <SummaryRow label="Graduação" value={<BeltBadge rankKey={student.rank_key} size="sm" />} />
+              <SummaryRow label="Vencimento" value={dueDay ? `Todo dia ${dueDay}` : "A definir"} />
+            </dl>
+          </div>
 
-              return (
-                <li key={document.$id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-1.5">
-                  <Link
-                    className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-sm text-sm font-medium underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring"
-                    href={`/api/student-documents/${document.$id}`}
-                  >
-                    <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    {DOCUMENT_LABELS[document.document_type]}
-                  </Link>
-                  <span className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{status}</span>
-                </li>
-              );
-            })}
-          </ul>
+          {documents.length > 0 ? (
+            <div className="px-4 py-3 sm:px-5">
+              <h3 className="flex items-center gap-2 text-sm font-semibold">
+                <FileText aria-hidden="true" className="size-4 text-muted-foreground" />
+                Documentos enviados
+              </h3>
+              <ul className="divide-y divide-border">
+                {documents.map((document) => {
+                  const Icon = document.document_type === "profile_photo" ? ImageIcon : FileText;
+                  return (
+                    <li key={document.$id} className="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
+                      <Link
+                        className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-sm text-sm font-medium underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring"
+                        href={`/api/student-documents/${document.$id}`}
+                      >
+                        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        {DOCUMENT_LABELS[document.document_type]}
+                      </Link>
+                      <span className="text-xs text-muted-foreground">
+                        {DOCUMENT_STATUS_LABELS[document.status] ?? document.status}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      </div>
     </section>
   );
 }

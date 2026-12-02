@@ -775,3 +775,25 @@
     animation: none !important;
   }
 }
+
+/* Telas sem navegação no topo usam Avisos da barra inferior no celular.
+   No desktop, o botão fica ao lado da primeira linha do conteúdo. */
+.dashboard-shell-layout:has(> [data-slot="dashboard-header"] [data-slot="dashboard-toolbar-leading"]:empty):not(:has(> [data-slot="dashboard-header"] [data-slot="header-actions"])) {
+  > [data-slot="dashboard-header"] {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    > [data-slot="dashboard-header"] {
+      position: absolute;
+      inset-block-start: 1rem;
+      inset-inline-end: 1.5rem;
+      z-index: 1;
+      display: block;
+    }
+
+    > [data-slot="dashboard-body"] {
+      padding-inline-end: 3.5rem;
+    }
+  }
+}
