@@ -21,7 +21,7 @@ export default async function StudentStudiesPage() {
   return (
     <PortalShell
       profile={profile}
-      title="Faixa"
+      title="Estudos"
       subtitle="Revise o Poomsae da sua faixa, comandos em coreano, princípios do Taekwondo e teste seus conhecimentos."
     >
       <div className="w-full min-w-0">

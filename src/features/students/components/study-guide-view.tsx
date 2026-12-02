@@ -1,314 +1,182 @@
 "use client";
 
 import { useState } from "react";
-import { StatusBadge } from "@/components/shared/status-badge";
+import { BookOpen, CircleHelp, Languages, ListChecks, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useBeltLabels, useBeltRanks } from "@/components/academy-config-provider";
-import { appearanceOf, findRank } from "@/features/academy/belt-rules";
+import { findRank } from "@/features/academy/belt-rules";
 import { rankShortLabel, type RankKey } from "@/features/academy/ranks";
-import { BeltBadge, BeltMini, danDegreeOf } from "@/features/students/components/belt-badge";
-import {
-  KOREAN_COMMANDS,
-  KOREAN_NUMBERS,
-  TAEKWONDO_TENETS,
-  type AnnotatedStudyModule,
-} from "@/features/students/study-catalog";
-import { CheckCircle2, RotateCcw, XCircle } from "@/components/ui/icons";
+import { BeltBadge } from "@/features/students/components/belt-badge";
+import { KOREAN_COMMANDS, KOREAN_NUMBERS, TAEKWONDO_TENETS, type AnnotatedStudyModule } from "../study-catalog";
+import { DOJANG_ETIQUETTE, FOUNDATIONS_QUIZ, KUKKIWON_CHANNEL, poomsaeVideoUrl } from "../study-resources";
+import { StudyQuiz } from "./study-quiz";
 
-export function StudyGuideView({
-  modules,
-  currentRankKey,
-}: {
+const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR");
+
+function Vocabulary() {
+  const [query, setQuery] = useState("");
+  const filter = normalize(query.trim());
+  const commands = KOREAN_COMMANDS.filter(({ term, meaning }) => normalize(`${term} ${meaning}`).includes(filter));
+  const numbers = KOREAN_NUMBERS.filter(({ number, term }) => normalize(`${number} ${term}`).includes(filter));
+
+  return (
+    <div className="space-y-5">
+      <div className="max-w-sm space-y-1.5">
+        <label htmlFor="study-vocabulary" className="text-sm font-medium">Buscar no vocabulário</label>
+        <Input id="study-vocabulary" type="search" value={query} onChange={(event) => setQuery(event.target.value)} className="h-11" placeholder="Ex.: saudação, Joonbi ou 3" />
+      </div>
+      {commands.length === 0 && numbers.length === 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">Nenhum termo encontrado.</p>
+      ) : (
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          {commands.length > 0 ? (
+            <section className="min-w-0 space-y-2">
+              <h2 className="text-base font-semibold">Comandos e termos do dojang</h2>
+              <dl className="divide-y divide-border rounded-xl bg-card">
+                {commands.map(({ term, meaning }) => (
+                  <div key={term} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-4 py-3 text-sm">
+                    <dt className="font-semibold">{term}</dt>
+                    <dd className="text-muted-foreground">{meaning}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+          {numbers.length > 0 ? (
+            <section className="min-w-0 space-y-2">
+              <h2 className="text-base font-semibold">Contagem de 1 a 10</h2>
+              <dl className="divide-y divide-border rounded-xl bg-card">
+                {numbers.map(({ number, term }) => (
+                  <div key={number} className="flex items-center gap-4 px-4 py-3 text-sm">
+                    <dt className="w-6 tabular-nums text-muted-foreground">{number}</dt>
+                    <dd className="font-semibold">{term}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Principles() {
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <section className="space-y-2">
+        <h2 className="text-base font-semibold">Princípios do Taekwondo</h2>
+        <dl className="divide-y divide-border rounded-xl bg-card">
+          {TAEKWONDO_TENETS.map(({ korean, name, description }) => (
+            <div key={korean} className="space-y-1 px-4 py-3">
+              <dt className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-semibold">{name}</span>
+                <span className="text-xs text-muted-foreground">{korean}</span>
+              </dt>
+              <dd className="text-sm leading-relaxed text-muted-foreground">{description}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section className="space-y-2">
+        <h2 className="text-base font-semibold">Etiqueta no dojang</h2>
+        <ol className="divide-y divide-border rounded-xl bg-card">
+          {DOJANG_ETIQUETTE.map(({ title, detail }) => (
+            <li key={title} className="space-y-1 px-4 py-3">
+              <h3 className="text-sm font-semibold">{title}</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">{detail}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}
+
+export function StudyGuideView({ modules, currentRankKey }: {
   modules: AnnotatedStudyModule[];
   currentRankKey: RankKey;
 }) {
   const ranks = useBeltRanks();
   const { formLabel, levelLabel } = useBeltLabels();
   const [selectedKey, setSelectedKey] = useState<RankKey>(currentRankKey);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [tab, setTab] = useState("poomsae");
+  const activeModule = modules.find((item) => item.rankKey === selectedKey)
+    ?? modules.findLast((item) => item.accessState !== "preview")
+    ?? modules[0];
 
-  const activeModule =
-    modules.find((item) => item.rankKey === selectedKey) ??
-    modules.find((item) => item.accessState === "current") ??
-    [...modules].reverse().find((item) => item.accessState === "review") ??
-    modules[0];
-  const configuredForm = findRank(ranks, activeModule.rankKey)?.form_name;
+  if (!activeModule) return <p className="text-sm text-muted-foreground">Nenhum estudo disponível.</p>;
 
-  const quizQuestions = activeModule.quiz;
-  const answeredCount = quizQuestions.filter((q) => answers[q.id] !== undefined).length;
-  const correctCount = quizQuestions.filter((q) => answers[q.id] === q.correctIndex).length;
+  const title = findRank(ranks, activeModule.rankKey)?.form_name || activeModule.poomsae;
+  const video = poomsaeVideoUrl(title);
+  const showsCatalogForm = title === activeModule.poomsae;
+  const topics = [
+    { key: "poomsae", label: formLabel, icon: BookOpen },
+    { key: "vocabulary", label: "Vocabulário", icon: Languages },
+    { key: "tenets", label: "Princípios e etiqueta", icon: ListChecks },
+    { key: "quiz", label: "Quiz", icon: CircleHelp },
+  ];
 
   return (
-    <Tabs defaultValue="poomsae" className="space-y-6">
-      <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 bg-muted/60 p-1">
-        <TabsTrigger value="poomsae" className="min-h-10">
-          {formLabel} e técnicas
-        </TabsTrigger>
-        <TabsTrigger value="vocabulary" className="min-h-10">
-          Vocabulário coreano
-        </TabsTrigger>
-        <TabsTrigger value="tenets" className="min-h-10">
-          Princípios e etiqueta
-        </TabsTrigger>
-        <TabsTrigger value="quiz" className="min-h-10">
-          Quiz de revisão
-        </TabsTrigger>
+    <Tabs value={tab} onValueChange={setTab} className="space-y-5">
+      <TabsList aria-label="Áreas de estudo" className="grid h-auto w-full max-w-3xl grid-cols-2 gap-1 sm:grid-cols-4">
+        {topics.map(({ key, label, icon: Icon }) => (
+          <TabsTrigger key={key} value={key} className="min-h-11 gap-1.5 whitespace-normal px-2 text-center">
+            <Icon aria-hidden="true" className="size-4 shrink-0" />{label}
+          </TabsTrigger>
+        ))}
       </TabsList>
 
-      <TabsContent value="poomsae" className="space-y-6">
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-muted-foreground">
-            Selecione uma faixa (sua faixa atual e as anteriores ficam liberadas para revisão):
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {modules.map((mod) => {
-              const isSelected = mod.rankKey === activeModule.rankKey;
-              const appearance = appearanceOf(ranks, mod.rankKey);
-              return (
-                <Button
-                  key={mod.rankKey}
-                  type="button"
-                  size="sm"
-                  variant={isSelected ? "default" : "outline"}
-                  className="min-h-9 gap-2"
-                  onClick={() => setSelectedKey(mod.rankKey)}
-                >
-                  {appearance ? (
-                    <BeltMini
-                      appearance={appearance}
-                      danDegree={danDegreeOf(mod.rankKey)}
-                      size="sm"
-                    />
-                  ) : null}
-                  <span>
-                    {rankShortLabel(mod.rankKey, levelLabel)}
-                    {mod.accessState === "current" ? " (Atual)" : ""}
-                  </span>
-                </Button>
-              );
-            })}
-          </div>
+      {tab === "poomsae" || tab === "quiz" ? (
+        <div className="max-w-sm space-y-1.5">
+          <label htmlFor="study-rank" className="text-sm font-medium">Faixa de estudo</label>
+          <select id="study-rank" value={activeModule.rankKey} onChange={(event) => setSelectedKey(event.target.value as RankKey)} className="min-h-11 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+            {modules.map(({ rankKey, accessState }) => (
+              <option key={rankKey} value={rankKey}>{findRank(ranks, rankKey)?.display_name ?? rankShortLabel(rankKey, levelLabel)} · {accessState === "current" ? "Atual" : accessState === "review" ? "Revisão" : "Prévia"}</option>
+            ))}
+          </select>
         </div>
+      ) : null}
 
-        <article className="overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border">
-          <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <BeltBadge rankKey={activeModule.rankKey} size="md" />
-                <StatusBadge
-                  tone={
-                    activeModule.accessState === "current"
-                      ? "info"
-                      : activeModule.accessState === "review"
-                        ? "success"
-                        : "neutral"
-                  }
-                >
-                  {activeModule.accessState === "current"
-                    ? "Faixa atual"
-                    : activeModule.accessState === "review"
-                      ? "Revisão liberada"
-                      : "Próxima etapa"}
-                </StatusBadge>
-              </div>
-              <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                {activeModule.poomsae}
-              </h2>
-              {configuredForm && configuredForm !== activeModule.poomsae ? (
-                <p className="text-sm text-muted-foreground">{formLabel} exigido na academia: {configuredForm}</p>
-              ) : null}
-              <p className="text-sm text-muted-foreground">
-                {activeModule.trigram} ·{" "}
-                <span className="tabular-nums">{activeModule.movements} movimentos</span>
-              </p>
+      <TabsContent value="poomsae">
+        <article className="divide-y divide-border rounded-xl bg-card">
+          <header className="flex flex-wrap items-start justify-between gap-4 p-4 sm:p-5">
+            <div className="min-w-0 space-y-2">
+              <BeltBadge rankKey={activeModule.rankKey} size="sm" />
+              <h2 className="text-xl font-semibold tracking-tight [overflow-wrap:anywhere]">{title}</h2>
+              {showsCatalogForm ? <p className="text-sm text-muted-foreground">{activeModule.trigram} · {activeModule.movements} movimentos</p> : null}
             </div>
-          </div>
-
-          <div className="space-y-5 p-5">
-            <p className="text-sm text-foreground">{activeModule.meaning}</p>
-
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <div className="space-y-2 rounded-lg border border-border bg-muted/20 p-4">
-                <h3 className="text-sm font-semibold text-foreground">
-                  Pontos de atenção para o exame
-                </h3>
-                <ul className="list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">
-                  {activeModule.focusPoints.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="space-y-2 rounded-lg border border-border bg-muted/20 p-4">
-                <h3 className="text-sm font-semibold text-foreground">
-                  Técnicas e chutes principais
-                </h3>
-                <ul className="list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">
-                  {activeModule.keyTechniques.map((tech) => (
-                    <li key={tech}>{tech}</li>
-                  ))}
-                </ul>
+            <Button asChild variant="outline" className="min-h-11">
+              <a href={video ?? KUKKIWON_CHANNEL} target="_blank" rel="noreferrer">
+                <Play aria-hidden="true" className="size-4" />{video ? "Ver demonstração no YouTube" : "Ver canal da Kukkiwon"}
+              </a>
+            </Button>
+          </header>
+          {showsCatalogForm ? (
+            <div className="space-y-4 p-4 sm:p-5">
+              <p className="max-w-[65ch] text-sm leading-relaxed">{activeModule.meaning}</p>
+              <div className="grid gap-5 md:grid-cols-2">
+                <section className="space-y-2">
+                  <h3 className="font-semibold">Pontos de atenção</h3>
+                  <ul className="list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">{activeModule.focusPoints.map((point) => <li key={point}>{point}</li>)}</ul>
+                </section>
+                <section className="space-y-2">
+                  <h3 className="font-semibold">Técnicas da faixa</h3>
+                  <ul className="list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">{activeModule.keyTechniques.map((technique) => <li key={technique}>{technique}</li>)}</ul>
+                </section>
               </div>
             </div>
-          </div>
+          ) : (
+            <p className="p-4 text-sm text-muted-foreground sm:p-5">Confira com o professor o conteúdo da forma adotada pela academia.</p>
+          )}
         </article>
       </TabsContent>
-
-      <TabsContent value="vocabulary" className="space-y-6">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <section className="overflow-hidden rounded-xl bg-card shadow-xs">
-            <div className="border-b border-border px-5 py-3.5">
-              <h2 className="text-base font-semibold">Comandos essenciais do dojang</h2>
-            </div>
-            <dl className="divide-y divide-border">
-              {KOREAN_COMMANDS.map((item) => (
-                <div
-                  key={item.term}
-                  className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"
-                >
-                  <dt className="font-semibold text-foreground">{item.term}</dt>
-                  <dd className="text-muted-foreground">{item.meaning}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          <section className="overflow-hidden rounded-xl bg-card shadow-xs">
-            <div className="border-b border-border px-5 py-3.5">
-              <h2 className="text-base font-semibold">Contagem em coreano (1 a 10)</h2>
-            </div>
-            <ol className="divide-y divide-border">
-              {KOREAN_NUMBERS.map((item) => (
-                <li
-                  key={item.number}
-                  className="flex items-center justify-between gap-2 px-5 py-3 text-sm"
-                >
-                  <span className="font-semibold tabular-nums text-muted-foreground">
-                    {item.number}
-                  </span>
-                  <span className="font-medium text-foreground">{item.term}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </div>
-      </TabsContent>
-
-      <TabsContent value="tenets" className="space-y-6">
-        <section className="space-y-3">
-          <h2 className="text-base font-semibold">Os 5 princípios do Taekwondo</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {TAEKWONDO_TENETS.map((tenet) => (
-              <div
-                key={tenet.korean}
-                className="space-y-1.5 rounded-xl bg-card p-4 shadow-xs"
-              >
-                <p className="text-xs font-medium text-muted-foreground">{tenet.korean}</p>
-                <h3 className="text-base font-semibold text-foreground">{tenet.name}</h3>
-                <p className="text-sm text-muted-foreground">{tenet.description}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="space-y-2 rounded-xl bg-card p-5 shadow-xs">
-          <h2 className="text-base font-semibold">Etiqueta no dojang</h2>
-          <ul className="list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">
-            <li>Cumprimente as bandeiras e o professor ao entrar e sair do tatame.</li>
-            <li>Mantenha o Dobok limpo, a faixa bem amarrada e unhas aparadas para segurança.</li>
-            <li>Retire anéis, pulseiras, brincos ou relógios antes do início do treino.</li>
-            <li>Aproxime-se com atenção sempre que o professor der instruções técnicas.</li>
-          </ul>
-        </section>
-      </TabsContent>
-
-      <TabsContent value="quiz" className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-4 shadow-xs sm:px-5">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-semibold">Revisão teórica</h2>
-              <BeltBadge rankKey={activeModule.rankKey} size="sm" />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Teste seus conhecimentos antes do exame. Esta prática é livre e não altera sua nota oficial.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <StatusBadge tone={answeredCount === quizQuestions.length && correctCount === quizQuestions.length ? "success" : "info"}>
-              {correctCount}/{quizQuestions.length} acerto{correctCount === 1 ? "" : "s"}
-            </StatusBadge>
-            {answeredCount > 0 ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-9"
-                onClick={() => setAnswers({})}
-              >
-                <RotateCcw className="size-3.5" aria-hidden="true" />
-                Refazer
-              </Button>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {quizQuestions.map((q, qIdx) => {
-            const chosen = answers[q.id];
-            const isAnswered = chosen !== undefined;
-            const isCorrect = chosen === q.correctIndex;
-            return (
-              <div
-                key={q.id}
-                className="space-y-3 rounded-xl bg-card p-5 shadow-xs"
-              >
-                <p className="text-sm font-semibold text-foreground">
-                  {qIdx + 1}. {q.question}
-                </p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {q.options.map((opt, optIdx) => {
-                    const selected = chosen === optIdx;
-                    const correctOption = isAnswered && optIdx === q.correctIndex;
-                    return (
-                      <Button
-                        key={opt}
-                        type="button"
-                        variant={selected ? "default" : "outline"}
-                        className="h-auto min-h-11 justify-start whitespace-normal px-3 py-2 text-left text-sm"
-                        onClick={() =>
-                          setAnswers((prev) => ({
-                            ...prev,
-                            [q.id]: optIdx,
-                          }))
-                        }
-                      >
-                        <span className="flex-1">{opt}</span>
-                        {correctOption ? (
-                          <CheckCircle2 className="ml-2 size-4 shrink-0" aria-hidden="true" />
-                        ) : selected && !isCorrect ? (
-                          <XCircle className="ml-2 size-4 shrink-0" aria-hidden="true" />
-                        ) : null}
-                      </Button>
-                    );
-                  })}
-                </div>
-                {isAnswered ? (
-                  <p
-                    className={
-                      isCorrect
-                        ? "rounded-lg bg-success-soft px-3 py-2 text-xs font-medium text-success-foreground"
-                        : "rounded-lg bg-warning-soft px-3 py-2 text-xs font-medium text-warning-foreground"
-                    }
-                  >
-                    {isCorrect ? "Correto! " : "Dica de revisão: "}
-                    {q.explanation}
-                  </p>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
+      <TabsContent value="vocabulary"><Vocabulary /></TabsContent>
+      <TabsContent value="tenets"><Principles /></TabsContent>
+      <TabsContent value="quiz" forceMount className="data-[state=inactive]:hidden">
+        <StudyQuiz key={activeModule.rankKey} questions={showsCatalogForm ? [...activeModule.quiz, ...FOUNDATIONS_QUIZ] : FOUNDATIONS_QUIZ} />
       </TabsContent>
     </Tabs>
   );

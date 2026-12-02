@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import type { Profile } from "@/features/auth/types";
 import { getPolicy } from "@/features/academy/config-service";
-import { buildStudentConsistencyReport } from "@/features/students/achievements-rules";
+import { buildStudentConsistencyReport, spiritPointsTotal } from "@/features/students/achievements-rules";
 import { EarnedBadges } from "@/features/students/components/earned-badges";
 import { ConsistencyHeatmap } from "@/features/students/components/consistency-heatmap";
 import { StudentMonthlyProgressChart } from "@/features/students/components/journey-charts";
@@ -48,8 +48,9 @@ async function StudentAchievementsContent({ profile, referralError }: { profile:
 
   const points = snapshot.spiritPoints;
   const code = snapshot.student.referral_code;
-  const referralPoints = code ? (await countConfirmedReferralTrials(snapshot.student.$id)) * 80 : 0;
-  const totalPoints = points ? points.attendance + points.streak + points.events + points.poomsae + referralPoints : 0;
+  const referralTrials = code ? await countConfirmedReferralTrials(snapshot.student.$id) : 0;
+  const referralPoints = referralTrials * 80;
+  const totalPoints = spiritPointsTotal(points, referralTrials);
   const report = buildStudentConsistencyReport({
     badges: gamification.badges,
     spiritPoints: totalPoints,

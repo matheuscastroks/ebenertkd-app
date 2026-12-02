@@ -1,11 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { getPolicy } from "@/features/academy/config-service";
-import { listStudentBadges } from "@/features/students/badge-service";
 import { StudentAchievementsHighlight } from "./student-achievements-highlight";
 
 vi.mock("@/features/academy/config-service", () => ({ getPolicy: vi.fn() }));
-vi.mock("@/features/students/badge-service", () => ({ listStudentBadges: vi.fn() }));
 
 it("destaca uma meta de treino pendente e preserva o acesso à lista completa", async () => {
   vi.mocked(getPolicy).mockResolvedValue({
@@ -15,9 +13,8 @@ it("destaca uma meta de treino pendente e preserva o acesso à lista completa", 
       { id: "event", metric: "events_attended", title: "Primeiro evento", description: "", target: 1 }
     ]
   });
-  vi.mocked(listStudentBadges).mockResolvedValue([]);
   render(await StudentAchievementsHighlight({
-    studentId: "student",
+    earned: [],
     entries: [{ lessonDate: "2026-11-30", status: "present" }]
   }));
 

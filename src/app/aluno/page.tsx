@@ -23,7 +23,7 @@ export default async function StudentPage() {
     </form>
   );
   return (
-    <PortalShell profile={profile} title="Início" subtitle="Seu próximo treino, pendências e faixa.">
+    <PortalShell profile={profile} title="Início" subtitle="Acompanhe sua turma, seus treinos e sua evolução.">
       <div className="space-y-6">
         {/* Check-in só aparece no dia do treino; carrega à parte para não atrasar o resto. */}
         <Suspense fallback={null}>
@@ -31,7 +31,7 @@ export default async function StudentPage() {
         </Suspense>
         <Suspense
           fallback={
-            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
               <section aria-label="Próximo treino" className="divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
                 <div className="space-y-2 p-5">
                   <h2 className="text-sm font-medium text-muted-foreground">Próximo treino</h2>
@@ -42,8 +42,8 @@ export default async function StudentPage() {
                   <Skeleton className="h-4 w-48" />
                 </div>
               </section>
-              <section aria-label="Faixa" className="space-y-3 rounded-xl bg-card p-5 shadow-xs">
-                <h2 className="text-sm font-medium text-muted-foreground">Faixa</h2>
+              <section aria-label="Minha evolução" className="space-y-3 rounded-xl bg-card p-5 shadow-xs">
+                <h2 className="text-sm font-medium text-muted-foreground">Minha evolução</h2>
                 <Skeleton className="h-8 w-36" />
                 <Skeleton className="h-4 w-44" />
               </section>

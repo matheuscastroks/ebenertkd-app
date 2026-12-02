@@ -3,17 +3,14 @@ import { Award } from "@/components/ui/icons";
 import { Progress } from "@/components/ui/progress";
 import { getPolicy } from "@/features/academy/config-service";
 import { buildStudentConsistencyReport, type AchievementEntry } from "@/features/students/achievements-rules";
-import { listStudentBadges } from "@/features/students/badge-service";
+import type { StudentBadgeRow } from "@/features/students/badge-service";
 import { ROUTES } from "@/lib/navigation/routes";
 
-export async function StudentAchievementsHighlight({ studentId, entries }: {
-  studentId: string;
+export async function StudentAchievementsHighlight({ earned, entries }: {
+  earned: StudentBadgeRow[];
   entries: AchievementEntry[];
 }) {
-  const [policy, earned] = await Promise.all([
-    getPolicy("gamification"),
-    listStudentBadges(studentId).catch(() => [])
-  ]);
+  const policy = await getPolicy("gamification");
   const { badges } = buildStudentConsistencyReport({
     entries,
     beltHistory: [],

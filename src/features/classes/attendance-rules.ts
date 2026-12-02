@@ -1,3 +1,4 @@
+import type { AttendanceRecord, Lesson } from "./types";
 import { format, isValid, parseISO } from "date-fns";
 
 export const ATTENDANCE_STATUSES = ["present", "absent", "excused"] as const;
@@ -31,4 +32,12 @@ export function attendanceRate(records: AttendanceStatus[]) {
   const present = records.filter((status) => status === "present").length;
   const total = records.length;
   return { present, total, percentage: total === 0 ? 0 : Math.round((present / total) * 100) };
+}
+
+export function isConfirmedPresence(
+  lesson: Pick<Lesson, "status" | "teacher_confirmed_at">,
+  record: Pick<AttendanceRecord, "status" | "source">
+) {
+  return lesson.status === "completed" && record.status === "present" &&
+    (Boolean(lesson.teacher_confirmed_at) || record.source === "admin");
 }

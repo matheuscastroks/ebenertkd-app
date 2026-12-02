@@ -21,7 +21,7 @@ import type { Enrollment, StudentDocument } from "@/features/students/types";
 import { APPWRITE_IDS } from "@/lib/appwrite/ids";
 import { createAppwriteAdminClient } from "@/lib/appwrite/server";
 import { saoPauloToday } from "@/lib/dates";
-import { trainingSpiritPoints } from "./achievements-rules";
+import { spiritPointsBreakdown } from "./achievements-rules";
 import { summarizeBadges } from "./badge-rules";
 import { listConfirmedPoomsaeRanks } from "./poomsae-confirmation";
 
@@ -144,6 +144,6 @@ export async function getStudentJourneySnapshot(actor: Profile, requestedProfile
     monthlySeries,
     compliance,
     earnedBadges,
-    spiritPoints: { ...trainingSpiritPoints(attendance.entries), events: summarizeBadges(earnedBadges).events * 100, poomsae: poomsae.length * 50 },
+    spiritPoints: spiritPointsBreakdown(attendance.entries, summarizeBadges(earnedBadges).events, poomsae.length),
   };
 }

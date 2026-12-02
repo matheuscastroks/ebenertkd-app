@@ -2,6 +2,7 @@ import { DEFAULT_BADGES, type BadgeDefinition } from "@/features/academy/default
 import type { BeltHistory } from "@/features/exams/types";
 import { summarizeBadges, type EarnedBadgeKind } from "@/features/students/badge-rules";
 import { daysBetweenIsoDates, saoPauloToday } from "@/lib/dates";
+import { isConfirmedPresence } from "@/features/classes/attendance-rules";
 import type { AttendanceRecord, Lesson } from "@/features/classes/types";
 
 export type AchievementEntry = {
@@ -59,14 +60,25 @@ export function trainingSpiritPoints(entries: ReadonlyArray<{
   const weeks = new Map<string, number>();
   const lessons = new Set<string>();
   for (const { lesson, record } of entries) {
-    if (lesson.status !== "completed" || lesson.lesson_type !== "regular" || record.status !== "present" ||
-      (!lesson.teacher_confirmed_at && record.source !== "admin") || lessons.has(lesson.$id)) continue;
+    if (lesson.lesson_type !== "regular" || !isConfirmedPresence(lesson, record) || lessons.has(lesson.$id)) continue;
     lessons.add(lesson.$id);
     const week = startOfIsoWeekUtc(lesson.lesson_date.slice(0, 10));
     weeks.set(week, (weeks.get(week) ?? 0) + 1);
   }
   const bonusWeeks = [...weeks.values()].filter((count) => count >= 3).length;
   return { attendance: lessons.size * 10, streak: bonusWeeks * 20 };
+}
+
+export function spiritPointsBreakdown(
+  entries: Parameters<typeof trainingSpiritPoints>[0],
+  events: number,
+  confirmedPoomsae: number,
+) {
+  return { ...trainingSpiritPoints(entries), events: events * 100, poomsae: confirmedPoomsae * 50 };
+}
+
+export function spiritPointsTotal(points: ReturnType<typeof spiritPointsBreakdown>, confirmedReferralTrials: number) {
+  return points.attendance + points.streak + points.events + points.poomsae + confirmedReferralTrials * 80;
 }
 
 function makeBadge(

@@ -49,14 +49,14 @@ async function EventsContent({ type }: { type?: EventType }) {
 
   return (
     <div className="space-y-6">
-      <section className="@container/agenda space-y-3" aria-labelledby="eventos-proximos">
+      <section className="space-y-3" aria-labelledby="eventos-proximos">
         <h2 id="eventos-proximos" className="text-base font-semibold">
           Próximos
         </h2>
         {upcoming.length ? (
-          <ul data-count={upcoming.length} className="grid grid-cols-1 items-stretch gap-x-4 gap-y-8 @min-[34rem]/agenda:grid-cols-2 @min-[54rem]/agenda:grid-cols-3 @min-[54rem]/agenda:data-[count=3]:[&>li:first-child]:row-span-2 @min-[54rem]/agenda:data-[count=4]:[&>li:last-child]:col-span-2">
-            {upcoming.map((item, index) => (
-              <EventCard key={item.event.$id} data={item} layout={index === 0 ? "featured" : "card"} />
+          <ul className="grid items-stretch gap-4 lg:grid-cols-2">
+            {upcoming.map((item) => (
+              <EventCard key={item.event.$id} data={item} />
             ))}
           </ul>
         ) : (
