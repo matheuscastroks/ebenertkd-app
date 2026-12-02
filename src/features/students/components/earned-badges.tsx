@@ -37,7 +37,7 @@ export function EarnedBadges({ badges, heading = "Conquistas em eventos e exames
         <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] items-stretch gap-x-4 gap-y-7">
           {badges.map((badge) => (
             <li key={badge.$id} className="flex min-w-0 items-start gap-3 rounded-xl bg-card p-4 [overflow-wrap:anywhere]">
-              <AppIllustration name={earnedBadgeIllustrations[badge.kind]} context="recognition" />
+              <AppIllustration name={earnedBadgeIllustrations[badge.kind]} context="recognition" framed />
               <div className="flex min-w-0 flex-1 flex-col gap-2 self-stretch">
                 <h3 className="text-sm font-semibold leading-snug text-foreground">{badge.title}</h3>
                 <StatusBadge tone={TONE[badge.kind]} className="max-w-full whitespace-normal break-words">{BADGE_KIND_LABEL[badge.kind]}</StatusBadge>

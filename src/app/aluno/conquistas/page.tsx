@@ -176,7 +176,7 @@ async function StudentAchievementsContent({ profile, referralError }: { profile:
             >
               <div className="flex-1 space-y-3">
                 <div className="flex items-start gap-3">
-                  <AppIllustration name={achievementIllustration(badge)} context="recognition" subdued={!badge.unlocked} />
+                  <AppIllustration name={achievementIllustration(badge)} context="recognition" framed subdued={!badge.unlocked} />
                   <div className="min-w-0 flex-1 space-y-2">
                     <h3 className="text-sm font-semibold text-foreground">{badge.title}</h3>
                     {badge.unlocked ? (

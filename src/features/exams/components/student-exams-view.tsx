@@ -126,7 +126,7 @@ function UpcomingExamCard({
   return (
     <Card>
       <CardHeader className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-x-4">
-        <AppIllustration name="event-belt-exam" context="event" className="sm:row-span-2" />
+        <AppIllustration name="event-belt-exam" context="event" framed className="sm:row-span-2" />
         <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
           <CardTitle className="text-base font-semibold">{event.name}</CardTitle>
           <StatusBadge tone={event.status === "confirmed" ? "info" : "neutral"}>

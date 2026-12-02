@@ -24,6 +24,7 @@ import { formatBrl } from "@/lib/money";
 import { EVENT_TYPE_LABEL } from "@/features/events/labels";
 import { sharedPath } from "@/lib/navigation/shared-links";
 import { CopySharedLink } from "@/components/shared/copy-shared-link";
+import styles from "./event-gallery.module.css";
 
 export type EventsViewer = { kind: "self" } | { kind: "guardian"; dependentName: string } | { kind: "minor" };
 
@@ -84,19 +85,21 @@ function OpenEventCard({ item, props }: { item: StudentOpenEvent; props: EventVi
   const titleId = `event-title-${event.$id}`;
 
   return (
-    <li className="min-w-0 border-b border-border">
+    <li className={styles.item}>
       <Link
         href={eventPath(event.$id, props)}
         aria-labelledby={titleId}
-        className="group grid h-full grid-cols-[3.5rem_minmax(0,1fr)_auto] items-start gap-x-3 rounded-lg px-2 py-4 transition-colors duration-(--duration-quick) hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:gap-x-4 sm:px-3"
+        className={`${styles.card} group transition-colors duration-(--duration-quick) focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none`}
       >
-        <AppIllustration name={eventIllustration(event.event_type)} context="event" className="size-14 sm:size-[4.5rem]" />
-        <div className="min-w-0 space-y-2">
-          <h3 id={titleId} className="text-lg font-semibold leading-snug text-foreground underline-offset-4 group-hover:underline [overflow-wrap:anywhere]">{event.title}</h3>
+        <AppIllustration name={eventIllustration(event.event_type)} context="event" framed className={styles.media} />
+        <div className={styles.content}>
+          <div className="flex items-start justify-between gap-2">
+            <h3 id={titleId} className={`${styles.title} font-semibold leading-snug text-foreground underline-offset-4 group-hover:underline [overflow-wrap:anywhere]`}>{event.title}</h3>
+            <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
+          </div>
           <EventDateAndPlace event={event} />
           {price ? <p className="text-sm font-medium tabular-nums">{price}</p> : null}
         </div>
-        <ChevronRight className="mt-1 size-5 shrink-0 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
       </Link>
     </li>
   );
@@ -288,11 +291,11 @@ export function StudentEventsView(props: StudentEventsViewProps) {
         {props.open.length === 0 ? (
           <EmptyState illustration="empty-agenda" title="Nenhum evento no momento" description="Campeonatos, aulões, seminários e confraternizações aparecem aqui assim que o professor publicar." />
         ) : (
-          <ul className="grid grid-cols-1 gap-x-6 gap-y-2 sm:gap-y-5 lg:grid-cols-2 2xl:grid-cols-3">
-            {props.open.map((item) => (
-              <OpenEventCard key={item.event.$id} item={item} props={props} />
-            ))}
-          </ul>
+          <div className={styles.container}>
+            <ul className={styles.gallery} data-count={Math.min(props.open.length, 4)}>
+              {props.open.map((item) => <OpenEventCard key={item.event.$id} item={item} props={props} />)}
+            </ul>
+          </div>
         )}
       </section>
 
