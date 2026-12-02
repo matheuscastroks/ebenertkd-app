@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { EVENT_ALBUM_REGISTRATION_STATUSES } from "@/features/events/event-media-rules";
-import { eventAlbumPath } from "@/lib/navigation/routes";
+import { eventAlbumPath, guardianEventPath, studentEventPath } from "@/lib/navigation/routes";
 import { AppIllustration } from "@/components/shared/app-illustration";
 import { eventIllustration } from "@/components/shared/illustration-catalog";
 import { confirmInterestAction } from "@/app/actions/events";
-import { Calendar, Clock, MapPin, Users } from "@/components/ui/icons";
+import { Calendar, ChevronRight, Clock, MapPin } from "@/components/ui/icons";
 import { ReadableDate } from "@/components/shared/readable-date";
-import { AvatarGroup } from "@/components/shared/avatar-group";
+import { PersonAvatar } from "@/components/shared/avatar-group";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -16,27 +16,36 @@ import { CancelRegistrationDialog } from "@/features/events/components/cancel-re
 import { ChampionshipEntryDetails, StudentDeadlineList } from "@/features/events/components/championship-entry-details";
 import { ChampionshipRegisterDialog } from "@/features/events/components/championship-register-dialog";
 import { GuestRegisterDialog, RegisterDialog } from "@/features/events/components/register-dialog";
-import { EventTypeBadge, RegistrationStatusBadge } from "@/features/events/components/status-badges";
+import { RegistrationStatusBadge } from "@/features/events/components/status-badges";
 import { isRegistrationOpen } from "@/features/events/rules/status-rules";
 import type { StudentEventEntry, StudentOpenEvent } from "@/features/events/student-events-service";
 import { examFeeLabels, examFeeTones } from "@/features/exams/labels";
 import { formatBrl } from "@/lib/money";
+import { EVENT_TYPE_LABEL } from "@/features/events/labels";
+import { sharedPath } from "@/lib/navigation/shared-links";
+import { CopySharedLink } from "@/components/shared/copy-shared-link";
 
 export type EventsViewer = { kind: "self" } | { kind: "guardian"; dependentName: string } | { kind: "minor" };
 
-type Props = {
-  hasStudent: boolean;
+type EventViewerContext = {
   studentProfileId: string;
   returnTo: string;
   billingHref: string;
-  examsHref: string;
   /** Cadastro do aluno (para completar o sexo antes de competir). */
   enrollmentHref?: string;
   showFinancial: boolean;
   viewer: EventsViewer;
-  open: StudentOpenEvent[];
+};
+
+type EventRegistrationLists = {
   upcoming: StudentEventEntry[];
   past: StudentEventEntry[];
+};
+
+type StudentEventsViewProps = EventViewerContext & EventRegistrationLists & {
+  hasStudent: boolean;
+  examsHref: string;
+  open: StudentOpenEvent[];
 };
 
 function priceText(item: StudentOpenEvent) {
@@ -54,87 +63,152 @@ function When({ startsAt }: { startsAt: string }) {
   );
 }
 
-function OpenEventCard({ item, props }: { item: StudentOpenEvent; props: Props }) {
-  const { event } = item;
-  const allMine = item.options.length > 0 && item.options.every((entry) => entry.mine);
-  const price = props.showFinancial ? priceText(item) : null;
-  const championship = event.event_type === "championship";
-  const hasPriceOrSeats = price || !championship;
-  const eligibilityReasons = [...new Set(item.options.filter((entry) => !entry.eligible).flatMap((entry) => entry.reasons))];
-  const guestsAllowed = event.audience !== "students" && props.viewer.kind !== "minor" && !championship;
+function eventPath(eventId: string, props: EventViewerContext) {
+  return props.viewer.kind === "guardian"
+    ? guardianEventPath(props.studentProfileId, eventId)
+    : studentEventPath(eventId);
+}
+
+function EventDateAndPlace({ event }: { event: StudentOpenEvent["event"] }) {
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-xl bg-card p-4 shadow-elevation-1 sm:p-5 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
-      <div className="min-w-0 space-y-3">
-        <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-x-4">
-          <AppIllustration name={eventIllustration(event.event_type)} context="event" className="sm:row-span-2" />
-          <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
-            <h3 className="text-base font-semibold leading-snug text-foreground">{event.title}</h3>
-            <EventTypeBadge type={event.event_type} />
-          </div>
-          <dl className="col-span-2 flex min-w-0 flex-wrap gap-x-3 gap-y-1.5 text-sm text-muted-foreground sm:col-span-1 sm:col-start-2 [overflow-wrap:anywhere]">
-            <div>
-              <dt className="sr-only">Data</dt>
-              <dd className="flex items-start gap-1.5"><Calendar aria-hidden="true" className="mt-0.5 size-4 shrink-0" /><ReadableDate value={event.starts_at} weekday /></dd>
-            </div>
-            <div>
-              <dt className="sr-only">Horário</dt>
-              <dd className="flex items-center gap-1.5 tabular-nums"><Clock aria-hidden="true" className="size-4 shrink-0" />{formatEventTime(event.starts_at)}</dd>
-            </div>
-            <div className="w-full">
-              <dt className="sr-only">Local</dt>
-              <dd className="flex items-start gap-1.5"><MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" /><span>{event.location_text || "Local a confirmar"}</span></dd>
-            </div>
-          </dl>
+    <div className="space-y-1.5 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+      <When startsAt={event.starts_at} />
+      <p>{event.location_text || "Local a confirmar"}</p>
+    </div>
+  );
+}
+
+function OpenEventCard({ item, props }: { item: StudentOpenEvent; props: EventViewerContext }) {
+  const { event } = item;
+  const price = props.showFinancial ? priceText(item) : null;
+  const titleId = `event-title-${event.$id}`;
+
+  return (
+    <li className="min-w-0 border-b border-border">
+      <Link
+        href={eventPath(event.$id, props)}
+        aria-labelledby={titleId}
+        className="group grid h-full grid-cols-[3.5rem_minmax(0,1fr)_auto] items-start gap-x-3 rounded-lg px-2 py-4 transition-colors duration-(--duration-quick) hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:gap-x-4 sm:px-3"
+      >
+        <AppIllustration name={eventIllustration(event.event_type)} context="event" className="size-14 sm:size-[4.5rem]" />
+        <div className="min-w-0 space-y-2">
+          <h3 id={titleId} className="text-lg font-semibold leading-snug text-foreground underline-offset-4 group-hover:underline [overflow-wrap:anywhere]">{event.title}</h3>
+          <EventDateAndPlace event={event} />
+          {price ? <p className="text-sm font-medium tabular-nums">{price}</p> : null}
         </div>
-        {event.description ? (
-          event.description.length > 140 || event.description.includes("\n") ? (
-            <details className="text-sm text-muted-foreground">
-              <summary className="min-h-11 cursor-pointer py-3 font-medium text-foreground">Sobre o evento</summary>
-              <p className="whitespace-pre-line leading-relaxed [overflow-wrap:anywhere]">{event.description}</p>
-            </details>
-          ) : <p className="text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{event.description}</p>
-        ) : null}
-        {championship ? <p className="pt-2 text-sm text-muted-foreground">{event.organizer_name ? `Organização: ${event.organizer_name}` : "A academia monta a equipe e envia à federação"}</p> : null}
-        {championship && item.deadlines ? <StudentDeadlineList deadlines={item.deadlines} /> : null}
-        {item.attendeeCount ? <div className="flex flex-wrap items-center gap-2"><AvatarGroup people={item.attendees ?? []} max={4} total={item.attendeeCount} size="sm" surface="card" label={`${item.attendeeCount} ${item.attendeeCount === 1 ? "aluno inscrito" : "alunos inscritos"}`} /><span className="text-sm text-muted-foreground">{item.attendeeCount} {item.attendeeCount === 1 ? "aluno inscrito" : "alunos inscritos"}</span><span className="sr-only">Inscrições</span></div> : null}
-        {eligibilityReasons.length > 0 && item.registrationState === "open" ? eligibilityReasons.length === 1 && item.options.length === 1 ? (
-          <p className="text-sm leading-relaxed text-muted-foreground">{eligibilityReasons[0].charAt(0).toUpperCase() + eligibilityReasons[0].slice(1)}</p>
-        ) : (
-          <details className="text-sm text-muted-foreground">
-            <summary className="min-h-11 cursor-pointer py-3 font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring">Condições para participar</summary>
-            <ul className="space-y-2 pb-1 leading-relaxed">
-              {item.options.filter((entry) => !entry.eligible).map((entry) => (
-                <li key={entry.option.$id}><span className="font-medium">{entry.option.label}:</span> {entry.reasons.join("; ")}</li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
-      </div>
-      {hasPriceOrSeats ? (
-        <dl className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-border pt-3">
-          {price ? <div><dt className="text-xs text-muted-foreground">Valor</dt><dd className="mt-1 text-lg font-semibold tabular-nums">{price}</dd></div> : null}
-          {!championship ? <div className="text-sm"><dt className="sr-only">Vagas</dt><dd className="flex items-center gap-2 text-muted-foreground"><Users aria-hidden="true" className="size-4 shrink-0" />{item.seatsLeft === null ? "Vagas ilimitadas" : item.seatsLeft === 0 ? "Lotado (lista de espera)" : `${item.seatsLeft} vagas restantes`}</dd></div> : null}
-        </dl>
-      ) : <div className="hidden lg:block" aria-hidden="true" />}
-      <div className="flex flex-wrap items-start gap-2">
-          {item.registrationState === "open" ? (
-            allMine ? (
-              <StatusBadge tone="success">Você já está inscrito</StatusBadge>
-            ) : (
-              <>
-                {championship ? <ChampionshipRegisterDialog item={item} studentProfileId={props.studentProfileId} returnTo={props.returnTo} who={props.viewer} showFinancial={props.showFinancial} profileHref={props.enrollmentHref} /> : <RegisterDialog item={item} studentProfileId={props.studentProfileId} returnTo={props.returnTo} who={props.viewer} showFinancial={props.showFinancial} />}
-                {guestsAllowed ? <GuestRegisterDialog item={item} returnTo={props.returnTo} /> : null}
-              </>
-            )
-          ) : (
-            <StatusBadge tone="warning">{item.registrationState === "closed" ? "Inscrições encerradas" : "Inscrições ainda não abertas"}</StatusBadge>
-          )}
-      </div>
+        <ChevronRight className="mt-1 size-5 shrink-0 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
+      </Link>
     </li>
   );
 }
 
-function RegistrationRow({ entry, props, canCancel }: { entry: StudentEventEntry; props: Props; canCancel: boolean }) {
+function EventParticipation({ item, props }: { item: StudentOpenEvent; props: EventViewerContext }) {
+  const { event, options, registrationState } = item;
+  const price = props.showFinancial ? priceText(item) : null;
+  const championship = event.event_type === "championship";
+  const allMine = options.length > 0 && options.every((entry) => entry.mine);
+  const guestsAllowed = event.audience !== "students" && props.viewer.kind !== "minor" && !championship;
+  const ineligible = registrationState === "open" ? options.filter((entry) => !entry.eligible) : [];
+  const seats = item.seatsLeft == null ? "Vagas ilimitadas" : item.seatsLeft === 0
+    ? "Lotado (lista de espera)"
+    : `${item.seatsLeft} ${item.seatsLeft === 1 ? "vaga restante" : "vagas restantes"}`;
+
+  return (
+    <aside aria-labelledby="event-participation" className="space-y-4 rounded-xl bg-card p-5 shadow-xs">
+      <div className="space-y-1">
+        <h3 id="event-participation" className="text-base font-semibold">Participação</h3>
+        {price ? <p className="text-xl font-semibold tabular-nums">{price}</p> : null}
+        {!championship ? <p className="text-sm text-muted-foreground">{seats}</p> : null}
+      </div>
+      {ineligible.length > 0 ? (
+        <section aria-label="Condições para participar" className="space-y-1 text-sm text-muted-foreground">
+          <p className="font-medium text-foreground">Condições para participar</p>
+          <ul className="space-y-1">
+            {ineligible.map(({ option, reasons }) => (
+              <li key={option.$id}>
+                {options.length > 1 ? <span className="font-medium">{option.label}: </span> : null}
+                {reasons.join("; ").replace(/^./u, (letter) => letter.toUpperCase())}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-2">
+        {registrationState === "open" ? (
+          <>
+            {allMine ? (
+              <StatusBadge tone="success">Você já está inscrito</StatusBadge>
+            ) : championship ? (
+              <ChampionshipRegisterDialog item={item} studentProfileId={props.studentProfileId} returnTo={props.returnTo} who={props.viewer} showFinancial={props.showFinancial} profileHref={props.enrollmentHref} />
+            ) : (
+              <RegisterDialog item={item} studentProfileId={props.studentProfileId} returnTo={props.returnTo} who={props.viewer} showFinancial={props.showFinancial} />
+            )}
+            {guestsAllowed ? <GuestRegisterDialog item={item} returnTo={props.returnTo} /> : null}
+          </>
+        ) : (
+          <StatusBadge tone="warning">{registrationState === "closed" ? "Inscrições encerradas" : "Inscrições ainda não abertas"}</StatusBadge>
+        )}
+      </div>
+      <CopySharedLink path={sharedPath("evento", event.$id)} label="Copiar link do evento" />
+    </aside>
+  );
+}
+
+export function StudentEventDetails({ event, item, props }: { event: StudentOpenEvent["event"]; item?: StudentOpenEvent; props: EventViewerContext & EventRegistrationLists }) {
+  const people = item?.confirmedStudents ?? [];
+  return (
+    <div className="space-y-8">
+      <div className={item ? "grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,21rem)]" : "max-w-3xl"}>
+        <div className="min-w-0 space-y-6">
+          <div className="flex items-start gap-4 sm:gap-5">
+            <AppIllustration name={eventIllustration(event.event_type)} context="event" />
+            <div className="min-w-0 space-y-2">
+              <p className="text-sm font-medium text-muted-foreground">{EVENT_TYPE_LABEL[event.event_type]}</p>
+              <h2 className="text-2xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-3xl">{event.title}</h2>
+              <EventDateAndPlace event={event} />
+            </div>
+          </div>
+          {event.description ? <p className="max-w-prose whitespace-pre-line text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{event.description}</p> : null}
+          {event.event_type === "championship" ? (
+            <section aria-label="Informações do campeonato" className="space-y-2 text-sm text-muted-foreground">
+              <p>{event.organizer_name ? `Organização: ${event.organizer_name}` : "A academia monta a equipe e envia à federação"}</p>
+              {item?.deadlines ? <StudentDeadlineList deadlines={item.deadlines} /> : null}
+            </section>
+          ) : null}
+        </div>
+        {item ? <EventParticipation item={item} props={props} /> : null}
+      </div>
+
+      {item ? (
+        <section aria-labelledby="event-confirmations" className="space-y-3 border-t border-border pt-5">
+          <h3 id="event-confirmations" className="text-base font-semibold">Alunos confirmados{people.length ? ` (${people.length})` : ""}</h3>
+          {people.length ? (
+            <ul className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+              {people.map((person) => (
+                <li key={person.studentId} className="flex min-w-0 items-center gap-2.5 py-1.5 text-sm">
+                  <PersonAvatar name={person.name} imageUrl={person.imageUrl} sex={person.sex} size="sm" />
+                  <span className="[overflow-wrap:anywhere]">{person.name}</span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="text-sm text-muted-foreground">Nenhum aluno confirmado ainda.</p>}
+        </section>
+      ) : null}
+
+      {props.upcoming.length > 0 || props.past.length > 0 ? (
+        <section aria-labelledby="event-registration-summary" className="space-y-3 border-t border-border pt-5">
+          <h3 id="event-registration-summary" className="text-base font-semibold">Minhas inscrições</h3>
+          <ul className="divide-y divide-border">
+            {props.upcoming.map((entry) => <RegistrationRow key={entry.registration.$id} entry={entry} props={props} canCancel />)}
+            {props.past.map((entry) => <RegistrationRow key={entry.registration.$id} entry={entry} props={props} canCancel={false} />)}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function RegistrationRow({ entry, props, canCancel }: { entry: StudentEventEntry; props: EventViewerContext; canCancel: boolean }) {
   const { registration, event, option, charge, federationCharge } = entry;
   const championship = event.event_type === "championship";
   const paid = [charge, federationCharge].some((item) => item && !["pending", "overdue", "cancelled"].includes(item.status));
@@ -201,7 +275,7 @@ function RegistrationRow({ entry, props, canCancel }: { entry: StudentEventEntry
   );
 }
 
-export function StudentEventsView(props: Props) {
+export function StudentEventsView(props: StudentEventsViewProps) {
   if (!props.hasStudent) {
     return <EmptyState illustration="empty-journey" title="Cadastro de aluno não encontrado" description="Conclua a matrícula para ver e se inscrever nos eventos da academia." />;
   }
@@ -214,7 +288,7 @@ export function StudentEventsView(props: Props) {
         {props.open.length === 0 ? (
           <EmptyState illustration="empty-agenda" title="Nenhum evento no momento" description="Campeonatos, aulões, seminários e confraternizações aparecem aqui assim que o professor publicar." />
         ) : (
-          <ul className="grid grid-cols-1 gap-x-4 gap-y-8 lg:grid-cols-2 2xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-2 sm:gap-y-5 lg:grid-cols-2 2xl:grid-cols-3">
             {props.open.map((item) => (
               <OpenEventCard key={item.event.$id} item={item} props={props} />
             ))}

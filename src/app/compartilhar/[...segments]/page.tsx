@@ -8,7 +8,7 @@ import { getStudentEvents } from "@/features/events/student-events-service";
 import { getStudentExams } from "@/features/exams/student-exams-service";
 import { listGuardianMinors } from "@/features/families/service";
 import { getCurrentProfile } from "@/lib/auth/session";
-import { adminEventPath, adminExamPath, guardianBillingPath, guardianEnrollmentPath, guardianEventsPath, guardianExamsPath, ROUTES } from "@/lib/navigation/routes";
+import { adminEventPath, adminExamPath, guardianBillingPath, guardianEnrollmentPath, guardianEventPath, guardianExamsPath, ROUTES, studentEventPath } from "@/lib/navigation/routes";
 import { parseSharedPath } from "@/lib/navigation/shared-links";
 
 type SharedItem = Exclude<NonNullable<ReturnType<typeof parseSharedPath>>, { type: "matricula" | "indicacao" }>;
@@ -19,9 +19,9 @@ async function destinationFor(actor: Profile, profileId: string | undefined, ite
 
   const query = "?compartilhado=" + encodeURIComponent(item.id);
   if (item.type === "evento") {
-    const data = await getStudentEvents(actor, profileId);
+    const data = await getStudentEvents(actor, profileId, { eventId: item.id });
     const visible = [...data.open, ...data.upcoming, ...data.past].some(({ event }) => event.$id === item.id);
-    return visible ? (profileId ? guardianEventsPath(profileId) : ROUTES.studentEvents) + query : null;
+    return visible ? (profileId ? guardianEventPath(profileId, item.id) : studentEventPath(item.id)) : null;
   }
   if (item.type === "exame") {
     const data = await getStudentExams(actor, profileId);

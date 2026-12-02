@@ -305,12 +305,20 @@ export function eventAlbumPath(eventId: string) {
   return "/eventos/" + encodeURIComponent(eventId) + "/album";
 }
 
+export function studentEventPath(eventId: string) {
+  return `${ROUTES.studentEvents}/${encodeURIComponent(eventId)}`;
+}
+
 export function adminEventPath(eventId: string) {
   return `${ROUTES.adminEvents}/${encodeURIComponent(eventId)}`;
 }
 
 export function guardianEventsPath(profileId: string) {
   return `${ROUTES.guardianDependents}/${encodeURIComponent(profileId)}/eventos`;
+}
+
+export function guardianEventPath(profileId: string, eventId: string) {
+  return `${guardianEventsPath(profileId)}/${encodeURIComponent(eventId)}`;
 }
 
 export function adminExamPath(eventId: string) {

@@ -10,7 +10,7 @@ import { eligibilitySexOf } from "@/features/events/rules/category-presets";
 import { isCategoryChangeLocked } from "@/features/events/rules/deadline-rules";
 import { seatsTaken } from "@/features/events/rules/capacity-rules";
 import { evaluateEventEligibility } from "@/features/events/rules/eligibility-rules";
-import { effectiveRegistrationState, holdsSeat, isEventTerminal } from "@/features/events/rules/status-rules";
+import { effectiveRegistrationState, isEventTerminal } from "@/features/events/rules/status-rules";
 import { parseEligibilityJson } from "@/features/events/schemas";
 import type { Event, EventDeadline, EventOption, EventRegistration, EventRegistrationDocument, EventResult } from "@/features/events/types";
 import { resolveStudentProfile } from "@/features/students/access";
@@ -37,9 +37,8 @@ export type StudentOpenEvent = {
   registrationState: "not_open" | "open" | "closed";
   options: StudentEventOption[];
   seatsLeft: number | null;
-  /** Alunos únicos com inscrição que reserva vaga. */
-  attendeeCount?: number;
-  attendees?: PersonPreview[];
+  /** Lista de alunos confirmados, consultada somente no detalhe de um evento futuro. */
+  confirmedStudents?: (PersonPreview & { studentId: string })[];
   /** Cronograma da federação (campeonato). */
   deadlines?: EventDeadline[];
   /** Cadastro sem sexo informado: o aluno precisa completar antes de competir. */
@@ -60,10 +59,13 @@ export type StudentEventEntry = {
 };
 
 /**
- * Eventos vistos por alunos e responsáveis, com prévia dos alunos inscritos.
- * Dados de inscrição de terceiros e convidados não são enviados. Menores não recebem valores.
+ * Eventos vistos por alunos e responsáveis. A consulta de detalhe carrega somente o evento solicitado.
  */
-export async function getStudentEvents(actor: Profile, requestedProfileId?: string | null) {
+export async function getStudentEvents(
+  actor: Profile,
+  requestedProfileId?: string | null,
+  { eventId, includeConfirmedStudents = false }: { eventId?: string; includeConfirmedStudents?: boolean } = {}
+) {
   const profile = await resolveStudentProfile(actor, requestedProfileId);
   const showFinancial = actor.role !== "minor_student";
   const { tables, config } = createAppwriteAdminClient();
@@ -75,7 +77,7 @@ export async function getStudentEvents(actor: Profile, requestedProfileId?: stri
   const hasEnrollment = (await tables.listRows<Enrollment>({ databaseId, tableId: APPWRITE_IDS.tables.enrollments, queries: [Query.equal("student_id", [student.$id]), Query.equal("status", ["active"]), Query.limit(1)] })).total > 0;
 
   const [events, beltContext] = await Promise.all([
-    tables.listRows<Event>({ databaseId, tableId: APPWRITE_IDS.tables.events, queries: [Query.equal("event_type", [...STUDENT_EVENT_TYPES]), Query.orderAsc("starts_at"), Query.limit(200)] }),
+    tables.listRows<Event>({ databaseId, tableId: APPWRITE_IDS.tables.events, queries: [Query.equal("event_type", [...STUDENT_EVENT_TYPES]), ...(eventId ? [Query.equal("$id", [eventId]), Query.limit(1)] : [Query.orderAsc("starts_at"), Query.limit(200)])] }),
     getBeltContext()
   ]);
   const visible = events.rows.filter((event) => event.status !== "draft").map((event): Event => ({
@@ -113,15 +115,6 @@ export async function getStudentEvents(actor: Profile, requestedProfileId?: stri
   for (const deadline of deadlines.rows) deadlinesByEvent.set(deadline.event_id, [...(deadlinesByEvent.get(deadline.event_id) ?? []), deadline]);
   const resultByRegistration = new Map(results.rows.map((result) => [result.registration_id, result]));
 
-  const attendeeIds = new Map<string, string[]>();
-  for (const event of visible) {
-    if (isEventTerminal(event.status) || Date.parse(event.starts_at) < Date.now()) continue;
-    attendeeIds.set(event.$id, [...new Set((registrationsByEvent.get(event.$id) ?? [])
-      .filter((registration) => holdsSeat(registration.status) && registration.student_id)
-      .map((registration) => registration.student_id!))]);
-  }
-  const previews = await getStudentPreviews([...attendeeIds.values()].flatMap((ids) => ids.slice(0, 4)));
-
   const now = new Date();
   const open: StudentOpenEvent[] = [];
   for (const event of visible) {
@@ -149,12 +142,9 @@ export async function getStudentEvents(actor: Profile, requestedProfileId?: stri
         weightRange: rule.min_weight_grams !== undefined || rule.max_weight_grams !== undefined ? { minGrams: rule.min_weight_grams, maxGrams: rule.max_weight_grams } : undefined
       };
     });
-    open.push({ event, registrationState: state, options: optionList, attendeeCount: (attendeeIds.get(event.$id) ?? []).length,
-      attendees: (attendeeIds.get(event.$id) ?? []).slice(0, 4).map((id) => {
-        const preview = previews.get(id);
-        return { name: preview?.name ?? "Aluno", sex: preview?.sex,
-          imageUrl: preview?.photoDocumentId ? `/api/events/${encodeURIComponent(event.$id)}/students/${encodeURIComponent(id)}/avatar` : undefined };
-      }), seatsLeft: event.capacity == null ? null : Math.max(0, event.capacity - taken), deadlines: deadlinesByEvent.get(event.$id) ?? [], sexMissing: event.event_type === "championship" && !student.sex });
+    const confirmedStudents = eventId && includeConfirmedStudents ? await listConfirmedStudents(event, eventRegistrations) : undefined;
+    open.push({ event, registrationState: state, options: optionList, confirmedStudents,
+      seatsLeft: event.capacity == null ? null : Math.max(0, event.capacity - taken), deadlines: deadlinesByEvent.get(event.$id) ?? [], sexMissing: event.event_type === "championship" && !student.sex });
   }
 
   const entries: StudentEventEntry[] = mine.flatMap((registration) => {
@@ -183,4 +173,20 @@ export async function getStudentEvents(actor: Profile, requestedProfileId?: stri
     upcoming: entries.filter(isUpcoming).sort((a, b) => a.event.starts_at.localeCompare(b.event.starts_at)),
     past: entries.filter((entry) => !isUpcoming(entry)).sort((a, b) => b.event.starts_at.localeCompare(a.event.starts_at))
   };
+}
+
+async function listConfirmedStudents(event: Event, registrations: EventRegistration[]) {
+  const ids = [...new Set(registrations.flatMap(({ status, student_id }) =>
+    (status === "confirmed" || status === "checked_in") && student_id ? [student_id] : []
+  ))];
+  const previews = await getStudentPreviews(ids);
+  return ids.flatMap((studentId) => {
+    const preview = previews.get(studentId);
+    return preview ? [{
+      studentId,
+      name: preview.name,
+      sex: preview.sex,
+      imageUrl: preview.photoDocumentId ? `/api/events/${encodeURIComponent(event.$id)}/students/${encodeURIComponent(studentId)}/avatar` : undefined,
+    }] : [];
+  }).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 }

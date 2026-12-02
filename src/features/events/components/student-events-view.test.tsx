@@ -14,7 +14,7 @@ vi.mock("@/app/actions/events", () => ({
   confirmInterestAction: vi.fn()
 }));
 
-import { StudentEventsView } from "./student-events-view";
+import { StudentEventDetails, StudentEventsView } from "./student-events-view";
 
 const FUTURE = new Date(Date.now() + 5 * 86400_000).toISOString();
 const event = { $id: "ev", event_type: "seminar", title: "Aulão de chutes", status: "registration_open", starts_at: FUTURE, audience: "students", location_text: "Dojang", max_companions: 0 } as Event;
@@ -36,25 +36,33 @@ describe("StudentEventsView", () => {
     expect(screen.getByText("Nenhuma inscrição ativa.")).toBeTruthy();
   });
 
-  it("lista o evento aberto com preço, vagas e botão de inscrição", () => {
+  it("resume o evento na lista e abre o detalhe pelo título", () => {
     render(<StudentEventsView {...base} open={[openItem(12)]} />);
-    expect(screen.getByText("Aulão de chutes")).toBeTruthy();
-    expect(screen.getByText(/12 vagas restantes/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Inscrever-se" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Aulão de chutes" })).toHaveAttribute("href", "/aluno/eventos/ev");
+    expect(screen.getByText("Dojang")).toBeInTheDocument();
+    expect(screen.getByText(/R\$\s*30,00/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Inscrever-se" })).not.toBeInTheDocument();
   });
 
-  it("identifica data, horário, local, valor, vagas e quantidade de inscrições", () => {
-    render(<StudentEventsView {...base} open={[{ ...openItem(12), attendeeCount: 3, attendees: [{ name: "Ana Silva", sex: "feminino" }, { name: "Bruno Costa" }] }]} />);
-    for (const label of ["Data", "Horário", "Local", "Valor", "Vagas", "Inscrições"]) {
-      expect(screen.getByText(label)).toBeInTheDocument();
-    }
-    expect(screen.getByRole("img", { name: "Ana Silva" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Bruno Costa" })).toBeInTheDocument();
-    expect(screen.getByText("+1")).toBeInTheDocument();
+  it("mantém o dependente no link para o detalhe", () => {
+    render(<StudentEventsView {...base} viewer={{ kind: "guardian", dependentName: "Ana" }} open={[openItem(12)]} />);
+    expect(screen.getByRole("link", { name: "Aulão de chutes" })).toHaveAttribute("href", "/responsavel/dependentes/p1/eventos/ev");
+  });
+
+  it("mostra confirmados, vagas e convite somente no detalhe", () => {
+    const invitedEvent = { ...event, audience: "public" } as Event;
+    const item = { ...openItem(12), event: invitedEvent, confirmedStudents: [{ studentId: "ana", name: "Ana Silva", sex: "feminino" as const }, { studentId: "bruno", name: "Bruno Costa" }] };
+    render(<StudentEventDetails event={invitedEvent} item={item} props={base} />);
+    expect(screen.getByRole("heading", { name: "Alunos confirmados (2)" })).toBeInTheDocument();
+    expect(screen.getByText("Ana Silva")).toBeInTheDocument();
+    expect(screen.getByText("Bruno Costa")).toBeInTheDocument();
+    expect(screen.getByText("12 vagas restantes")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Inscrever-se" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Inscrever convidado" })).toBeInTheDocument();
   });
 
   it("lotado oferece a lista de espera", () => {
-    render(<StudentEventsView {...base} open={[openItem(0)]} />);
+    render(<StudentEventDetails event={event} item={openItem(0)} props={base} />);
     expect(screen.getByRole("button", { name: "Entrar na lista de espera" })).toBeTruthy();
   });
 
@@ -62,14 +70,14 @@ describe("StudentEventsView", () => {
     const item = openItem(12);
     item.options[0].eligible = false;
     item.options[0].reasons = ["matrícula ativa necessária"];
-    render(<StudentEventsView {...base} open={[item]} />);
+    render(<StudentEventDetails event={event} item={item} props={base} />);
     expect(screen.getByRole("button", { name: "Inscrever-se" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Entrar na lista de espera" })).not.toBeInTheDocument();
     expect(screen.getByText("Matrícula ativa necessária")).toBeInTheDocument();
   });
 
   it("menor só manifesta interesse e não vê valores", () => {
-    render(<StudentEventsView {...base} viewer={{ kind: "minor" }} showFinancial={false} open={[openItem(5)]} />);
+    render(<StudentEventDetails event={event} item={openItem(5)} props={{ ...base, viewer: { kind: "minor" }, showFinancial: false }} />);
     expect(screen.getByRole("button", { name: "Tenho interesse" })).toBeTruthy();
     expect(screen.queryByText(/R\$/)).toBeNull();
   });
@@ -80,7 +88,7 @@ describe("StudentEventsView", () => {
   });
 
   it("quem já está inscrito não vê o botão de inscrição", () => {
-    render(<StudentEventsView {...base} open={[openItem(5, { $id: "reg" } as EventRegistration)]} />);
+    render(<StudentEventDetails event={event} item={openItem(5, { $id: "reg" } as EventRegistration)} props={base} />);
     expect(screen.getByText("Você já está inscrito")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Inscrever-se" })).toBeNull();
   });
@@ -95,7 +103,7 @@ describe("campeonato na tela do aluno e do responsável", () => {
     ({ registration: { $id: "reg", status: "interested", companions: 0, option_id: "opt2", declared_weight_grams: 66000, ...registration } as EventRegistration, event: championship, option: option2, charge: null, documents: [], ...extra }) as StudentEventEntry;
 
   it("mostra organizador, prazos e o botão para manifestar interesse, com o valor somado das duas taxas", () => {
-    render(<StudentEventsView {...base} open={[openChampionship()]} />);
+    render(<StudentEventDetails event={championship} item={openChampionship()} props={base} />);
     expect(screen.getByText("Estadual")).toBeTruthy();
     expect(screen.getByText(/Organização: Federação Estadual/)).toBeTruthy();
     expect(screen.getByText(/Pesagem:/)).toBeTruthy();
@@ -105,7 +113,7 @@ describe("campeonato na tela do aluno e do responsável", () => {
   });
 
   it("menor só manifesta interesse e não vê valores", () => {
-    render(<StudentEventsView {...base} viewer={{ kind: "minor" }} showFinancial={false} open={[openChampionship()]} />);
+    render(<StudentEventDetails event={championship} item={openChampionship()} props={{ ...base, viewer: { kind: "minor" }, showFinancial: false }} />);
     expect(screen.getByRole("button", { name: "Tenho interesse" })).toBeTruthy();
     expect(screen.queryByText(/R\$/)).toBeNull();
   });

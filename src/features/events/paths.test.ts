@@ -6,6 +6,9 @@ describe("safeEventReturnPath", () => {
     expect(safeEventReturnPath("/aluno/eventos")).toBe("/aluno/eventos");
     expect(safeEventReturnPath("/admin/eventos/abc123")).toBe("/admin/eventos/abc123");
     expect(safeEventReturnPath("/responsavel/dependentes/p1/eventos")).toBe("/responsavel/dependentes/p1/eventos");
+    expect(safeEventReturnPath("/responsavel/dependentes/p1/eventos/ev1")).toBe("/responsavel/dependentes/p1/eventos/ev1");
+    expect(safeEventReturnPath("/aluno/eventos/ev1")).toBe("/aluno/eventos/ev1");
+    expect(safeEventReturnPath("/aluno/eventos/%2e%2e/financeiro")).toBe("/aluno/eventos");
   });
 
   it("rejeita redirecionamento aberto e destinos de outras áreas", () => {

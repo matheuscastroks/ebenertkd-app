@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { Profile } from "@/features/auth/types";
+import { getStudentEvents } from "@/features/events/student-events-service";
+import type { Event } from "@/features/events/types";
 
 const mocks = vi.hoisted(() => ({ actor: null as Profile | null, linked: [] as Profile[], redirect: vi.fn() }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw Error("not-found"); }, redirect: (path: string) => { mocks.redirect(path); throw Error("redirect"); } }));
@@ -33,6 +35,19 @@ it("abre diretamente quando só existe um aluno disponível", async () => {
   mocks.linked = mocks.linked.slice(0, 1);
   await expect(SharedLinkPage({ params: Promise.resolve({ segments: ["pagamentos"] }) })).rejects.toThrow("redirect");
   expect(mocks.redirect).toHaveBeenCalledWith("/responsavel/dependentes/child-a/financeiro");
+});
+
+it("abre o detalhe de evento compartilhado para o dependente vinculado", async () => {
+  mocks.linked = mocks.linked.slice(0, 1);
+  vi.mocked(getStudentEvents).mockResolvedValueOnce({
+    profile: mocks.linked[0], student: null, showFinancial: true, minorSelf: false,
+    open: [{ event: { $id: "event-a" } as Event, options: [], registrationState: "open", seatsLeft: null }],
+    upcoming: [], past: [],
+  });
+
+  await expect(SharedLinkPage({ params: Promise.resolve({ segments: ["evento", "event-a"] }) })).rejects.toThrow("redirect");
+  expect(getStudentEvents).toHaveBeenCalledWith(mocks.actor, "child-a", { eventId: "event-a" });
+  expect(mocks.redirect).toHaveBeenCalledWith("/responsavel/dependentes/child-a/eventos/event-a");
 });
 
 it("preserva a ficha do lembrete quando a sessão expirou", async () => {
