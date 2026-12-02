@@ -31,8 +31,8 @@ export function EventCard({ data, layout = "card" }: { data: EventCardData; layo
     <li className={cn("@container/event-card t-interactive-row min-w-0 gap-3 p-4 sm:p-5", row
       ? "grid items-center lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
       : "flex flex-col rounded-xl border border-border bg-card only:col-span-full", featured && "shadow-elevation-1 @min-[54rem]/agenda:col-span-2")}>
-      <div className={cn("grid flex-1 content-start items-start gap-x-4 gap-y-2", !row && "grid-cols-[5rem_minmax(0,1fr)] @min-[24rem]/event-card:grid-cols-[7rem_minmax(0,1fr)]", featured && "@min-[34rem]/event-card:grid-cols-[10rem_minmax(0,1fr)]")}>
-        {!row ? <AppIllustration name={eventIllustration(event.event_type)} context="event" framed className="row-span-2 size-auto w-full" /> : null}
+      <div className={cn("grid flex-1 content-start items-start gap-x-4 gap-y-2", !row && "grid-cols-[5rem_minmax(0,1fr)] @min-[24rem]/event-card:grid-cols-[7rem_minmax(0,1fr)]", featured && "@min-[34rem]/event-card:grid-cols-1 @min-[34rem]/event-card:gap-y-3")}>
+        {!row ? <AppIllustration name={eventIllustration(event.event_type)} context="event" framed className={cn("row-span-2 h-auto! w-full! aspect-square", featured && "@min-[34rem]/event-card:row-span-1 @min-[34rem]/event-card:aspect-[3/1]")} /> : null}
         <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
           <h3 className={cn("text-base font-semibold leading-snug text-foreground", featured && "@min-[34rem]/event-card:text-xl")}>{event.title}</h3>
           <div className="flex flex-wrap items-center gap-1.5">

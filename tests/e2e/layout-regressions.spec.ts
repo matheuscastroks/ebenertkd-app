@@ -84,6 +84,21 @@ test.describe("@authenticated @readonly espaçamento e limites dos formulários"
     expect(await grid.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
+  test("imagens e textos dos próximos eventos mantêm espaços separados", async ({ page }) => {
+    await page.goto("/admin/eventos");
+    const cards = page.getByRole("region", { name: "Próximos", exact: true }).locator(":scope > ul > li");
+    await expect(cards.first()).toBeVisible();
+
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await cards.evaluateAll((items) => items.every((item) => {
+        const image = item.querySelector("img")?.parentElement?.getBoundingClientRect();
+        const title = item.querySelector("h3")?.getBoundingClientRect();
+        return image && title && (image.right <= title.left || image.bottom <= title.top);
+      }))).toBe(true);
+    }
+  });
+
   test("os vencimentos cabem no cartão inclusive em colunas estreitas", async ({ page }) => {
     await page.goto("/admin/academia/financeiro", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("button", { name: "Salvar política financeira", exact: true })).toBeVisible();

@@ -54,7 +54,7 @@ async function EventsContent({ type }: { type?: EventType }) {
           Próximos
         </h2>
         {upcoming.length ? (
-          <ul className="grid grid-cols-1 items-stretch gap-x-4 gap-y-7 @min-[34rem]/agenda:grid-cols-2 @min-[54rem]/agenda:grid-cols-3">
+          <ul data-count={upcoming.length} className="grid grid-cols-1 items-stretch gap-x-4 gap-y-8 @min-[34rem]/agenda:grid-cols-2 @min-[54rem]/agenda:grid-cols-3 @min-[54rem]/agenda:data-[count=3]:[&>li:first-child]:row-span-2 @min-[54rem]/agenda:data-[count=4]:[&>li:last-child]:col-span-2">
             {upcoming.map((item, index) => (
               <EventCard key={item.event.$id} data={item} layout={index === 0 ? "featured" : "card"} />
             ))}

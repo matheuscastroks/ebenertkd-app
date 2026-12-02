@@ -151,3 +151,9 @@ Inventário estático das 79 páginas do App Router e das superfícies encontrad
 ## Verificação
 
 Percorrer admin, aluno e responsável com dados de desenvolvimento, checar mobile, tablet e desktop e medir estouro horizontal. Conferir teclado no menu, interações no detalhe e preferência visual ao recarregar. Comparar a semântica dos campos e vínculos com o estado anterior antes de publicar.
+
+A varredura local de layout cobriu 59 combinações de perfil e página (54 endereços distintos) em 390, 768 e 1440 px, sem estouro horizontal na página. As variações da Grade de Turmas mantêm a rolagem dentro da tabela. Os fluxos autenticados de tema, navegação da barra lateral e ficha de matrícula foram verificados no navegador. A cobertura das rotas que exigem identificadores específicos depende dos dados de teste disponíveis.
+
+A verificação complementar percorreu 21 detalhes vinculados a registros acessíveis pelos menus e listagens, também sem estouro horizontal na página nos três tamanhos.
+
+As quatro páginas públicas também passaram pela verificação responsiva. Os caminhos de detalhe de campanha de reajuste e de compartilhamento assinado ficaram no inventário estático porque não havia registros de teste correspondentes. O mosaico de eventos foi conferido novamente após ajustar o encaixe das ilustrações.
