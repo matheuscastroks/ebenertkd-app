@@ -302,10 +302,10 @@ export function ReviewPanel({
         />
       ) : null}
 
-      {decisionOnTop ? decisionPanel : null}
-
-      <div className="space-y-6">
-        <section id="dados" aria-label="Dados" className="scroll-mt-24 space-y-4">
+      <div className={decisionOnTop ? "grid grid-cols-1 items-start gap-6 lg:grid-cols-12" : undefined}>
+        {decisionOnTop ? <div className="min-w-0 lg:col-span-5 lg:order-2">{decisionPanel}</div> : null}
+        <div className={decisionOnTop ? "min-w-0 lg:col-span-7 lg:order-1" : undefined}>
+          <section id="dados" aria-label="Dados" className="scroll-mt-24 space-y-4">
           <div className="overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border">
             {editingBlock === "dados" ? (
               <form action={adminUpdateStudentAction} className="divide-y divide-border">
@@ -494,8 +494,12 @@ export function ReviewPanel({
             )}
           </div>
         </section>
+        </div>
+      </div>
 
-        <section id="treino" aria-label="Treino e acesso" className="scroll-mt-24 space-y-4">
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+          <section id="treino" aria-label="Treino e acesso" className="min-w-0 scroll-mt-24 space-y-4">
           <div className="overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border">
             <div className="p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -655,7 +659,7 @@ export function ReviewPanel({
           </div>
         </section>
 
-        <section id="saude" aria-label="Saúde" className="scroll-mt-24 space-y-4">
+        <section id="saude" aria-label="Saúde" className="min-w-0 scroll-mt-24 space-y-4">
           <div className="overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border">
             <div className="p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -872,9 +876,10 @@ export function ReviewPanel({
             </div>
           </div>
         </section>
+        </div>
 
         <section id="documentos" aria-label="Documentos" className="scroll-mt-24 space-y-4">
-          <div className="overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border">
+          <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs lg:grid-cols-2 lg:divide-x lg:divide-y-0">
             {/* Foto do Aluno */}
             <div className="p-5 space-y-3">
               <div className="flex items-center justify-between gap-3">

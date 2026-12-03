@@ -60,27 +60,42 @@ export function StudentExamsView({
   return (
     <div className="space-y-6">
       <Button asChild variant="outline"><Link href={responseProfileId ? guardianCertificatesPath(responseProfileId) : ROUTES.certificates}>Certificados</Link></Button>
-      <section aria-labelledby="upcoming-exams" className="space-y-3">
-        <h2 id="upcoming-exams" className="text-base font-semibold text-foreground">Próximos exames</h2>
-        {upcoming.length === 0 ? (
-          <EmptyState illustration="empty-agenda" title="Nenhum exame agendado" description="Os convites da banca e os exames confirmados aparecem aqui." />
-        ) : (
-          <div className="space-y-3">
-            {upcoming.map((entry) => (
-              <UpcomingExamCard key={entry.participant.$id} entry={entry} currentRankKey={currentRankKey}
-                showFinancial={showFinancial} billingHref={billingHref} responseProfileId={responseProfileId} />
-            ))}
-          </div>
-        )}
-      </section>
-      {past.length > 0 ? (
-        <section aria-labelledby="exam-history" className="space-y-3">
-          <h2 id="exam-history" className="text-base font-semibold text-foreground">Histórico de exames</h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
-            {past.map((entry) => <PastExamRow key={entry.participant.$id} entry={entry} profileId={responseProfileId} canEdit={showFinancial} />)}
-          </ul>
+      <div className={past.length > 0 ? "grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-border" : "space-y-6"}>
+        <section aria-labelledby="upcoming-exams" className={past.length > 0 ? "min-w-0 space-y-3 lg:pr-6" : "space-y-3"}>
+          <h2 id="upcoming-exams" className="text-base font-semibold text-foreground">
+            Próximos exames
+          </h2>
+          {upcoming.length === 0 ? (
+            <EmptyState illustration="empty-agenda" title="Nenhum exame agendado" description="Os convites da banca e os exames confirmados aparecem aqui." />
+          ) : (
+            <div className={past.length > 0 ? "space-y-3" : "grid grid-cols-1 gap-4 lg:grid-cols-2"}>
+              {upcoming.map((entry) => (
+                <UpcomingExamCard
+                  key={entry.participant.$id}
+                  entry={entry}
+                  currentRankKey={currentRankKey}
+                  showFinancial={showFinancial}
+                  billingHref={billingHref}
+                  responseProfileId={responseProfileId}
+                />
+              ))}
+            </div>
+          )}
         </section>
-      ) : null}
+
+        {past.length > 0 ? (
+          <section aria-labelledby="exam-history" className="min-w-0 space-y-3 lg:pl-6">
+            <h2 id="exam-history" className="text-base font-semibold text-foreground">
+              Histórico de exames
+            </h2>
+            <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
+              {past.map((entry) => (
+                <PastExamRow key={entry.participant.$id} entry={entry} profileId={responseProfileId} canEdit={showFinancial} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
     </div>
   );
 }

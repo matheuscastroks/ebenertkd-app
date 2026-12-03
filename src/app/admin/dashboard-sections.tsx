@@ -26,7 +26,7 @@ export async function SetupCardSection() {
   const [identity, store] = await Promise.all([getAcademyIdentity(), cookies()]);
   if (identity.setup_completed_at || store.get(SETUP_BANNER_COOKIE)) return null;
   return (
-    <section aria-label="Configuração da academia" className="flex flex-col gap-3 rounded-xl bg-card p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:px-5">
+    <section aria-label="Configuração da academia" className="flex flex-col gap-3 rounded-xl bg-card p-4 shadow-xs sm:p-5 2xl:flex-row 2xl:items-center 2xl:justify-between">
       <div className="min-w-0 space-y-1">
         <h2 className="text-sm font-semibold text-foreground">Configure sua academia</h2>
         <p className="text-sm text-muted-foreground">
@@ -229,7 +229,7 @@ export async function NextExamSection() {
       </div>
 
       {exam ? (
-        <div className="t-interactive-row flex flex-col gap-4 rounded-xl bg-card p-4 shadow-xs hover:border-primary/30 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="t-interactive-row flex flex-col gap-4 rounded-xl bg-card p-4 shadow-xs hover:border-primary/30 sm:p-5 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-4 min-w-0">
             {/* Data no estilo do Calendário */}
             <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-center select-none">

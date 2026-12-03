@@ -85,9 +85,9 @@ function PendingRequest({ request, contract }: Row) {
 
 function DecidedList({ rows }: { rows: Row[] }) {
   return (
-    <ul className="divide-y divide-border rounded-xl bg-card">
+    <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {rows.map(({ request, contract }) => (
-        <li key={request.$id} className="space-y-1 p-4 text-sm">
+        <li key={request.$id} className="space-y-1.5 rounded-xl bg-card p-4 text-sm shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-medium">{contract.student_name}</p>
             <StatusBadge tone={request.status === "approved" ? "success" : "neutral"}>{request.status === "approved" ? "Aprovado" : "Rejeitado"}</StatusBadge>
@@ -126,7 +126,7 @@ export async function CancellationsList() {
       <section className="space-y-3" aria-labelledby="pedidos-pendentes">
         <h2 id="pedidos-pendentes" className="text-base font-semibold">Aguardando decisão</h2>
         {pending.length ? (
-          <div className="space-y-4">{pending.map((row) => <PendingRequest key={row.request.$id} {...row} />)}</div>
+          <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">{pending.map((row) => <PendingRequest key={row.request.$id} {...row} />)}</div>
         ) : (
           <p className="rounded-xl bg-card p-4 text-sm text-muted-foreground">Nenhum pedido aguardando decisão.</p>
         )}

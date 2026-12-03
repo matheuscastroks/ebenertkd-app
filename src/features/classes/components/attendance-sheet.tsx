@@ -70,9 +70,9 @@ export function AttendanceSheet({ classId, lessonId, lessonCompleted, rows, noti
     {rows.length === 0 ? (
       <EmptyState title="Turma sem alunos ativos" description="Ative uma matrícula vinculada a esta turma antes de realizar a chamada." />
     ) : (
-      <ul className="t-stagger divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
+      <ul className="t-stagger grid grid-cols-1 gap-3 xl:grid-cols-2">
         {rows.map((row) => (
-          <li key={row.classEnrollmentId} className="flex flex-col gap-3 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between sm:px-5">
+          <li key={row.classEnrollmentId} className="flex flex-col justify-between gap-3 rounded-xl bg-card p-4 shadow-xs">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <StudentAvatar name={row.studentName} photoDocumentId={row.photoDocumentId} size="md" />
               <div className="min-w-0 flex-1">
@@ -83,7 +83,7 @@ export function AttendanceSheet({ classId, lessonId, lessonCompleted, rows, noti
                 {row.note ? <p className="mt-1 text-sm text-muted-foreground break-words">{row.note}</p> : null}
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-2 lg:flex lg:shrink-0 lg:items-center" role="group" aria-label={`Presença de ${row.studentName}`}>
+            <div className="grid grid-cols-3 gap-2" role="group" aria-label={`Presença de ${row.studentName}`}>
               {options.map(({ value, label, icon: Icon, active }) => (
                 <Button
                   key={value}

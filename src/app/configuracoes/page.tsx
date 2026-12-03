@@ -60,7 +60,7 @@ async function PreferencesTabLoader({ profile, minor }: { profile: Profile; mino
   const pushConfigured = isPushConfigured();
 
   return (
-    <>
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
       <SettingsGroup
         id="settings-notifications"
         title="Notificações"
@@ -77,7 +77,7 @@ async function PreferencesTabLoader({ profile, minor }: { profile: Profile; mino
       >
         <InstallAppCard />
       </SettingsGroup>
-    </>
+    </div>
   );
 }
 
@@ -173,28 +173,30 @@ export default async function SettingsPage({
 
           {/* ABA 3: Conta & Segurança */}
           <TabsContent value="account" className="space-y-8">
-            <SettingsGroup id="settings-account" title="Conta">
-              <div className="divide-y divide-border rounded-xl bg-card shadow-xs">
-                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">{profile.full_name}</p>
-                    <p className="truncate text-xs sm:text-sm text-muted-foreground">
-                      {profile.email || (profile.username ? `Usuário: ${profile.username}` : "Acesso de aluno menor")}
-                    </p>
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+              <SettingsGroup id="settings-account" title="Conta">
+                <div className="divide-y divide-border rounded-xl bg-card shadow-xs">
+                  <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-foreground">{profile.full_name}</p>
+                      <p className="truncate text-xs sm:text-sm text-muted-foreground">
+                        {profile.email || (profile.username ? `Usuário: ${profile.username}` : "Acesso de aluno menor")}
+                      </p>
+                    </div>
+                    <LogoutButton />
                   </div>
-                  <LogoutButton />
+                  <Link
+                    href={ROUTES.privacy}
+                    className="flex min-h-12 items-center justify-between gap-3 p-4 text-sm font-medium transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
+                  >
+                    Política de privacidade
+                    <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+                  </Link>
                 </div>
-                <Link
-                  href={ROUTES.privacy}
-                  className="flex min-h-12 items-center justify-between gap-3 p-4 text-sm font-medium transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none"
-                >
-                  Política de privacidade
-                  <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
-                </Link>
-              </div>
-            </SettingsGroup>
+              </SettingsGroup>
 
-            <DeleteAccountSection />
+              <DeleteAccountSection />
+            </div>
           </TabsContent>
         </Tabs>
       </div>

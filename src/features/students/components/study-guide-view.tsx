@@ -253,7 +253,7 @@ export function StudyGuideView({
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {quizQuestions.map((q, qIdx) => {
             const chosen = answers[q.id];
             const isAnswered = chosen !== undefined;

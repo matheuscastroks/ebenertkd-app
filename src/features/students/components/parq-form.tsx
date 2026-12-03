@@ -206,7 +206,8 @@ export function ParqForm({
   // Visualização resumida (quando já está preenchido ou quando é menor de idade)
   if (!isFilling || !canSign) {
     return (
-      <div className="space-y-5">
+      <div className={assessment.submissionId ? "grid grid-cols-1 items-start gap-6 lg:grid-cols-2" : "space-y-5"}>
+        <div className="min-w-0 space-y-5">
         <section
           aria-labelledby="health-status-heading"
           className="overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border"
@@ -321,9 +322,10 @@ export function ParqForm({
             </AlertDescription>
           </Alert>
         ) : null}
+        </div>
 
         {assessment.submissionId ? (
-          <section className="overflow-hidden rounded-xl bg-card px-5 shadow-xs">
+          <section className="min-w-0 overflow-hidden rounded-xl bg-card px-5 shadow-xs">
             <Accordion type="single" collapsible>
               <AccordionItem value="answers" className="border-b-0">
                 <AccordionTrigger className="text-sm font-medium">
@@ -366,7 +368,7 @@ export function ParqForm({
   const maxReachableStep = firstUnanswered === -1 ? SIGNATURE_STEP_INDEX : firstUnanswered;
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto w-full max-w-3xl space-y-4">
       {validationError ? (
         <Alert variant="destructive">
           <AlertDescription>{validationError}</AlertDescription>

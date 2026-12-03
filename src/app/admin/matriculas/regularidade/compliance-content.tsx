@@ -99,7 +99,7 @@ export async function ComplianceContent({ query }: { query: ComplianceQuery }) {
           <h2 id="compliance-list-heading" className="text-base font-semibold">
             {status ? labels[status] : "Todos os alunos"} ({rows.length})
           </h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
+          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {rows.map((row) => (
               <ComplianceRow key={row.studentId} row={row} returnTo={returnTo} />
             ))}
@@ -123,7 +123,7 @@ function ComplianceRow({ row, returnTo }: { row: StudentComplianceAssessment; re
   ].filter(Boolean);
 
   return (
-    <li className="flex flex-col gap-3 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+    <li className="flex flex-col justify-between gap-3 rounded-xl bg-card p-4 shadow-xs sm:p-5">
       <div className="flex min-w-0 items-start gap-3">
         <StudentAvatar name={row.fullName} photoDocumentId={row.photoDocumentId} size="sm" />
         <div className="min-w-0 space-y-1">
@@ -139,7 +139,7 @@ function ComplianceRow({ row, returnTo }: { row: StudentComplianceAssessment; re
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/50 pt-3">
         {row.medicalStatus === "pending_review" ? (
           <Button asChild size="sm" className="min-h-10">
             <Link href={adminEnrollmentPath(row.studentId)}>Conferir atestado</Link>

@@ -21,21 +21,23 @@ async function GradesBody({ admin }: { admin: Profile }) {
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle>Modelos de federação</CardTitle>
-          <CardDescription>
-            Preenche nomes, cores e formas com um modelo pronto (CBTKD, ITF ou Kukkiwon). Você vê o que muda antes de confirmar e depois ajusta cada graduação livremente. Alunos, tempos e presenças nunca são alterados.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          {BELT_PRESETS.map((preset) => (
-            <BeltPresetDialog key={preset.id} ranks={ranks} preset={preset} />
-          ))}
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Modelos de federação</CardTitle>
+            <CardDescription>
+              Preenche nomes, cores e formas com um modelo pronto (CBTKD, ITF ou Kukkiwon). Você vê o que muda antes de confirmar e depois ajusta cada graduação livremente. Alunos, tempos e presenças nunca são alterados.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {BELT_PRESETS.map((preset) => (
+              <BeltPresetDialog key={preset.id} ranks={ranks} preset={preset} />
+            ))}
+          </CardContent>
+        </Card>
 
-      <BeltsTermsForm key={`terms-${beltsRevision}`} policy={belts} revision={beltsRevision} />
+        <BeltsTermsForm key={`terms-${beltsRevision}`} policy={belts} revision={beltsRevision} />
+      </div>
 
       <BeltRanksEditor key={editorKey} ranks={ranks} studentsPerRank={studentsPerRank} />
     </>
