@@ -1,3 +1,4 @@
+import { EventCountdown } from "@/features/events/components/event-countdown";
 import Link from "next/link";
 import { IllustratedCard } from "@/components/shared/illustrated-card";
 import { eventIllustration } from "@/components/shared/illustration-catalog";
@@ -41,6 +42,7 @@ export function EventCard({ data, layout = "card" }: { data: EventCardData; layo
         {!exam ? <div><dt className="sr-only">Horário</dt><dd className="flex items-center gap-1.5 tabular-nums"><Clock className="size-4 shrink-0" aria-hidden="true" />{formatEventTime(event.starts_at)}</dd></div> : null}
         {event.location_text ? <div className="w-full"><dt className="sr-only">Local</dt><dd className="flex items-start gap-1.5"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{event.location_text}</span></dd></div> : null}
       </dl>
+      <EventCountdown startsAt={event.starts_at} status={event.status} eventType={event.event_type} />
     </div>
   );
   const actions = (

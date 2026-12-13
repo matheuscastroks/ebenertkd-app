@@ -1,3 +1,4 @@
+import { EventCountdown } from "@/features/events/components/event-countdown";
 import Link from "next/link";
 import { EVENT_ALBUM_REGISTRATION_STATUSES } from "@/features/events/event-media-rules";
 import { eventAlbumPath, guardianEventPath, studentEventPath } from "@/lib/navigation/routes";
@@ -74,6 +75,7 @@ function EventDateAndPlace({ event }: { event: StudentOpenEvent["event"] }) {
   return (
     <div className="space-y-1.5 text-sm text-muted-foreground [overflow-wrap:anywhere]">
       <When startsAt={event.starts_at} />
+      <EventCountdown startsAt={event.starts_at} status={event.status} eventType={event.event_type} />
       <p>{event.location_text || "Local a confirmar"}</p>
     </div>
   );
@@ -232,6 +234,7 @@ function RegistrationRow({ entry, props, canCancel }: { entry: StudentEventEntry
       </div>
       <div className="min-w-0 space-y-1.5 text-sm text-muted-foreground [overflow-wrap:anywhere] md:row-start-2">
         <When startsAt={event.starts_at} />
+      <EventCountdown startsAt={event.starts_at} status={event.status} eventType={event.event_type} />
         {event.location_text ? <div className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{event.location_text}</div> : null}
       </div>
       <div className="min-w-0 space-y-2 empty:hidden md:col-span-2">

@@ -1,3 +1,4 @@
+import { EventCountdown } from "@/features/events/components/event-countdown";
 import Link from "next/link";
 import { EXAM_ALBUM_PARTICIPANT_STATUSES } from "@/features/events/event-media-rules";
 import { eventAlbumPath, guardianCertificatesPath } from "@/lib/navigation/routes";
@@ -152,6 +153,7 @@ function UpcomingExamCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        <EventCountdown startsAt={event.event_date} status={event.status} />
         {inviteLabel ? <StatusBadge tone={participant.status === "registered" ? "success" : "neutral"}>{inviteLabel}</StatusBadge> : null}
         {canRespond ? (
           <form action={respondToExamInvitationAction} className="space-y-3">

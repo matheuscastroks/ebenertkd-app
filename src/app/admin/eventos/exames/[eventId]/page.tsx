@@ -1,3 +1,4 @@
+import { EventCountdown } from "@/features/events/components/event-countdown";
 import Link from "next/link";
 import { cache, Suspense } from "react";
 import { ExamBundleSections } from "./exam-board";
@@ -29,6 +30,11 @@ async function ExamSubtitle({ eventId }: { eventId: string }) {
       {event.location || "Local não informado"}
     </>
   );
+}
+
+async function ExamCountdown({ eventId }: { eventId: string }) {
+  const event = await loadExamEvent(eventId);
+  return <EventCountdown startsAt={event.event_date} status={event.status} />;
 }
 
 async function ExamStatusHeaderAction({ eventId }: { eventId: string }) {
@@ -84,6 +90,7 @@ export default async function ExamDetailPage({
       }
     >
       <div className="w-full min-w-0 space-y-6">
+        <Suspense fallback={null}><ExamCountdown eventId={eventId} /></Suspense>
         <div className="flex flex-wrap gap-2">
           <CopySharedLink path={sharedPath("exame", eventId)} label="Copiar link do exame" />
           <CopySharedLink path={sharedPath("pagamento", eventId)} label="Copiar link de pagamento" />

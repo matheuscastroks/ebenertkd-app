@@ -1,3 +1,4 @@
+import { EventCountdown } from "@/features/events/components/event-countdown";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { completeEventAction, setEventStatusAction } from "@/app/actions/events";
@@ -67,6 +68,7 @@ export function ChampionshipDetail({ admin, bundle, tab, ok, erro }: { admin: Pr
 
   const overview = (
     <div className="space-y-4">
+      <EventCountdown startsAt={event.starts_at} status={event.status} eventType={event.event_type} />
       <dl className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
         <Stat label="Na equipe" value={String(confirmed.length)} hint={`${interested} aguardando confirmação`} extra={<AvatarGroup people={confirmed.map((row) => ({ name: row.name, sex: row.sex, imageUrl: studentPhotoUrl(row.photoDocumentId) }))} max={5} size="sm" surface="card" label="Equipe confirmada" />} />
         <Stat label="Enviados à federação" value={`${submitted}/${confirmed.length}`} hint={pendingDocs ? `${pendingDocs} documento(s) para revisar` : "sem documentos pendentes"} />
@@ -164,6 +166,7 @@ export function ChampionshipDetail({ admin, bundle, tab, ok, erro }: { admin: Pr
 
   const team = (
     <div className="space-y-4">
+      <EventCountdown startsAt={event.starts_at} status={event.status} eventType={event.event_type} />
       <FederationSubmitPanel rows={clientRows} returnTo={returnTo} />
       <ChampionshipTeamTable rows={clientRows} returnTo={returnTo} />
     </div>
