@@ -7,7 +7,7 @@ export type AcademyIdentityRow = Partial<Record<keyof AcademyIdentity, unknown>>
 export type ResolvedAcademyIdentity = AcademyIdentity & { revision: number; configured: boolean };
 
 /** Nomes que o cliente (sidebar, PWA, login) precisa. Nunca leva documento nem contatos. */
-export type AcademyBrand = { shortName: string; displayName: string };
+export type AcademyBrand = { shortName: string; displayName: string; logoUrl?: string };
 
 export const DEFAULT_ACADEMY_BRAND: AcademyBrand = {
   shortName: DEFAULT_ACADEMY_IDENTITY.short_name,
@@ -41,8 +41,12 @@ export function resolveAcademyIdentity(row: AcademyIdentityRow | null | undefine
   return { ...(resolved as AcademyIdentity), revision: typeof row?.revision === "number" ? row.revision : 0, configured: Boolean(row) };
 }
 
-export function toBrand(identity: Pick<AcademyIdentity, "short_name" | "display_name">): AcademyBrand {
-  return { shortName: identity.short_name, displayName: identity.display_name };
+export function academyLogoUrl(identity: Pick<AcademyIdentity, "logo_file_id">) {
+  return identity.logo_file_id ? "/api/academia/logo?v=" + encodeURIComponent(identity.logo_file_id) : "/brand-icon.png";
+}
+
+export function toBrand(identity: Pick<AcademyIdentity, "short_name" | "display_name"> & Partial<Pick<AcademyIdentity, "logo_file_id">>): AcademyBrand {
+  return { shortName: identity.short_name, displayName: identity.display_name, ...(identity.logo_file_id ? { logoUrl: academyLogoUrl({ logo_file_id: identity.logo_file_id }) } : {}) };
 }
 
 /** "Mestre Ebener Santos"; sem título, só o nome; sem nome, `fallback`. */

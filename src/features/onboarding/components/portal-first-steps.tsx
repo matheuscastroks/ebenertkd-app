@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
 import { CircleHelp } from "lucide-react";
 import { recordOnboardingEvent } from "@/app/actions/onboarding-metrics";
 import { Button } from "@/components/ui/button";
@@ -80,15 +79,15 @@ export function PortalFirstSteps({ role, profileId, capabilities }: { role: Onbo
   const current = items.find((item) => item.href === pathname);
   const isHome = pathname === home[currentRole];
   if (!current && (!isHome || finished)) return null;
-  return createPortal(<Popover key={pathname} onOpenChange={(open) => {
+  return <Popover key={pathname} onOpenChange={(open) => {
     if (open && isHome) void recordOnboardingEvent("started").catch(() => undefined);
   }}>
     <PopoverTrigger asChild>
-      <Button variant="secondary" className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 min-h-11 rounded-full border border-border px-4 shadow-md md:right-6 md:bottom-6">
-        <CircleHelp aria-hidden="true" />{isHome ? "Primeiros passos" : "Ajuda nesta tela"}
+      <Button data-portal-help="" variant="ghost" className="min-h-11 min-w-11 shrink-0 px-3 text-muted-foreground">
+        <CircleHelp aria-hidden="true" /><span className="max-sm:sr-only">{isHome ? "Primeiros passos" : "Ajuda nesta tela"}</span>
       </Button>
     </PopoverTrigger>
-    <PopoverContent side="top" align="end" sideOffset={8} collisionPadding={12} aria-label="Orientação" className="max-h-[var(--radix-popover-content-available-height)] w-96 max-w-[calc(100vw-1.5rem)] overflow-y-auto">
+    <PopoverContent side="bottom" align="end" sideOffset={8} collisionPadding={12} aria-label="Orientação" className="max-h-[var(--radix-popover-content-available-height)] w-96 max-w-[calc(100vw-1.5rem)] overflow-y-auto">
       {current ? <div className="space-y-1 p-2"><h2 className="font-semibold">{current.label}</h2><p>{current.hint}</p></div> :
         <OnboardingChecklist role={currentRole} prompt={chosen ? "Continue de onde parou" : "O que você quer fazer primeiro?"} items={orderedItems}
           onChoose={({ id }) => {
@@ -98,5 +97,5 @@ export function PortalFirstSteps({ role, profileId, capabilities }: { role: Onbo
             } catch { /* The chosen task still opens. */ }
           }} />}
     </PopoverContent>
-  </Popover>, document.body);
+  </Popover>;
 }

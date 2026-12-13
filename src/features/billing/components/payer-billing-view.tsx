@@ -109,7 +109,7 @@ export function PayerBillingView({ charges, proofs, settings, profileId, initial
       type="single"
       role="radiogroup"
       aria-label="Filtrar pagamentos por situação"
-      className="w-full flex-wrap gap-2"
+      className="w-full flex-wrap gap-1 rounded-xl bg-muted p-1"
       variant="outline"
       size="sm"
       value={view}
@@ -122,7 +122,7 @@ export function PayerBillingView({ charges, proofs, settings, profileId, initial
         <ToggleGroupItem
           key={option.value}
           value={option.value}
-          className="min-h-11 data-[state=on]:border-foreground data-[state=on]:text-foreground sm:min-h-9"
+          className="min-h-11 grow rounded-lg border-transparent text-muted-foreground data-[state=on]:border-border data-[state=on]:bg-card data-[state=on]:font-semibold data-[state=on]:text-foreground data-[state=on]:shadow-sm sm:min-h-9"
         >
           {option.label}
         </ToggleGroupItem>

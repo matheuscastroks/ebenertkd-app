@@ -314,7 +314,7 @@ export function EnrollmentTable({ rows }: { rows: EnrollmentRow[] }) {
                             size="sm"
                             className="shrink-0"
                           />
-                          <span className="line-clamp-2 min-w-0 max-w-44 whitespace-normal text-sm font-semibold text-foreground">
+                          <span className="min-w-28 max-w-48 whitespace-normal text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
                             {student.full_name}
                           </span>
                         </div>
@@ -336,7 +336,7 @@ export function EnrollmentTable({ rows }: { rows: EnrollmentRow[] }) {
                         <div className="space-y-1">
                           <EnrollmentStatus value={enrollment?.status} />
                           {action.hint ? (
-                            <p className="text-xs text-muted-foreground">{action.hint}</p>
+                            <p className={action.needsAdminReview ? "text-sm font-medium text-foreground" : "text-sm text-muted-foreground"}>{action.hint}</p>
                           ) : null}
                         </div>
                       </TableCell>
@@ -360,35 +360,35 @@ export function EnrollmentTable({ rows }: { rows: EnrollmentRow[] }) {
               const { student, enrollment, profilePhotoDocumentId } = row;
               const action = describeEnrollmentAction(row);
               return (
-                <Card key={student.$id}>
-                  <CardContent className="space-y-4 p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <StudentAvatar
-                          name={student.full_name}
-                          sex={student.sex}
-                          photoDocumentId={profilePhotoDocumentId}
-                        />
-                        <div className="min-w-0 space-y-1">
-                          <p className="text-sm font-semibold text-foreground">
-                            {student.full_name}
-                          </p>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <BeltBadge rankKey={student.rank_key} size="sm" />
-                            {student.training_class ? (
-                              <span className="min-w-0 break-words text-sm text-muted-foreground">
-                                · {student.training_class}
-                              </span>
-                            ) : null}
-                          </div>
+                <Card key={student.$id} size="sm">
+                  <CardContent className="space-y-3 px-4">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <StudentAvatar
+                        name={student.full_name}
+                        sex={student.sex}
+                        photoDocumentId={profilePhotoDocumentId}
+                      />
+                      <div className="min-w-0 space-y-1">
+                        <p className="text-base font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
+                          {student.full_name}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <BeltBadge rankKey={student.rank_key} size="sm" />
+                          {student.training_class ? (
+                            <span className="min-w-0 break-words text-sm text-muted-foreground">
+                              · {student.training_class}
+                            </span>
+                          ) : null}
                         </div>
                       </div>
-                      <EnrollmentStatus value={enrollment?.status} />
                     </div>
-                    {action.hint ? (
-                      <p className="text-xs text-muted-foreground">{action.hint}</p>
-                    ) : null}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                      <EnrollmentStatus value={enrollment?.status} />
+                      {action.hint ? (
+                        <p className={action.needsAdminReview ? "text-sm font-medium text-foreground" : "text-sm text-muted-foreground"}>{action.hint}</p>
+                      ) : null}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border pt-2">
                       <span className="text-sm text-muted-foreground">
                         Vencimento:{" "}
                         <strong className="text-foreground">

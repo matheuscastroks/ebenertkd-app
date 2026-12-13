@@ -92,7 +92,7 @@ export function NotificationItem({
 
       <div className="min-w-0 flex-1 space-y-0.5">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="truncate text-sm font-medium leading-snug text-foreground">
+          <h3 className="break-words text-sm font-semibold leading-snug text-foreground">
             {item.notification.title}
           </h3>
           <time
@@ -102,7 +102,7 @@ export function NotificationItem({
             {relativeTime}
           </time>
         </div>
-        <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+        <p className="line-clamp-3 break-words text-xs leading-relaxed text-muted-foreground">
           {item.notification.body}
         </p>
       </div>

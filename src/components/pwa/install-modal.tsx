@@ -19,7 +19,7 @@ type InstallModalProps = {
 };
 
 export function InstallModal({ open, onOpenChange }: InstallModalProps) {
-  const { shortName } = useAcademyBrand();
+  const { shortName, logoUrl } = useAcademyBrand();
   const { isStandalone, isIos, hasNativePrompt, promptInstall } = usePwaInstall();
 
   const handleInstallClick = async () => {
@@ -35,7 +35,7 @@ export function InstallModal({ open, onOpenChange }: InstallModalProps) {
         <DialogHeader className="items-center text-center">
           <div className="relative mb-2 flex size-16 items-center justify-center rounded-2xl bg-muted/60 p-2 shadow-xs border border-border">
             <Image
-              src="/brand-icon.png"
+              src={logoUrl ?? "/brand-icon.png"}
               alt={shortName}
               width={56}
               height={56}

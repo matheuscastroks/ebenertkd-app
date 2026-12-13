@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { AcademyConfigProvider } from "@/components/academy-config-provider";
 import { getAcademyIdentity, getBeltContext, getPolicy } from "@/features/academy/config-service";
 import { professorLabel, toBrand } from "@/features/academy/identity-rules";
+import { brandStyles } from "@/features/academy/brand-theme";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { InstallGuide } from "@/components/pwa/install-guide";
 import "./globals.css";
@@ -63,6 +64,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
+        <style>{brandStyles(identity.theme_color)}</style>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>
       <body className={poppins.variable}>

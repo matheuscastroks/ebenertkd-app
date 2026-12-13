@@ -1,6 +1,7 @@
 "use client";
 
 import { useAcademyBrand } from "@/components/academy-config-provider";
+import { AcademyDivider } from "@/components/academy-divider";
 import Link from "next/link";
 import Image from "next/image";
 import { useId, useRef, useState } from "react";
@@ -159,20 +160,21 @@ export function AppSidebar({
   avatarSex?: "feminino" | "masculino" | null;
   currentSegment?: { href: string; detail: boolean };
 }) {
-  const { shortName } = useAcademyBrand();
+  const { shortName, logoUrl } = useAcademyBrand();
   const sidebarItems = navItems.filter((item) => item.icon !== "notifications" && item.group !== "Rodapé");
   const footerItems = navItems.filter((item) => item.group === "Rodapé");
   return (
     <Sidebar variant="inset">
       <SidebarHeader className="px-3 pb-2 pt-4 group-data-[mobile=true]/mobile-sidebar:px-4 group-data-[mobile=true]/mobile-sidebar:pt-[max(1.25rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-2.5">
-          <Image src="/brand-icon.png" alt="" width={36} height={36} unoptimized className="size-9 shrink-0 object-contain group-data-[mobile=true]/mobile-sidebar:size-11" />
+          <Image src={logoUrl ?? "/brand-icon.png"} alt="" width={36} height={36} unoptimized className="size-9 shrink-0 object-contain group-data-[mobile=true]/mobile-sidebar:size-11" />
           <div className="min-w-0 flex-1">
-            <p className="font-display text-sm font-semibold leading-5 group-data-[mobile=true]/mobile-sidebar:text-base">{shortName}</p>
+            <p className="font-display break-words text-base font-semibold leading-5 tracking-tight">{shortName}</p>
             <p className="text-xs leading-4 text-muted-foreground group-data-[mobile=true]/mobile-sidebar:text-sm group-data-[mobile=true]/mobile-sidebar:leading-5">{badge}</p>
           </div>
         </div>
-        <div className="mt-2.5">
+        <AcademyDivider />
+        <div className="mt-1">
           <GlobalSearch role={role} capabilities={capabilities} navItems={navItems} />
         </div>
       </SidebarHeader>

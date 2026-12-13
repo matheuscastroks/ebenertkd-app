@@ -13,5 +13,5 @@ const toneClasses: Record<StatusTone, string> = {
 };
 
 export function StatusBadge({ tone = "neutral", className, ...props }: ComponentProps<typeof Badge> & { tone?: StatusTone }) {
-  return <Badge variant="outline" className={cn(toneClasses[tone], "font-semibold px-2.5 py-0.5", className)} {...props} />;
+  return <Badge variant="outline" className={cn(toneClasses[tone], "h-auto min-h-5 max-w-full whitespace-normal break-words px-2.5 py-1 text-center font-semibold leading-tight", className)} {...props} />;
 }

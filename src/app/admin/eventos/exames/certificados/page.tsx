@@ -23,25 +23,25 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
         {query.event ? <Button asChild variant="ghost"><Link href="/admin/eventos/exames/certificados">Todos os exames</Link></Button> : null}
       </div>
       {visible.length === 0 ? <p className="rounded-xl bg-card p-5">Os certificados aparecerão após o registro de aprovações.</p> : null}
-      <ul className="space-y-3">
+      <ul className="grid items-start gap-4 xl:grid-cols-2">
         {visible.map(({ record, student }) => {
           const status = record.certificate_status ?? "pending";
           const issued = status === "issued" || status === "delivered";
-          return <li key={record.$id} className="space-y-3 rounded-xl bg-card p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">{student?.full_name ?? record.certificate_name ?? "Aluno"}</h2><StatusBadge>{CERTIFICATE_LABELS[status]}</StatusBadge></div>
+          return <li key={record.$id} className="min-w-0 space-y-3 rounded-xl bg-card p-4 shadow-xs sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="break-words text-lg font-semibold">{student?.full_name ?? record.certificate_name ?? "Aluno"}</h2><StatusBadge tone={status === "delivered" ? "success" : issued ? "info" : "neutral"}>{CERTIFICATE_LABELS[status]}</StatusBadge></div>
             <p className="text-sm text-muted-foreground">{record.new_belt_name} · Exame de {formatBusinessDateBr(record.achieved_at)}</p>
-            <form action={updateCertificateAction} className="space-y-3">
+            <form action={updateCertificateAction} className="space-y-3 border-t pt-3">
               <input type="hidden" name="history_id" value={record.$id} />
               <label className="grid gap-1 text-sm">Nome no certificado<Input name="name" required minLength={3} maxLength={128} defaultValue={record.certificate_name ?? student?.full_name ?? ""} /></label>
               <div className="flex flex-wrap gap-2">
-                <FormSubmitButton name="status" value="verified" variant="outline">{issued ? "Corrigir e conferir novamente" : "Conferir dados"}</FormSubmitButton>
+                <FormSubmitButton name="status" value="verified" variant={issued ? "ghost" : "outline"}>{issued ? "Corrigir e conferir novamente" : "Conferir dados"}</FormSubmitButton>
                 {status === "verified" ? <FormSubmitButton name="status" value="issued">Emitir certificado</FormSubmitButton> : null}
                 {status === "issued" ? <FormSubmitButton name="status" value="delivered">Registrar entrega</FormSubmitButton> : null}
                 {issued ? <Button asChild variant="outline"><a href={"/api/certificates/" + encodeURIComponent(record.$id)} target="_blank" rel="noreferrer">Abrir PDF</a></Button> : null}
               </div>
               {issued ? <p className="text-xs text-muted-foreground">Corrigir os dados abre uma nova revisão para conferência e emissão.</p> : null}
             </form>
-            {record.certificate_issued_at ? <p className="text-sm">Emitido em {(record.certificate_issued_at ? formatBusinessDateBr(saoPauloToday(new Date(record.certificate_issued_at))) : '—')}{record.certificate_delivered_at ? " · Entregue em " + (record.certificate_delivered_at ? formatBusinessDateBr(saoPauloToday(new Date(record.certificate_delivered_at))) : '—') : ""}</p> : null}
+            {record.certificate_issued_at ? <p className="text-sm text-muted-foreground">Emitido em {(record.certificate_issued_at ? formatBusinessDateBr(saoPauloToday(new Date(record.certificate_issued_at))) : '—')}{record.certificate_delivered_at ? " · Entregue em " + (record.certificate_delivered_at ? formatBusinessDateBr(saoPauloToday(new Date(record.certificate_delivered_at))) : '—') : ""}</p> : null}
           </li>;
         })}
       </ul>

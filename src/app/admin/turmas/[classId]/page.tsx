@@ -112,6 +112,7 @@ async function ClassLessonsBody({
             {/* Aula de hoje: a tarefa principal da tela */}
             <section aria-labelledby="aula-de-hoje" className="flex flex-col gap-4 rounded-xl bg-card p-4 shadow-xs sm:p-5 xl:flex-row xl:items-center xl:justify-between">
               <div className="min-w-0 space-y-1">
+                <p className="mb-1 break-words font-medium text-primary-text">{trainingClass.name}</p>
                 <h2 id="aula-de-hoje" className="text-base font-semibold">{todayLesson?.status === "cancelled" ? "Aula de hoje cancelada" : "Aula de hoje"}</h2>
                 <p className="text-sm text-muted-foreground">
                   <span className="tabular-nums">{todayLesson?.start_time ?? trainingClass.start_time} às {todayLesson?.end_time ?? trainingClass.end_time}</span> · {todayLesson?.location_override ?? trainingClass.location ?? "Local não informado"}

@@ -27,22 +27,22 @@ export async function StudentAchievementsHighlight({ earned, entries }: {
   const remaining = next?.metric === "total_presences" ? next.targetValue - next.currentValue : null;
 
   return (
-    <section aria-labelledby="home-achievements-title" className="min-w-0">
+    <section aria-labelledby="home-achievements-title" className="min-w-0 pt-4">
       <div className="flex items-center gap-3 sm:gap-5">
-        {illustration ? <AppIllustration context="achievement" name={illustration} className="w-17 sm:w-24 lg:w-28" /> : null}
+        {illustration ? <AppIllustration context="achievement" name={illustration} className="w-16 sm:w-20" /> : null}
         <div className="min-w-0 flex-1 space-y-2">
-          <h3 id="home-achievements-title" className="text-xs font-semibold text-muted-foreground">Conquistas</h3>
+          <h3 id="home-achievements-title" className="text-sm font-semibold text-muted-foreground">Conquistas</h3>
           {next ? (
             <>
               <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
                 <p className="font-semibold [overflow-wrap:anywhere]">{next.title}</p>
-                <p className="text-xs font-medium tabular-nums text-muted-foreground">{next.currentValue} de {next.targetValue}</p>
+                <p className="text-sm font-medium tabular-nums text-muted-foreground">{next.currentValue} de {next.targetValue}</p>
               </div>
               <Progress value={next.progressPct} aria-label={next.title} className="h-2.5" />
-              {remaining !== null ? <p className="text-xs text-muted-foreground">Falta{remaining === 1 ? "" : "m"} {remaining} {remaining === 1 ? "treino" : "treinos"} para conquistar.</p> : null}
+              {remaining !== null ? <p className="text-sm text-muted-foreground">Falta{remaining === 1 ? "" : "m"} {remaining} {remaining === 1 ? "treino" : "treinos"} para conquistar.</p> : null}
             </>
           ) : !latest ? <p className="text-sm text-muted-foreground">Suas conquistas aparecem aqui conforme você treina.</p> : null}
-          {latest ? <p className="flex items-start gap-1.5 text-xs text-muted-foreground"><Medal className="size-4 shrink-0 text-primary-text" aria-hidden="true" /><span>Última conquista · {latest.title}</span></p> : null}
+          {latest ? <p className="flex items-start gap-1.5 text-sm text-muted-foreground"><Medal className="size-4 shrink-0 text-primary-text" aria-hidden="true" /><span>Última conquista · {latest.title}</span></p> : null}
         </div>
       </div>
       <Link className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text hover:underline" href={ROUTES.studentAchievements} aria-label="Ver todas as conquistas">

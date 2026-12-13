@@ -42,6 +42,10 @@ async function LessonAttendanceBody({
 
   return (
     <div className="w-full min-w-0 space-y-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="break-words text-lg font-semibold"><LessonTitle classId={classId} /></p>
+        <p className="text-sm text-muted-foreground"><LessonSubtitle lessonId={lessonId} /></p>
+      </div>
       <AttendanceSheet
         classId={classId}
         lessonId={lessonId}

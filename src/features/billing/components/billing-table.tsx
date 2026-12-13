@@ -145,19 +145,19 @@ export function BillingTable({
                         photoDocumentId={photosByStudent.get(charge.student_id)}
                         size="sm"
                       />
-                      <div className="min-w-0 max-w-64 whitespace-normal">
-                        <p className="font-medium text-foreground text-sm">
+                      <div className="min-w-28 max-w-64 whitespace-normal [overflow-wrap:anywhere]">
+                        <p className="font-semibold text-foreground text-sm">
                           {names.get(charge.student_id) ?? "Aluno"}
                         </p>
-                        <p className="text-xs text-muted-foreground">{chargeTitle(charge)}</p>
+                        <p className="text-sm text-muted-foreground">{chargeTitle(charge)}</p>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell className="text-sm">{formatCompetence(charge.competence)}</TableCell>
-                  <TableCell className="text-sm">
+                  <TableCell className="text-sm tabular-nums">
                     {new Date(charge.due_date).toLocaleDateString("pt-BR", { timeZone: "UTC" })}
                   </TableCell>
-                  <TableCell className="font-medium tabular-nums text-sm text-right">
+                  <TableCell className="font-semibold tabular-nums text-sm text-right">
                     {money(charge.amount_cents)}
                   </TableCell>
                   <TableCell>
@@ -173,33 +173,31 @@ export function BillingTable({
       mobile={
         <div className="t-stagger space-y-3">
           {sortedItems.map((charge) => (
-            <Card id={`cobranca-mobile-${charge.$id}`} key={charge.$id}>
-              <CardContent className="space-y-4 p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <StudentAvatar
-                      name={names.get(charge.student_id) ?? "Aluno"}
-                      photoDocumentId={photosByStudent.get(charge.student_id)}
-                      size="sm"
-                    />
-                    <div>
-                      <p className="font-medium text-foreground text-sm">
-                        {names.get(charge.student_id) ?? "Aluno"}
-                      </p>
-                      <p className="text-xs text-muted-foreground">{chargeTitle(charge)}</p>
-                    </div>
+            <Card id={`cobranca-mobile-${charge.$id}`} key={charge.$id} size="sm">
+              <CardContent className="space-y-3 px-4">
+                <div className="flex items-start gap-3">
+                  <StudentAvatar
+                    name={names.get(charge.student_id) ?? "Aluno"}
+                    photoDocumentId={photosByStudent.get(charge.student_id)}
+                    size="sm"
+                  />
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
+                    <p className="font-semibold text-foreground text-base leading-snug">
+                      {names.get(charge.student_id) ?? "Aluno"}
+                    </p>
+                    <p className="text-sm text-muted-foreground">{chargeTitle(charge)}</p>
                   </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xl font-semibold tabular-nums text-foreground">
+                    {money(charge.amount_cents)}
+                  </p>
                   <BillingStatus value={charge.status} />
                 </div>
-                <div className="flex items-end justify-between gap-3 pt-2 border-t border-border/40">
-                  <div>
-                    <p className="text-xl font-semibold tabular-nums text-foreground">
-                      {money(charge.amount_cents)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Vence {new Date(charge.due_date).toLocaleDateString("pt-BR", { timeZone: "UTC" })}
-                    </p>
-                  </div>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border pt-2">
+                  <p className="text-sm text-muted-foreground">
+                    Vencimento <span className="block font-medium tabular-nums text-foreground">{new Date(charge.due_date).toLocaleDateString("pt-BR", { timeZone: "UTC" })}</span>
+                  </p>
                   {action(charge)}
                 </div>
               </CardContent>

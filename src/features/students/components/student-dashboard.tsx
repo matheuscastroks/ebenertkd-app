@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
-import { CalendarDays, Trophy, Zap } from "lucide-react";
+import { CalendarDays, CircleCheck, Trophy, Zap } from "lucide-react";
 import { StudentAvatar } from "./student-avatar";
 import { getStudentPreviews } from "../people-preview";
 import { profileAvatarUrl } from "@/features/profiles/avatar-url";
@@ -74,69 +74,69 @@ export async function StudentDashboardDynamic({ profile, minor, footer }: { prof
   const { summary } = attendance;
 
   return (
-    <div className="space-y-5">
-      <section className="overflow-hidden rounded-xl bg-card" aria-labelledby="home-progress-title">
-        <div className="grid gap-4 bg-[linear-gradient(120deg,color-mix(in_oklab,var(--primary)_14%,var(--card)),var(--card)_80%)] p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-          <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-            <StudentAvatar name={profile.full_name} imageUrl={accountPhoto ?? enrollmentPhoto} sex={student?.sex} size="lg" className="size-16 ring-2 ring-primary/35 ring-offset-2 ring-offset-card sm:size-20" />
-            <div className="min-w-0 space-y-1.5">
-              <h2 id="home-progress-title" className="text-xs font-semibold text-muted-foreground">Minha evolução</h2>
-              <p className="text-xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-2xl">{profile.full_name}</p>
-              {student?.rank_key ? <BeltBadge rankKey={student.rank_key} showName showRank={false} size="sm" className="max-w-full whitespace-normal [&>span:last-child]:whitespace-normal" /> : <p className="text-sm text-muted-foreground">Faixa a definir</p>}
+    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:gap-6">
+      <div className="min-w-0 space-y-5">
+        {pendencies.length > 0 ? (
+          <section aria-labelledby="pendencies-title" className="space-y-2">
+            <h2 id="pendencies-title" className="text-base font-semibold">Pendências</h2>
+            <div className="rounded-xl bg-card p-4 sm:p-5">
+              <PendencyList items={pendencies} primaryKey={primary?.id} />
             </div>
-          </div>
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/15 text-primary-text sm:size-12">
-              <Zap className="size-5 fill-primary/20 sm:size-6" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <h3 className="text-xs font-medium text-muted-foreground">Pontos de Espírito</h3>
-              <p className="text-2xl font-semibold leading-tight tabular-nums text-primary-text sm:text-3xl">{points === null ? "—" : `${points} pts`}</p>
-            </div>
-          </div>
-        </div>
-        <div className="grid items-center gap-x-8 border-t border-border px-4 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto]">
-          {student && trainingClass?.status === "active" ? (
-            <Suspense fallback={<div className="min-h-16" aria-busy="true" />}>
-              <StudentAchievementsHighlight earned={earned ?? []} entries={attendance.entries.map(({ lesson, record }) => ({
-                lessonDate: lesson.lesson_date.slice(0, 10),
-                status: record.status,
-              }))} />
-            </Suspense>
-          ) : null}
-          <HomeDetailLink href={ROUTES.studentEvolution}>Ver evolução</HomeDetailLink>
-        </div>
-      </section>
-
-      {pendencies.length > 0 ? (
-        <section aria-labelledby="pendencies-title" className="space-y-2">
-          <h2 id="pendencies-title" className="text-sm font-semibold">Pendências</h2>
-          <div className="rounded-xl bg-card px-4 py-3 sm:px-5">
-            <PendencyList items={pendencies} primaryKey={primary?.id} />
-          </div>
-        </section>
-      ) : <p className="text-sm text-muted-foreground">Tudo em dia.</p>}
-
-      <div className={trainingClass?.status === "active" ? "grid items-stretch gap-4 lg:grid-cols-2" : undefined}>
+          </section>
+        ) : <p className="flex items-center gap-2 text-sm font-medium"><CircleCheck className="size-5 text-primary-text" aria-hidden="true" />Tudo em dia.</p>}
         <section aria-labelledby="home-class-title" className="min-w-0 rounded-xl bg-card px-4 sm:px-5">
           <div className="flex items-start gap-3 py-4">
-            <CalendarDays className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <CalendarDays className="size-10 shrink-0 rounded-xl bg-primary/10 p-2.5 text-primary-text" aria-hidden="true" />
             <div className="min-w-0 space-y-1">
               <h2 id="home-class-title" className="text-sm font-medium text-muted-foreground">Próximo treino</h2>
-              <p className="text-lg font-semibold leading-snug tracking-tight tabular-nums sm:text-xl">{formatNextTraining(next)}</p>
+              <p className="text-xl font-semibold leading-snug tracking-tight tabular-nums sm:text-2xl">{formatNextTraining(next)}</p>
               <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{trainingClass?.name || student?.training_class || "Turma a definir"}{next?.location || trainingClass?.location ? ` · ${next?.location || trainingClass?.location}` : ""}</p>
             </div>
           </div>
-          <div className="border-t border-border">
+          <div className="border-t border-border font-medium text-primary-text">
             <HomeDetailLink href={ROUTES.studentAttendance}>
               {summary.total ? `Frequência ${summary.rate}% · ${summary.attended} de ${summary.total} aulas` : "Ainda sem aulas registradas"}
             </HomeDetailLink>
           </div>
         </section>
+      </div>
+      <div className="min-w-0 space-y-5">
+        <section className="overflow-hidden rounded-xl bg-card" aria-labelledby="home-progress-title">
+          <div className="academy-panel flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+            <div className="flex min-w-0 items-center gap-3">
+              <StudentAvatar name={profile.full_name} imageUrl={accountPhoto ?? enrollmentPhoto} sex={student?.sex} size="lg" className="size-14 shrink-0" />
+              <div className="min-w-0 space-y-1.5">
+                <h2 id="home-progress-title" className="text-xs font-semibold text-muted-foreground">Minha evolução</h2>
+                <p className="text-lg font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">{profile.full_name}</p>
+                {student?.rank_key ? <BeltBadge rankKey={student.rank_key} showName showRank={false} size="sm" className="max-w-full whitespace-normal [&>span:last-child]:whitespace-normal" /> : <p className="text-sm text-muted-foreground">Faixa a definir</p>}
+              </div>
+            </div>
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/15 text-primary-text sm:size-12">
+                <Zap className="size-5 fill-primary/20 sm:size-6" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-xs font-medium text-muted-foreground">Pontos de Espírito</h3>
+                <p className="text-xl font-semibold leading-tight tabular-nums text-primary-text">{points === null ? "—" : `${points} pts`}</p>
+              </div>
+            </div>
+          </div>
+          <div className="divide-y divide-border px-4 sm:px-5">
+            {student && trainingClass?.status === "active" ? (
+              <Suspense fallback={<div className="min-h-16" aria-busy="true" />}>
+                <StudentAchievementsHighlight earned={earned ?? []} entries={attendance.entries.map(({ lesson, record }) => ({
+                  lessonDate: lesson.lesson_date.slice(0, 10),
+                  status: record.status,
+                }))} />
+              </Suspense>
+            ) : null}
+            <HomeDetailLink href={ROUTES.studentEvolution}>Ver evolução</HomeDetailLink>
+          </div>
+        </section>
         {trainingClass?.status === "active" ? (
           <section aria-labelledby="home-ranking-title" className="flex min-w-0 items-center gap-4 rounded-xl bg-card p-4 sm:gap-5 sm:p-5">
-            <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-warning-soft text-primary-text sm:size-20">
-              <Trophy className="size-8 fill-primary/20 sm:size-10" strokeWidth={1.6} aria-hidden="true" />
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-warning-soft text-primary-text">
+              <Trophy className="size-5 fill-primary/20" strokeWidth={1.6} aria-hidden="true" />
             </span>
             <div className="min-w-0 space-y-1">
               <h2 id="home-ranking-title" className="text-sm font-medium text-muted-foreground">Ranking da turma · {month}</h2>
@@ -155,7 +155,7 @@ export async function StudentDashboardDynamic({ profile, minor, footer }: { prof
           </section>
         ) : null}
       </div>
-      {footer ? <div className="border-t border-border pt-2">{footer}</div> : null}
+      {footer ? <div className="border-t border-border pt-2 xl:col-span-2">{footer}</div> : null}
     </div>
   );
 }

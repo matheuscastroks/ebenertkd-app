@@ -66,17 +66,17 @@ async function GuardianMinorsList({ guardian, openId }: { guardian: Profile; ope
   }
 
   return <ul className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-      {minors.map((minor) => <li key={minor.$id} id={`dependente-${minor.$id}`} className="scroll-mt-24 rounded-xl bg-card p-5 shadow-xs">
+      {minors.map((minor) => <li key={minor.$id} id={`dependente-${minor.$id}`} className="@container/access min-w-0 scroll-mt-24 rounded-xl bg-card p-4 shadow-xs sm:p-5">
         <Collapsible defaultOpen={minor.$id === openId}>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 @min-[34rem]/access:flex-row @min-[34rem]/access:items-center @min-[34rem]/access:justify-between">
             <div className="flex min-w-0 items-center gap-3">
               <StudentAvatar name={minor.full_name} photoDocumentId={photoIds.get(minor.$id)} />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{minor.full_name}</p>
-                <p className="truncate text-sm text-muted-foreground">Usuário: {minor.username}</p>
+                <p className="text-base font-semibold [overflow-wrap:anywhere]">{minor.full_name}</p>
+                <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">Usuário: {minor.username}</p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex shrink-0 flex-wrap gap-2">
               <Button asChild variant="outline" className="min-h-11 flex-1 sm:flex-none">
                 <Link href={dependentSummaryPath(minor.$id)} aria-label={`Ver resumo de ${minor.full_name}`}>Ver resumo</Link>
               </Button>
@@ -89,9 +89,9 @@ async function GuardianMinorsList({ guardian, openId }: { guardian: Profile; ope
             </div>
           </div>
           <CollapsibleContent className="mt-4 space-y-4 border-t border-border pt-4">
-            <form action={resetMinorPasswordAction} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <form action={resetMinorPasswordAction} className="flex flex-col gap-3 @min-[29rem]/access:flex-row @min-[29rem]/access:items-end">
               <input type="hidden" name="minor_profile_id" value={minor.$id} />
-              <Field className="w-full flex-1 sm:max-w-xs">
+              <Field className="w-full min-w-0 flex-1 @min-[29rem]/access:max-w-xs">
                 <FieldLabel htmlFor={`minor-new-password-${minor.$id}`}>Nova senha de {minor.full_name.split(" ")[0]}</FieldLabel>
                 <NewPasswordField id={`minor-new-password-${minor.$id}`} name="password" type="password" autoComplete="new-password" minLength={8} placeholder="Mínimo de 8 caracteres" required className="h-11" />
               </Field>

@@ -32,10 +32,10 @@ export function NotificationCenter({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
       <section aria-label="Avisos pendentes" className="space-y-3 lg:col-span-7">
-        <div className="flex items-baseline justify-between gap-2">
+        <div className="space-y-1">
           <h2 className="text-base font-semibold text-foreground">Avisos pendentes</h2>
-          <span className="text-xs text-muted-foreground">
-            Clique em um aviso para abrir e concluir
+          <span className="text-sm text-muted-foreground">
+            Ao abrir um aviso, ele sai da lista de pendências.
           </span>
         </div>
         <NotificationInbox items={received} />
@@ -44,7 +44,7 @@ export function NotificationCenter({
       <section aria-label="Comunicados enviados" className="space-y-3 lg:col-span-5">
         <div>
           <h2 className="text-base font-semibold text-foreground">Comunicados enviados</h2>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Mensagens publicadas manualmente pela academia.
           </p>
         </div>
@@ -55,13 +55,13 @@ export function NotificationCenter({
               <Collapsible key={notification.$id} className="px-4 py-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-foreground">
+                    <p className="break-words text-sm font-semibold text-foreground">
                       {notification.title}
                     </p>
-                    <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                    <p className="mt-0.5 line-clamp-2 break-words text-sm text-muted-foreground">
                       {notification.body}
                     </p>
-                    <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                    <p className="mt-1 text-sm text-muted-foreground tabular-nums">
                       {audienceLabels[notification.audience]} ·{" "}
                       {new Date(notification.published_at).toLocaleString("pt-BR", {
                         day: "2-digit",

@@ -33,12 +33,14 @@ import { requireProfile } from "@/lib/auth/session";
 import { ROUTES } from "@/lib/navigation/routes";
 import { safeErrorMessage } from "@/lib/security/safe-error";
 import { ZodError } from "zod";
+import { InvalidLogo } from "@/features/academy/logo-service";
 
 export type AcademySaveResult =
   | { ok: true; revision: number }
   | { ok: false; error: "revision_conflict" | "invalid" | "failed"; fields?: Record<string, string> };
 
 function failure(error: unknown): AcademySaveResult {
+  if (error instanceof InvalidLogo) return { ok: false, error: "invalid", fields: { logo: "Use uma imagem PNG, JPEG ou WebP de até 5 MB e 16 megapixels." } };
   if (error instanceof Error && error.message === "revision_conflict") return { ok: false, error: "revision_conflict" };
   if (error instanceof PolicyValidationError) {
     return { ok: false, error: "invalid", fields: Object.fromEntries(error.issues.map((issue) => [issue.field, issue.message])) };
@@ -70,7 +72,9 @@ async function savePolicy(section: PolicySection, patch: Record<string, unknown>
 export async function saveAcademyIdentityAction(formData: FormData): Promise<AcademySaveResult> {
   const actor = await requireProfile("admin");
   try {
-    const saved = await saveAcademyIdentity(actor, identityFormToInput(formData), expectedRevision(formData), reasonOf(formData));
+    const file = formData.get("logo");
+    const logo = formData.get("remove_logo") === "yes" ? null : file instanceof File && file.size ? file : undefined;
+    const saved = await saveAcademyIdentity(actor, identityFormToInput(formData), expectedRevision(formData), reasonOf(formData), logo);
     revalidatePath("/", "layout");
     return { ok: true, revision: saved.revision };
   } catch (error) {

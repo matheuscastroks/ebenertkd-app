@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readFileSync("src/app/globals.css", "utf8").replaceAll("\r\n", "\n");
 type RGB = [number, number, number];
 
 /** Opacidade de uma cor (`oklch(L C H / 12%)`); cores sem alfa são opacas. */

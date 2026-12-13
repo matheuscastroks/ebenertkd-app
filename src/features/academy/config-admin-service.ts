@@ -2,6 +2,7 @@ import "server-only";
 
 import { AppwriteException, ID, Query, type Models } from "node-appwrite";
 import { writeAuditEvent } from "@/features/auth/service";
+import { storeLogo } from "./logo-service";
 import type { Profile } from "@/features/auth/types";
 import { DEFAULT_ACADEMY_IDENTITY, POLICY_SCHEMA_VERSION, type AcademyPolicies, type PolicySection } from "@/features/academy/defaults";
 import { resolveRankConfigs, type RankRow } from "@/features/academy/belt-rules";
@@ -103,15 +104,17 @@ async function writeVersionedRow(tableId: string, rowId: string, current: Stored
   }
 }
 
-export async function saveAcademyIdentity(actor: Profile, raw: unknown, expectedRevision: number, reason?: string) {
+export async function saveAcademyIdentity(actor: Profile, raw: unknown, expectedRevision: number, reason?: string, logo?: File | null) {
   requireAdmin(actor);
   const current = await readRow(APPWRITE_IDS.tables.academySettings, ACADEMY_SETTINGS_ROW_ID);
   // Campos que a tela de identidade não edita (federação, definida pelas faixas) mantêm o valor salvo.
   const input = academyIdentitySchema.parse({ federation: current?.federation ?? null, ...(raw as Record<string, unknown>) });
-  const data = { ...input, timezone: DEFAULT_ACADEMY_IDENTITY.timezone, updated_by_account_id: actor.account_id };
+  if ((current?.revision ?? 0) !== expectedRevision) throw new Error("revision_conflict");
+  const logoPatch = logo === undefined ? {} : { logo_file_id: logo ? await storeLogo(logo) : null };
+  const data = { ...input, ...logoPatch, timezone: DEFAULT_ACADEMY_IDENTITY.timezone, updated_by_account_id: actor.account_id };
   const saved = await writeVersionedRow(APPWRITE_IDS.tables.academySettings, ACADEMY_SETTINGS_ROW_ID, current, expectedRevision, data, {});
   invalidateTags(CACHE_TAGS.academySettings);
-  const fields = changedFields(current, input);
+  const fields = changedFields(current, { ...input, ...logoPatch });
   await appendRevision({ scope: "settings", section: "identity", entityId: saved.$id, revision: saved.revision, before: current ? pickFields(current, Object.keys(input)) : null, after: input, reason, actor });
   // Auditoria sem dado pessoal: só os nomes dos campos alterados.
   await writeAuditEvent("academy.settings.updated", actor.account_id, "academy_settings", saved.$id, { revision: saved.revision, changed_fields: fields });

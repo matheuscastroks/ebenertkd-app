@@ -48,7 +48,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "min-w-0 text-base leading-snug font-semibold text-foreground [overflow-wrap:anywhere] supports-[text-box:trim-both_cap_alphabetic]:[text-box:trim-both_cap_alphabetic] group-data-[size=sm]/card:text-sm",
+        "min-w-0 text-lg leading-snug font-semibold text-foreground [overflow-wrap:anywhere] supports-[text-box:trim-both_cap_alphabetic]:[text-box:trim-both_cap_alphabetic] group-data-[size=sm]/card:text-base",
         className
       )}
       {...props}
@@ -60,7 +60,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("max-w-prose text-sm leading-relaxed text-muted-foreground", className)}
       {...props}
     />
   )

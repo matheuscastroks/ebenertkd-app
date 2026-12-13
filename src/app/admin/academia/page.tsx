@@ -133,7 +133,7 @@ export default async function AdminAcademyOverviewPage() {
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
           {GROUPS.map((group) => (
             <section key={group.title} aria-labelledby={`ajustes-${group.title}`} className="min-w-0 space-y-2">
-              <h2 id={`ajustes-${group.title}`} className="px-1 text-sm font-medium text-muted-foreground">{group.title}</h2>
+              <h2 id={`ajustes-${group.title}`} className="px-1 text-base font-semibold text-foreground">{group.title}</h2>
               <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
                 {group.rows.map((row) => (
                   <li key={row.href}>

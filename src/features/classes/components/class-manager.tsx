@@ -185,11 +185,15 @@ export function ClassManager({
             description="Use Nova turma para cadastrar o primeiro horário. Os alunos escolhem a turma no cadastro."
           />
         ) : (
-          <div className="min-w-0 overflow-hidden rounded-xl bg-card shadow-xs">
+          <div className="min-w-0 overflow-hidden rounded-xl bg-card shadow-xs [&>[data-slot=table-container]]:scroll-ps-28 sm:[&>[data-slot=table-container]]:scroll-ps-40">
             <Table aria-label="Grade de turmas">
               <TableHeader className="bg-muted/40">
                 <TableRow>
-                  {TRAINING_CLASS_COLUMNS.map((column) => <TableHead key={column} scope="col">{column}</TableHead>)}
+                  {TRAINING_CLASS_COLUMNS.map((column) => (
+                    <TableHead key={column} scope="col" className="first:sticky first:left-0 first:z-10 first:bg-muted first:pl-3 sm:first:pl-5">
+                      {column}
+                    </TableHead>
+                  ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -197,14 +201,14 @@ export function ClassManager({
                   const active = trainingClass.status === "active";
                   return (
                     <TableRow key={trainingClass.$id}>
-                      <TableCell className="min-w-36 max-w-56 whitespace-normal break-words font-semibold">
-                        <Link href={adminClassPath(trainingClass.$id)} className="rounded-sm underline-offset-4 hover:underline focus-visible:underline">
+                      <TableCell className="sticky left-0 z-10 w-28 min-w-28 max-w-28 whitespace-normal bg-card first:pl-3 sm:w-40 sm:min-w-40 sm:max-w-40 sm:first:pl-5">
+                        <Link href={adminClassPath(trainingClass.$id)} className="flex min-h-11 items-center rounded-sm font-semibold [overflow-wrap:anywhere] underline-offset-4 hover:underline focus-visible:underline">
                           {trainingClass.name}
                         </Link>
                       </TableCell>
-                      <TableCell>{trainingClass.weekdays.map((day) => weekdayLabels[day] ?? day).join(", ") || "—"}</TableCell>
-                      <TableCell className="tabular-nums">{trainingClass.start_time} às {trainingClass.end_time}</TableCell>
-                      <TableCell className="whitespace-normal">{trainingClass.location || "—"}</TableCell>
+                      <TableCell className="min-w-28 max-w-40 whitespace-normal">{trainingClass.weekdays.map((day) => weekdayLabels[day] ?? day).join(", ") || "—"}</TableCell>
+                      <TableCell className="font-medium tabular-nums">{trainingClass.start_time} às {trainingClass.end_time}</TableCell>
+                      <TableCell className="min-w-28 max-w-48 whitespace-normal [overflow-wrap:anywhere]">{trainingClass.location || "—"}</TableCell>
                       <TableCell className="tabular-nums">{trainingClass.capacity ?? "Ilimitada"}</TableCell>
                       <TableCell>
                         <StatusBadge tone={active ? "success" : "neutral"}>{active ? "Ativa" : "Pausada"}</StatusBadge>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { academyLogoUrl } from "@/features/academy/identity-rules";
 import { getAcademyIdentity } from "@/features/academy/config-service";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/navigation/routes";
@@ -22,7 +23,7 @@ export default async function NotFound() {
             className="inline-flex items-center gap-3 rounded-xl p-2 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <Image
-              src="/brand-icon.png"
+              src={academyLogoUrl(identity)}
               alt=""
               width={48}
               height={48}

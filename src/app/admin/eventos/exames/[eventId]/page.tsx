@@ -34,9 +34,11 @@ async function ExamSubtitle({ eventId }: { eventId: string }) {
 async function ExamStatusHeaderAction({ eventId }: { eventId: string }) {
   const event = await loadExamEvent(eventId);
   return (
-    <StatusBadge tone={examEventTones[event.status]}>
-      {examEventLabels[event.status]}
-    </StatusBadge>
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="break-words text-lg font-semibold">{event.name}</span>
+      <span className="text-sm text-muted-foreground">{formatExamDate(event.event_date, { day: "2-digit", month: "short", year: "numeric" })}</span>
+      <StatusBadge tone={examEventTones[event.status]}>{examEventLabels[event.status]}</StatusBadge>
+    </div>
   );
 }
 

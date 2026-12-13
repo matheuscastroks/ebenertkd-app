@@ -33,8 +33,8 @@ export function AcademyConfigProvider({ value, children }: { value: PublicAcadem
 
 /** Sem provedor (testes, telas isoladas) devolve os valores atuais do código. */
 export function useAcademyBrand(): AcademyBrand {
-  const { shortName, displayName } = useContext(AcademyConfigContext);
-  return { shortName, displayName };
+  const { shortName, displayName, logoUrl } = useContext(AcademyConfigContext);
+  return { shortName, displayName, logoUrl };
 }
 
 export function useDueDayOptions(): number[] {

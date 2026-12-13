@@ -63,12 +63,22 @@ export function ScreenSegments({ label, segments }: { label: string; segments: N
 
 /**
  * No celular a barra rola de lado; o segmento ativo pode nascer fora da tela.
- * Centraliza só a barra (sem rolar a página) quando o link ativo é montado.
+ * Centraliza só a barra (sem rolar a página) na montagem e em mudanças de largura.
  */
 function centerInScroller(link: HTMLAnchorElement | null) {
   const scroller = link?.closest("nav");
-  if (!link || !scroller || scroller.scrollWidth <= scroller.clientWidth) return;
-  scroller.scrollLeft = link.offsetLeft - (scroller.clientWidth - link.offsetWidth) / 2;
+  if (!link || !scroller) return;
+  const center = () => {
+    if (scroller.scrollWidth > scroller.clientWidth) {
+      scroller.scrollLeft = link.offsetLeft - (scroller.clientWidth - link.offsetWidth) / 2;
+    }
+  };
+  center();
+  if (typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver(center);
+  observer.observe(scroller);
+  observer.observe(link);
+  return () => observer.disconnect();
 }
 
 function SegmentBar({ label, segments, active }: { label: string; segments: NavSegment[]; active?: NavSegment }) {
@@ -92,11 +102,11 @@ function SegmentBar({ label, segments, active }: { label: string; segments: NavS
                   if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) moveTo(event.currentTarget, true);
                 }}
                 className={cn(
-                  "relative z-1 inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-(--duration-fast) ease-(--ease-smooth-out) motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative z-1 inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 md:h-9 md:px-3 text-sm font-medium transition-colors duration-(--duration-fast) ease-(--ease-smooth-out) motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isActive ? "segmented-selected text-foreground group-data-[indicator-ready=true]/segments:bg-transparent" : "hover:text-foreground"
                 )}
               >
-                <Icon aria-hidden="true" className="size-4 shrink-0" />
+                <Icon aria-hidden="true" className="hidden size-4 shrink-0 md:block" />
                 {item.label}
               </Link>
             </li>

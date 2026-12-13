@@ -1,4 +1,6 @@
 import { getAcademyIdentity } from "@/features/academy/config-service";
+import { academyLogoUrl } from "@/features/academy/identity-rules";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PortalShell } from "@/components/dashboard/portal-shell";
@@ -16,7 +18,7 @@ import { requireCapability } from "@/lib/auth/session";
 import { ReadableDate } from "@/components/shared/readable-date";
 import { formatBrazilianPhone } from "@/lib/phone";
 import { ROUTES } from "@/lib/navigation/routes";
-import { ArrowRight, ShieldCheck, HeartPulse, Phone, Calendar, Users, FileText, Camera } from "@/components/ui/icons";
+import { ArrowRight, HeartPulse, Phone, Calendar, Users, FileText, Camera } from "@/components/ui/icons";
 
 const MEDICAL_LABELS: Record<MedicalComplianceStatus, string> = {
   valid: "Atestado em dia",
@@ -93,9 +95,9 @@ async function StudentCardContent({ profile }: { profile: Profile }) {
           aria-labelledby="digital-passport-heading"
           className="overflow-hidden rounded-xl bg-card shadow-xs divide-y divide-border"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-muted/40 px-5 py-3.5">
+          <div className="academy-panel flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="size-4 text-muted-foreground" aria-hidden="true" />
+              <Image src={academyLogoUrl(identity)} width={44} height={44} alt="" unoptimized className="size-11 shrink-0 rounded-lg bg-white object-contain p-1" />
               <h2 id="digital-passport-heading" className="text-sm font-semibold text-foreground">
                 {identity.display_name} · Passaporte do Aluno
               </h2>

@@ -9,7 +9,7 @@ import { useAcademyBrand } from "@/components/academy-config-provider";
 import { InstallModal } from "./install-modal";
 
 export function InstallAppCard() {
-  const { shortName } = useAcademyBrand();
+  const { shortName, logoUrl } = useAcademyBrand();
   const { isMounted, isStandalone, hasNativePrompt, promptInstall } = usePwaInstall();
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -34,7 +34,7 @@ export function InstallAppCard() {
         <div className="flex items-center gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted p-1 border border-border">
             <Image
-              src="/brand-icon.png"
+              src={logoUrl ?? "/brand-icon.png"}
               alt={shortName}
               width={32}
               height={32}

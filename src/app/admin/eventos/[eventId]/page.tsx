@@ -205,6 +205,8 @@ async function EventDetail({ admin, bundle, tab, ok, erro }: { admin: Profile; b
       subtitle={`${formatEventDay(event.starts_at)} · ${event.location_text || "Local a confirmar"}`}
       headerActions={
         <div className="flex flex-wrap items-center gap-2">
+          <span className="break-words text-lg font-semibold">{event.title}</span>
+          <span className="text-sm text-muted-foreground">{formatEventDay(event.starts_at)}</span>
           <EventTypeBadge type={event.event_type} />
           <EventStatusBadge status={event.status} />
         </div>

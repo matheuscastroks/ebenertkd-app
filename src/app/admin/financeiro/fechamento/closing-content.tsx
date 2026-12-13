@@ -100,14 +100,14 @@ function PendingSection({ data, label }: { data: ClosingOverview; label: string 
         <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs">
           {openCharges.slice(0, PENDING_PREVIEW).map((charge) => (
             <li key={charge.$id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-foreground">{charge.studentName}</p>
-                <p className="text-xs text-muted-foreground">
+              <div className="min-w-0 [overflow-wrap:anywhere]">
+                <p className="text-sm font-semibold text-foreground">{charge.studentName}</p>
+                <p className="text-sm text-muted-foreground">
                   {charge.description} · Vencimento{" "}
                   <span className="tabular-nums">{formatBusinessDateBr(charge.due_date)}</span>
                 </p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 max-sm:w-full">
                 <StatusBadge tone={charge.status === "proof_under_review" ? "info" : "danger"}>
                   {charge.status === "proof_under_review" ? "Comprovante enviado" : "Em atraso"}
                 </StatusBadge>

@@ -96,7 +96,7 @@ export function MobileBottomNav({ navItems }: { navItems: AppSidebarNavItem[] })
     });
   }
 
-  const itemClass = "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1.5 touch-manipulation transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const itemClass = "flex min-h-12 min-w-11 flex-auto min-[400px]:flex-1 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1.5 touch-manipulation transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   const menuActive = Boolean(section) && !tabs.some((tab) => tab.active);
 
@@ -115,7 +115,7 @@ export function MobileBottomNav({ navItems }: { navItems: AppSidebarNavItem[] })
             </span>
           ) : null}
         </span>
-        <span className="whitespace-nowrap text-xs leading-4">{tab.label}</span>
+        <span className="whitespace-nowrap text-xs leading-4 tracking-tight">{tab.label}</span>
       </>
     );
   }
@@ -133,7 +133,7 @@ export function MobileBottomNav({ navItems }: { navItems: AppSidebarNavItem[] })
             aria-current={tab.active ? "page" : undefined}
             className={cn(
               itemClass,
-              tab.active ? "font-semibold text-primary-text" : "font-medium text-muted-foreground hover:text-foreground"
+              tab.active ? "bg-primary/10 font-semibold text-primary-text" : "font-medium text-muted-foreground hover:text-foreground"
             )}
           >
             {renderContent(tab)}
@@ -147,7 +147,7 @@ export function MobileBottomNav({ navItems }: { navItems: AppSidebarNavItem[] })
           data-active={menuActive || undefined}
           className={cn(
             itemClass,
-            menuActive ? "font-semibold text-primary-text" : "font-medium text-muted-foreground hover:text-foreground"
+            menuActive ? "bg-primary/10 font-semibold text-primary-text" : "font-medium text-muted-foreground hover:text-foreground"
           )}
         >
           {renderContent({ key: "menu", label: "Menu", icon: Menu })}

@@ -16,8 +16,8 @@ export type FilterChip = {
  */
 export function FilterChips({ label, items, scroll = false }: { label: string; items: FilterChip[]; /** true para chips que levam a âncoras na própria página. */ scroll?: boolean }) {
   return (
-    <nav aria-label={label} className="no-scrollbar -mx-1 overflow-x-auto px-1">
-      <ul className="flex w-max gap-2">
+    <nav aria-label={label} className="-mx-1 px-1">
+      <ul className="flex flex-wrap gap-2">
         {items.map((item) => (
           <li key={item.href}>
             <Link
@@ -25,7 +25,7 @@ export function FilterChips({ label, items, scroll = false }: { label: string; i
               scroll={scroll}
               aria-current={item.active ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition-colors duration-(--duration-quick) motion-reduce:transition-none",
+                "inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 md:min-h-10 md:px-3.5 text-sm font-medium transition-colors duration-(--duration-quick) motion-reduce:transition-none",
                 item.active
                   ? "border-foreground bg-foreground text-background"
                   : "border-border bg-card text-foreground hover:bg-muted"

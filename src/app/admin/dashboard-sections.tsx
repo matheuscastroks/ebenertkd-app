@@ -75,7 +75,7 @@ export async function UrgentTasksSection() {
   if (!enrollments.length && !proofs.length) {
     return (
       <section className="space-y-3" aria-label="Pendências">
-        <h2 className="text-base font-semibold">Aguardando você</h2>
+        <h2 className="text-lg font-semibold tracking-tight">Aguardando você</h2>
         <div className="rounded-xl bg-card p-5 text-center text-sm text-muted-foreground shadow-xs">
           Tudo em dia. Nenhuma ficha ou comprovante esperando por você.
         </div>
@@ -87,7 +87,7 @@ export async function UrgentTasksSection() {
     <section className="space-y-3" aria-label="Pendências">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-base font-semibold text-foreground">Aguardando você</h2>
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">Aguardando você</h2>
           <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary-text tabular-nums">
             {totalUrgent} {totalUrgent === 1 ? "item" : "itens"}
           </span>
@@ -106,13 +106,13 @@ export async function UrgentTasksSection() {
                   <FileText className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-foreground">{student.full_name}</p>
+                  <p className="break-words text-sm font-semibold leading-snug text-foreground">{student.full_name}</p>
                   <p className="text-xs text-muted-foreground">
                     {enrollment?.status === "under_review" ? "Ficha em análise" : "Nova ficha enviada"}
                   </p>
                 </div>
               </div>
-              <Button asChild size="sm" variant="outline" className="min-h-9 shrink-0">
+              <Button asChild size="sm" variant="ghost" className="min-h-11 shrink-0 text-primary-text">
                 <Link href={adminEnrollmentPath(student.$id)}>
                   Analisar
                   <ArrowRightIcon className="size-3.5" aria-hidden="true" />
@@ -133,13 +133,13 @@ export async function UrgentTasksSection() {
                     <ReceiptText className="size-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-foreground">{name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Comprovante PIX · <span className="tabular-nums font-medium">{money(charge.amount_cents)}</span>
+                    <p className="break-words text-sm font-semibold leading-snug text-foreground">{name}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Comprovante PIX · <span className="whitespace-nowrap tabular-nums font-medium text-foreground">{money(charge.amount_cents)}</span>
                     </p>
                   </div>
                 </div>
-                <Button asChild size="sm" variant="outline" className="min-h-9 shrink-0">
+                <Button asChild size="sm" variant="ghost" className="min-h-11 shrink-0 text-primary-text">
                   <Link href={`${ROUTES.adminBilling}?status=proof_under_review&student=${encodeURIComponent(name)}#cobranca-${charge.$id}`}>
                     Conferir
                     <ArrowRightIcon className="size-3.5" aria-hidden="true" />
@@ -174,7 +174,7 @@ export async function TodayClassesSection() {
   // Só o próximo treino (ou o que está acontecendo) recebe a ação primária da tela.
   const nextId = (classes.find((item) => item.end_time > now) ?? classes.at(-1))?.$id;
   return <section className="space-y-3" aria-label="Treinos de hoje">
-    <h2 className="text-base font-semibold">Treinos de hoje</h2>
+    <h2 className="text-lg font-semibold tracking-tight">Treinos de hoje</h2>
     {classes.length ? <ul className="divide-y divide-border rounded-xl bg-card">
       {classes.map((item) => <li key={item.$id} className="flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="min-w-0">
@@ -183,7 +183,7 @@ export async function TodayClassesSection() {
         </div>
         <Button asChild variant={item.$id === nextId ? "default" : "outline"} className="min-h-11"><Link href={adminClassPath(item.$id)}><ClipboardCheckIcon aria-hidden="true" />Abrir treino</Link></Button>
       </li>)}
-    </ul> : <p className="text-sm text-muted-foreground">Nenhum treino agendado para hoje. A grade fica em Turmas.</p>}
+    </ul> : <p className="text-sm text-muted-foreground">Nenhum treino agendado para hoje. <Link className="font-medium text-primary-text underline underline-offset-4" href={ROUTES.adminClasses}>Ver grade</Link></p>}
   </section>;
 }
 
@@ -198,13 +198,13 @@ export async function OverdueSection() {
     <Link
       href={`${ROUTES.adminBilling}?status=overdue`}
       aria-label={overdue > 0 ? `Em atraso: ${money(overdue)}. Ver cobranças` : "Nenhuma mensalidade em atraso. Ver cobranças"}
-      className="t-interactive-row flex min-h-12 items-center justify-between gap-3 rounded-xl bg-card px-4 py-3 shadow-xs transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-muted motion-reduce:transition-none sm:px-5"
+      className="academy-panel t-interactive-row flex min-h-12 items-center justify-between gap-3 overflow-hidden rounded-xl px-4 py-3 shadow-xs transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-muted motion-reduce:transition-none sm:px-5"
     >
       <span className="text-sm text-muted-foreground">
-        {overdue > 0 ? "Em atraso" : "Mensalidades em dia"}
+        {overdue > 0 ? "Mensalidades em atraso" : "Mensalidades em dia"}
       </span>
       <span className="flex items-center gap-1">
-        {overdue > 0 ? <span className="text-sm font-semibold tabular-nums text-danger-text">{money(overdue)}</span> : null}
+        {overdue > 0 ? <span className="text-xl font-semibold tabular-nums tracking-tight text-danger-text">{money(overdue)}</span> : null}
         <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
       </span>
     </Link>
@@ -220,7 +220,7 @@ export async function NextExamSection() {
   return (
     <section className="space-y-3" aria-label="Próximo exame">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-foreground">Próximo exame de faixa</h2>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Próximo exame de faixa</h2>
         {exam ? (
           <Button asChild variant="ghost" size="sm" className="min-h-9 text-xs text-muted-foreground hover:text-foreground">
             <Link href={ROUTES.adminExams}>Ver exames</Link>
@@ -242,7 +242,7 @@ export async function NextExamSection() {
             </div>
 
             <div className="min-w-0 space-y-1">
-              <p className="truncate text-base font-semibold text-foreground">{exam.name}</p>
+              <p className="truncate text-lg font-semibold tracking-tight text-foreground">{exam.name}</p>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1 font-medium text-foreground">
                   <Calendar className="size-3.5 text-muted-foreground" aria-hidden="true" />
@@ -264,18 +264,14 @@ export async function NextExamSection() {
           </Button>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-xl bg-card p-6 text-center shadow-xs sm:p-8">
-          <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-            <Calendar className="size-5" aria-hidden="true" />
-          </div>
-          <p className="text-sm font-medium text-foreground">Nenhum exame de faixa agendado</p>
-          <p className="max-w-sm text-xs text-muted-foreground">
-            Crie uma banca para agendar a próxima data de avaliação e começar a inscrever os alunos elegíveis.
-          </p>
-          <Button asChild size="sm" variant="outline" className="min-h-9 mt-2">
-            <Link href={ROUTES.adminExams}>Acessar bancas de exame</Link>
-          </Button>
-        </div>
+        <Link href={ROUTES.adminExams} className="t-interactive-row flex items-center gap-3 rounded-xl bg-card p-4 shadow-xs hover:bg-muted">
+          <Calendar className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium">Nenhum exame de faixa agendado</span>
+            <span className="text-sm text-primary-text">Acessar bancas de exame</span>
+          </span>
+          <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+        </Link>
       )}
     </section>
   );

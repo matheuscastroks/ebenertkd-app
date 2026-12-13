@@ -23,6 +23,7 @@ type DashboardShellProps = {
   back?: BackTarget;
   /** Segmentos próprios da tela da pilha; aparecem mesmo com `back`. */
   segments?: NavSegment[];
+  help?: ReactNode;
   headerActions?: ReactNode;
   children: ReactNode;
 };
@@ -83,6 +84,7 @@ export function DashboardShell({
   subtitle,
   back,
   segments,
+  help,
   headerActions,
   children,
 }: DashboardShellProps) {
@@ -91,7 +93,7 @@ export function DashboardShell({
       data-slot="dashboard-content"
       className="min-h-0 min-w-0 flex-1 bg-background md:overflow-y-auto"
     >
-      <div className="dashboard-shell-layout relative flex min-w-0 flex-col gap-4 px-4 pt-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:gap-6 md:px-6 md:pt-4 md:pb-8">
+      <div className="dashboard-shell-layout relative mx-auto w-full max-w-[92rem] flex min-w-0 flex-col gap-4 px-4 pt-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:gap-6 md:px-6 md:pt-4 md:pb-8">
         <div className="sr-only">
           <h1>{title}</h1>
           <p>{subtitle}</p>
@@ -103,6 +105,7 @@ export function DashboardShell({
                 <ScreenSegments label={typeof title === "string" ? `Seções de ${title}` : "Seções da tela"} segments={segments} />
               ) : back ? <BackLink {...back} /> : <SectionSegments />}
             </div>
+            {help}
             <NotificationHeaderButton className="size-11" />
           </div>
           {(segments && back) || headerActions ? (

@@ -8,6 +8,7 @@ const store = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("./logo-service", () => ({ storeLogo: vi.fn(async () => "logo-" + "a".repeat(30)) }));
 vi.mock("next/cache", () => ({ updateTag: vi.fn(), revalidateTag: vi.fn(), unstable_cache: (load: () => unknown) => load }));
 vi.mock("@/features/auth/service", () => ({
   writeAuditEvent: vi.fn(async (event: string, _actor: string, _type: string, _id: string, metadata?: Record<string, unknown>) => {
@@ -66,6 +67,15 @@ describe("autorização das gravações de configuração", () => {
 });
 
 describe("saveAcademyIdentity", () => {
+  it("grava a logo gerada pelo servidor e permite voltar à marca padrão", async () => {
+    const input = { ...identity, theme_color: "#103592", logo_file_id: "arquivo-privado" };
+    const file = new File(["logo"], "marca.png");
+    const saved = await saveAcademyIdentity(admin, input, 0, undefined, file);
+    expect(saved).toMatchObject({ theme_color: "#103592", logo_file_id: "logo-" + "a".repeat(30) });
+    const cleared = await saveAcademyIdentity(admin, input, 1, undefined, null);
+    expect(cleared).toMatchObject({ theme_color: "#103592", logo_file_id: null });
+  });
+
   it("cria a linha na revisão 1, registra a revisão e audita sem dados pessoais", async () => {
     const saved = await saveAcademyIdentity(admin, identity, 0, "primeiro cadastro");
     expect(saved.revision).toBe(1);

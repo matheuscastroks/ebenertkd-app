@@ -11,7 +11,7 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.75rem;
+  --radius: 0.5rem;
   /*
    * Paleta alinhada ao Apple HIG (Color, Dark Mode, Branding):
    * - superfícies seguem a hierarquia agrupada do iOS: canvas (base) → cartão → elevado;
@@ -22,7 +22,7 @@
    * Contraste validado em light, dark e prefers-contrast: more.
    */
   /* Camadas — L0 canvas agrupado, L1 cartões, L2 popovers/sheets/modais */
-  --background: oklch(0.963 0.007 286);
+  --background: oklch(0.963 0.004 80);
   --foreground: oklch(0.18 0.006 286);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.18 0.006 286);
@@ -38,7 +38,7 @@
   --secondary: oklch(0.575 0.012 286 / 16%);
   --secondary-foreground: oklch(0.18 0.006 286);
   --muted: oklch(0.575 0.012 286 / 12%);
-  --muted-foreground: oklch(0.46 0.01 286);
+  --muted-foreground: oklch(0.435 0.012 265);
   --accent: oklch(0.575 0.012 286 / 12%);
   --accent-foreground: oklch(0.18 0.006 286);
   --destructive: oklch(0.553 0.225 27.3);
@@ -52,7 +52,7 @@
   --chart-3: oklch(0.529 0.191 278.3);
   --chart-4: oklch(0.615 0.213 312.4);
   --chart-5: oklch(0.65 0.238 17.9);
-  --sidebar: oklch(0.985 0.002 286);
+  --sidebar: oklch(0.994 0.001 80);
   --sidebar-foreground: oklch(0.18 0.006 286);
   --sidebar-primary: oklch(0.749 0.169 64.7);
   --sidebar-primary-foreground: oklch(0.18 0.006 286);
@@ -396,11 +396,81 @@
     background: var(--background);
   }
 
+  [data-slot="dashboard-content"] {
+    font-family: system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="dashboard-content"] :is(h1, h2, h3, [data-slot="card-title"]) {
+    font-family: var(--font-body), sans-serif;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  [data-slot="dashboard-content"] :is(p, [data-slot="card-description"]) {
+    text-wrap: pretty;
+  }
+
   a { text-decoration: none; }
   ::selection { background: var(--accent); }
 }
 
 .font-display { font-family: var(--font-body), sans-serif; }
+
+.academy-dobok {
+  isolation: isolate;
+  position: relative;
+  background: linear-gradient(155deg, var(--card) 35%, color-mix(in srgb, var(--primary) 7%, var(--card)));
+}
+
+.academy-dobok::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(150deg, transparent 10%, var(--primary-text) 49%, transparent 86%);
+  opacity: 0.14;
+  mask: url("/illustrations/academy-lattice.svg") repeat center / 5.5rem;
+}
+
+.academy-dobok > span {
+  position: relative;
+  isolation: isolate;
+}
+
+.academy-dobok > span::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  height: min(94%, 22rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  outline: 1px solid color-mix(in srgb, var(--primary-text) 30%, transparent);
+  outline-offset: 0.5rem;
+}
+
+.academy-panel {
+  isolation: isolate;
+  position: relative;
+  background-color: color-mix(in srgb, var(--primary) 6%, var(--card));
+}
+
+.academy-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 38%, var(--primary-text));
+  mask: url("/illustrations/academy-lattice.svg") repeat right center / 3.5rem;
+  opacity: 0.1;
+}
+
+@media (forced-colors: active) {
+  .academy-dobok::before, .academy-dobok > span::before, .academy-panel::before { display: none; }
+}
 
 @layer components {
   .segmented-indicator,
@@ -776,11 +846,19 @@
   }
 }
 
+@media (max-width: 47.999rem) {
+  /* Avisos já está na navegação inferior. Reserve a largura para as seções. */
+  [data-slot="dashboard-toolbar"]:has(nav) > button:not([data-portal-help]) {
+    display: none;
+  }
+}
+
 /* Telas sem navegação no topo usam Avisos da barra inferior no celular.
    No desktop, o botão fica ao lado da primeira linha do conteúdo. */
-.dashboard-shell-layout:has(> [data-slot="dashboard-header"] [data-slot="dashboard-toolbar-leading"]:empty):not(:has(> [data-slot="dashboard-header"] [data-slot="header-actions"])) {
+.dashboard-shell-layout:has(> [data-slot="dashboard-header"] [data-slot="dashboard-toolbar-leading"]:empty):not(:has(> [data-slot="dashboard-header"] [data-slot="header-actions"] > :not(template, script))) {
   > [data-slot="dashboard-header"] {
     display: none;
+    &:has([data-portal-help]) { display: flex; }
   }
 
   @media (min-width: 48rem) {
@@ -792,7 +870,11 @@
       display: block;
     }
 
-    > [data-slot="dashboard-body"] {
+    > [data-slot="dashboard-header"]:has([data-portal-help]) {
+      position: static;
+    }
+
+    > [data-slot="dashboard-header"]:not(:has([data-portal-help])) + [data-slot="dashboard-body"] {
       padding-inline-end: 3.5rem;
     }
   }

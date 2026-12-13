@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ConfigField } from "@/features/academy/components/config-field";
+import { BrandPicker } from "./brand-picker";
 import { useConfigSave } from "@/features/academy/components/use-config-save";
 import type { AcademyIdentity } from "@/features/academy/defaults";
 import { ConsequenceDialog } from "@/features/billing/components/consequence-dialog";
@@ -129,12 +130,11 @@ export function IdentityForm({ identity, revision }: { identity: AcademyIdentity
       <Card>
         <CardHeader>
           <CardTitle>Aparência</CardTitle>
-          <CardDescription>A cor do aplicativo instalado. O fuso horário é fixo em {identity.timezone}.</CardDescription>
+          <CardDescription>Escolha uma cor da logo ou informe um código hexadecimal. O contraste se ajusta ao tema de cada pessoa.</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-start gap-4">
-          <ConfigField id="theme_color" label="Cor do aplicativo" error={fieldErrors.theme_color} help="Formato #RRGGBB. O aplicativo já instalado só atualiza nome e cor ao ser reinstalado." className="w-full sm:w-44">
-            <Input id="theme_color" name="theme_color" defaultValue={identity.theme_color} maxLength={7} />
-          </ConfigField>
+        <CardContent>
+          <BrandPicker key={identity.logo_file_id ?? "default"} initial={identity.theme_color} error={fieldErrors.theme_color} logoError={fieldErrors.logo} />
+          <p className="mt-4 text-sm text-muted-foreground">Fuso horário fixo em {identity.timezone}.</p>
         </CardContent>
       </Card>
 
@@ -145,6 +145,7 @@ export function IdentityForm({ identity, revision }: { identity: AcademyIdentity
           title="Salvar identidade da academia?"
           effect="Contratos já emitidos não mudam. O aplicativo já instalado nos celulares pode exigir reinstalação para trocar o nome do ícone."
           summary={[
+            { label: "Cor de destaque", value: identity.theme_color, field: "theme_color" },
             { label: "Nome curto", value: identity.short_name, field: "short_name" },
             { label: "Nome de exibição", value: identity.display_name, field: "display_name" },
             { label: "Nome legal", value: identity.legal_name, field: "legal_name" }

@@ -9,6 +9,7 @@ const contexts = {
   achievement: "aspect-square w-24 max-w-full",
   recognition: "aspect-square w-16 max-w-full",
   empty: "size-28 sm:size-36",
+  auth: "min-h-0 w-full max-w-sm flex-1 shrink self-center",
 } as const;
 
 /** Decorative art: the surrounding text always carries the meaning and actions. */

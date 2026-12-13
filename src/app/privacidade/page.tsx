@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { academyLogoUrl } from "@/features/academy/identity-rules";
 import { getAcademyIdentity } from "@/features/academy/config-service";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,7 +41,7 @@ export default async function PrivacyPolicyPage() {
       <article className="mx-auto w-full max-w-2xl space-y-8">
         <header className="space-y-4">
           <Link href="/" className="inline-flex min-h-11 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-            <Image src="/brand-icon.png" alt="" width={40} height={40} unoptimized className="size-10 object-contain" />
+            <Image src={academyLogoUrl(identity)} alt="" width={40} height={40} unoptimized className="size-10 object-contain" />
             <span className="text-base font-semibold">{identity.short_name}</span>
           </Link>
           <div className="space-y-1.5">

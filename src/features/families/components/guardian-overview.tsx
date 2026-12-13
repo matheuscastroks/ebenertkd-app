@@ -27,15 +27,15 @@ export async function GuardianMinorsOverview({ guardian, minors }: { guardian: P
     .sort((a, b) => a.priority - b.priority);
   const primaryKey = primaryPendency(urgent)?.key;
 
-  return <div className="grid grid-cols-1 gap-x-4 gap-y-7 md:grid-cols-2 2xl:grid-cols-3">{data.map(({ minor, student, summary, next, trainingClass, pendencies, photoDocumentId }) => {
+  return <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 2xl:grid-cols-3">{data.map(({ minor, student, summary, next, trainingClass, pendencies, photoDocumentId }) => {
     const firstName = minor.full_name.split(" ")[0];
     const hasPrimaryAction = pendencies.some((item) => `${minor.$id}:${item.id}` === primaryKey);
     return <Card key={minor.$id} aria-labelledby={`dependent-${minor.$id}`} elevation={hasPrimaryAction ? "raised" : "flat"} className="@container/family min-w-0 only:col-span-full">
-      <CardHeader>
+      <CardHeader className="academy-panel pb-4">
         <div className="flex min-w-0 items-center gap-3">
           <StudentAvatar name={minor.full_name} photoDocumentId={photoDocumentId} size="md" className="size-14" />
           <div className="min-w-0 flex-1 space-y-1">
-            <h2 id={`dependent-${minor.$id}`} className="text-base font-semibold">
+            <h2 id={`dependent-${minor.$id}`} className="text-lg font-semibold">
               <Link href={dependentSummaryPath(minor.$id)} className="-my-2.5 block min-h-11 py-2.5 [overflow-wrap:anywhere] leading-6 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring">{minor.full_name}</Link>
             </h2>
             <div className="flex flex-wrap items-center gap-2">
@@ -44,17 +44,17 @@ export async function GuardianMinorsOverview({ guardian, minors }: { guardian: P
             </div>
           </div>
           <Link href={dependentSummaryPath(minor.$id)} aria-label={`Abrir ${minor.full_name}`} className="inline-flex min-h-11 shrink-0 items-center gap-1 self-start rounded-lg px-2 text-sm font-medium text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-ring">
-            <span className="sr-only sm:not-sr-only">Abrir</span><ChevronRight className="size-5 sm:size-4" aria-hidden="true" />
+            <span className="sr-only @min-[25rem]/family:not-sr-only">Abrir</span><ChevronRight className="size-5 sm:size-4" aria-hidden="true" />
           </Link>
         </div>
       </CardHeader>
-      <CardContent className="space-y-5 text-sm">
+      <CardContent className="flex flex-1 flex-col gap-5 text-sm">
         <section aria-label={`Pendências de ${firstName}`}>
           <PendencyList items={pendencies} primaryKey={primaryKey} keyPrefix={`${minor.$id}:`} subject={minor.full_name} emptyLabel={`Nada pendente para ${firstName}.`} />
         </section>
-        <dl className="grid grid-cols-1 gap-3 border-t border-border pt-4 @min-[23rem]/family:grid-cols-2">
-          <div className="space-y-0.5"><dt className="text-muted-foreground">Próximo treino</dt><dd className="font-medium tabular-nums">{formatNextTraining(next)}</dd>{trainingClass ? <dd className="text-muted-foreground">{trainingClass.name}</dd> : null}</div>
-          <div className="space-y-0.5"><dt className="text-muted-foreground">Frequência</dt><dd className="font-medium tabular-nums">{summary.total ? `${summary.rate}% · ${summary.attended} de ${summary.total} aulas` : "Ainda sem aulas registradas"}</dd></div>
+        <dl className="mt-auto grid grid-cols-1 gap-3 border-t border-border pt-4 @min-[23rem]/family:grid-cols-2">
+          <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]"><dt className="text-muted-foreground">Próximo treino</dt><dd className="text-base font-semibold tabular-nums">{formatNextTraining(next)}</dd>{trainingClass ? <dd className="text-muted-foreground">{trainingClass.name}</dd> : null}</div>
+          <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]"><dt className="text-muted-foreground">Frequência</dt><dd className="text-base font-semibold tabular-nums">{summary.total ? `${summary.rate}% · ${summary.attended} de ${summary.total} aulas` : "Ainda sem aulas registradas"}</dd></div>
         </dl>
       </CardContent>
     </Card>;

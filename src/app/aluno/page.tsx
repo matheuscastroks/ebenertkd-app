@@ -31,20 +31,29 @@ export default async function StudentPage() {
         </Suspense>
         <Suspense
           fallback={
-            <div className="space-y-5" aria-busy="true">
-              <div className="space-y-4 rounded-xl bg-card p-4 sm:p-6">
-                <div className="flex items-center gap-4">
-                  <Skeleton className="size-16 shrink-0 rounded-full sm:size-20" />
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <h2 className="text-xs font-semibold text-muted-foreground">Minha evolução</h2>
-                    <Skeleton className="h-7 w-44 max-w-full" />
-                    <Skeleton className="h-5 w-24" />
-                  </div>
+            <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:gap-6" aria-busy="true">
+              <div className="min-w-0 space-y-5">
+                <Skeleton className="h-6 w-32" />
+                <div className="space-y-3 rounded-xl bg-card p-4 sm:p-5">
+                  <h2 className="text-sm font-medium text-muted-foreground">Próximo treino</h2>
+                  <Skeleton className="h-7 w-56 max-w-full" />
+                  <Skeleton className="h-5 w-36 max-w-full" />
+                  <Skeleton className="h-10 w-full" />
                 </div>
-                <Skeleton className="h-2.5 w-full" />
               </div>
-              <div className="grid gap-4 lg:grid-cols-2">
-                <Skeleton className="h-28 rounded-xl" />
+              <div className="min-w-0 space-y-5">
+                <div className="space-y-4 rounded-xl bg-card p-4 sm:p-5">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="size-14 shrink-0 rounded-full" />
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <h2 className="text-xs font-semibold text-muted-foreground">Minha evolução</h2>
+                      <Skeleton className="h-6 w-44 max-w-full" />
+                      <Skeleton className="h-5 w-24 max-w-full" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-2.5 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
                 <Skeleton className="h-28 rounded-xl" />
               </div>
             </div>
