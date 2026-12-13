@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField, SelectItem } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
@@ -52,8 +53,6 @@ const MODE_LABELS: Record<AdjustmentMode, string> = {
   fixed: "Novo valor fixo (R$)",
   rounded: "Arredondar para valor cheio"
 };
-const SELECT_CLASS =
-  "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground shadow-xs outline-none focus-visible:border-primary/60 focus-visible:ring-3 focus-visible:ring-primary/20";
 
 function signed(cents: number) {
   return `${cents > 0 ? "+" : cents < 0 ? "−" : ""}${formatBrl(Math.abs(cents))}`;
@@ -313,10 +312,10 @@ export function AdjustmentWizard({
               {mode === "rounded" ? (
                 <div className="w-full space-y-1.5 sm:w-52">
                   <Label htmlFor="adj-round">Arredondar para cima em múltiplos de</Label>
-                  <select id="adj-round" className={SELECT_CLASS} value={roundTo} onChange={(event) => setRoundTo(event.target.value)}>
-                    <option value="500">R$ 5,00</option>
-                    <option value="1000">R$ 10,00</option>
-                  </select>
+                  <SelectField id="adj-round" value={roundTo} onValueChange={setRoundTo}>
+                    <SelectItem value="500">R$ 5,00</SelectItem>
+                    <SelectItem value="1000">R$ 10,00</SelectItem>
+                  </SelectField>
                 </div>
               ) : null}
               <div className="min-w-56 flex-1 space-y-1.5">
@@ -345,12 +344,12 @@ export function AdjustmentWizard({
             {scenarios.length > 0 ? (
               <div className="space-y-1.5">
                 <Label htmlFor="adj-scenario">Usar o valor da calculadora</Label>
-                <select id="adj-scenario" className={SELECT_CLASS} value={scenarioId} onChange={(event) => applyCalculatorValue(event.target.value)}>
-                  <option value="">Escolha um cenário salvo…</option>
+                <SelectField id="adj-scenario" value={scenarioId || "__none"} onValueChange={(value) => applyCalculatorValue(value === "__none" ? "" : value)}>
+                  <SelectItem value="__none">Escolha um cenário salvo…</SelectItem>
                   {scenarios.map((saved) => (
-                    <option key={saved.id} value={saved.id}>{saved.name}</option>
+                    <SelectItem key={saved.id} value={saved.id}>{saved.name}</SelectItem>
                   ))}
-                </select>
+                </SelectField>
                 {calculatorHint ? <p role="status" className="text-xs text-muted-foreground">{calculatorHint}</p> : null}
               </div>
             ) : (
@@ -370,21 +369,21 @@ export function AdjustmentWizard({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
               <div className="space-y-1.5">
                 <Label htmlFor="filter-class">Turma</Label>
-                <select id="filter-class" className={SELECT_CLASS} value={classFilter} onChange={(event) => setClassFilter(event.target.value)}>
-                  <option value="all">Todas</option>
+                <SelectField id="filter-class" value={classFilter} onValueChange={setClassFilter}>
+                  <SelectItem value="all">Todas</SelectItem>
                   {classes.map(([id, name]) => (
-                    <option key={id} value={id}>{name}</option>
+                    <SelectItem key={id} value={id}>{name}</SelectItem>
                   ))}
-                </select>
+                </SelectField>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="filter-window">Contrato vence em</Label>
-                <select id="filter-window" className={SELECT_CLASS} value={windowFilter} onChange={(event) => setWindowFilter(event.target.value)}>
-                  <option value="all">Qualquer prazo</option>
-                  <option value="30">Até 30 dias</option>
-                  <option value="60">Até 60 dias</option>
-                  <option value="90">Até 90 dias</option>
-                </select>
+                <SelectField id="filter-window" value={windowFilter} onValueChange={setWindowFilter}>
+                  <SelectItem value="all">Qualquer prazo</SelectItem>
+                  <SelectItem value="30">Até 30 dias</SelectItem>
+                  <SelectItem value="60">Até 60 dias</SelectItem>
+                  <SelectItem value="90">Até 90 dias</SelectItem>
+                </SelectField>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="filter-min">Valor atual de (R$)</Label>

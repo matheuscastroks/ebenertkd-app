@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField, SelectItem } from "@/components/ui/select";
 import { useState } from "react";
 import { BookOpen, CircleHelp, Languages, ListChecks, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -132,11 +133,11 @@ export function StudyGuideView({ modules, currentRankKey }: {
       {tab === "poomsae" || tab === "quiz" ? (
         <div className="max-w-sm space-y-1.5">
           <label htmlFor="study-rank" className="text-sm font-medium">Faixa de estudo</label>
-          <select id="study-rank" value={activeModule.rankKey} onChange={(event) => setSelectedKey(event.target.value as RankKey)} className="min-h-11 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+          <SelectField id="study-rank" value={activeModule.rankKey} onValueChange={(value) => setSelectedKey(value as RankKey)} className="min-h-11">
             {modules.map(({ rankKey, accessState }) => (
-              <option key={rankKey} value={rankKey}>{findRank(ranks, rankKey)?.display_name ?? rankShortLabel(rankKey, levelLabel)} · {accessState === "current" ? "Atual" : accessState === "review" ? "Revisão" : "Prévia"}</option>
+              <SelectItem key={rankKey} value={rankKey}>{findRank(ranks, rankKey)?.display_name ?? rankShortLabel(rankKey, levelLabel)} · {accessState === "current" ? "Atual" : accessState === "review" ? "Revisão" : "Prévia"}</SelectItem>
             ))}
-          </select>
+          </SelectField>
         </div>
       ) : null}
 

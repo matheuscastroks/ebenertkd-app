@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField, SelectItem } from "@/components/ui/select";
 import {
   DatePicker as ArkDatePicker,
   type DateValue,
@@ -8,7 +9,6 @@ import {
 import { Portal } from "@ark-ui/react/portal";
 import {
   CalendarIcon,
-  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ClockIcon,
@@ -309,80 +309,47 @@ export const DatePickerTodayTrigger = (
   );
 };
 
-const selectClassName =
-  "h-(--cell-size) w-full min-w-0 appearance-none bg-transparent py-0 ps-1.5 pe-6 font-medium text-sm outline-none";
-
-const selectWrapperClassName =
-  "has-focus:border-ring border-input has-focus:ring-ring/50 border has-focus:ring-3 relative inline-flex items-center rounded-(--cell-radius)";
-
-const selectIconClassName =
-  "pointer-events-none absolute inset-e-1.5 top-1/2 size-3.5 -translate-y-1/2 select-none text-muted-foreground";
-
-export const DatePickerYearSelect = (
-  props: React.ComponentProps<typeof ArkDatePicker.YearSelect>
-) => {
-  const { className, ...rest } = props;
-  const datePicker = useDatePickerContext();
+export const DatePickerYearSelect = ({ className }: { className?: string }) => {
+  const picker = useDatePickerContext();
+  const props = picker.getYearSelectProps();
 
   return (
-    <div
-      className={cn(selectWrapperClassName, className)}
-      data-slot="calendar-year-select-wrapper"
+    <SelectField
+      id={props.id}
+      aria-label={props["aria-label"]}
+      className={cn("h-(--cell-size) min-h-0 w-auto px-2", className)}
+      disabled={props.disabled}
+      value={String(picker.visibleRange.start.year)}
+      onValueChange={(value) => picker.focusYear(Number(value))}
     >
-      <select
-        className={selectClassName}
-        data-slot="calendar-year-select"
-        {...datePicker.getYearSelectProps()}
-        {...rest}
-      >
-        {datePicker.getYears().map((year) => (
-          <option disabled={year.disabled} key={year.value} value={year.value}>
-            {year.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDownIcon
-        aria-hidden="true"
-        className={selectIconClassName}
-        data-slot="calendar-year-select-icon"
-      />
-    </div>
+      {picker.getYears().map((option) => (
+        <SelectItem disabled={option.disabled} key={option.value} value={String(option.value)}>
+          {option.label}
+        </SelectItem>
+      ))}
+    </SelectField>
   );
 };
 
-export const DatePickerMonthSelect = (
-  props: React.ComponentProps<typeof ArkDatePicker.MonthSelect>
-) => {
-  const { className, ...rest } = props;
-  const datePicker = useDatePickerContext();
+export const DatePickerMonthSelect = ({ className }: { className?: string }) => {
+  const picker = useDatePickerContext();
+  const props = picker.getMonthSelectProps();
 
   return (
-    <div
-      className={cn(selectWrapperClassName, className)}
-      data-slot="calendar-month-select-wrapper"
+    <SelectField
+      id={props.id}
+      aria-label={props["aria-label"]}
+      className={cn("h-(--cell-size) min-h-0 w-auto px-2", className)}
+      disabled={props.disabled}
+      value={String(picker.visibleRange.start.month)}
+      onValueChange={(value) => picker.focusMonth(Number(value))}
     >
-      <select
-        className={selectClassName}
-        data-slot="calendar-month-select"
-        {...datePicker.getMonthSelectProps()}
-        {...rest}
-      >
-        {datePicker.getMonths({ format: "short" }).map((month) => (
-          <option
-            disabled={month.disabled}
-            key={month.value}
-            value={month.value}
-          >
-            {month.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDownIcon
-        aria-hidden="true"
-        className={selectIconClassName}
-        data-slot="calendar-month-select-icon"
-      />
-    </div>
+      {picker.getMonths({ format: "short" }).map((option) => (
+        <SelectItem disabled={option.disabled} key={option.value} value={String(option.value)}>
+          {option.label}
+        </SelectItem>
+      ))}
+    </SelectField>
   );
 };
 

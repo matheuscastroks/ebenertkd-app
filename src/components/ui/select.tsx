@@ -198,7 +198,26 @@ function SelectScrollDownButton({
   )
 }
 
+function SelectField({
+  id, className, children, placeholder, "aria-label": label, ...props
+}: React.ComponentProps<typeof Select> & {
+  id?: string
+  className?: string
+  placeholder?: string
+  "aria-label"?: string
+}) {
+  return (
+    <Select {...props}>
+      <SelectTrigger id={id} aria-label={label} className={className}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>{children}</SelectContent>
+    </Select>
+  )
+}
+
 export {
+  SelectField,
   Select,
   SelectContent,
   SelectGroup,

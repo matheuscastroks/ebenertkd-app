@@ -1,3 +1,4 @@
+import { SelectField, SelectItem } from "@/components/ui/select";
 import { Suspense } from "react";
 import { createAcademyItemAction, setAcademyItemStatusAction } from "@/app/actions/academy-items";
 import { PortalShell } from "@/components/dashboard/portal-shell";
@@ -32,10 +33,10 @@ function NewItemDialog() {
       <form action={createAcademyItemAction} className="space-y-4">
         <Field>
           <FieldLabel htmlFor="academy-item-kind">Tipo</FieldLabel>
-          <select id="academy-item-kind" name="kind" className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-            <option value="found">Achado</option>
-            <option value="delivery">Entrega</option>
-          </select>
+          <SelectField id="academy-item-kind" name="kind" defaultValue="found" className="min-h-11">
+            <SelectItem value="found">Achado</SelectItem>
+            <SelectItem value="delivery">Entrega</SelectItem>
+          </SelectField>
         </Field>
         <Field>
           <FieldLabel htmlFor="academy-item-description">Descrição do item</FieldLabel>

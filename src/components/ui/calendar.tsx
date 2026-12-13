@@ -1,5 +1,6 @@
 "use client"
 
+import { SelectField, SelectItem } from "@/components/ui/select";
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import {
@@ -72,14 +73,6 @@ function Calendar({
           "flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium",
           defaultClassNames.dropdowns
         ),
-        dropdown_root: cn(
-          "relative rounded-(--cell-radius)",
-          defaultClassNames.dropdown_root
-        ),
-        dropdown: cn(
-          "absolute inset-0 bg-popover opacity-0",
-          defaultClassNames.dropdown
-        ),
         caption_label: cn(
           "font-medium select-none",
           captionLayout === "label"
@@ -134,6 +127,7 @@ function Calendar({
         ...classNames,
       }}
       components={{
+        Dropdown: CalendarDropdown,
         Root: ({ className, rootRef, ...props }) => {
           return (
             <div
@@ -221,3 +215,24 @@ function CalendarDayButton({
 }
 
 export { Calendar, CalendarDayButton }
+
+function CalendarDropdown({ options, value, disabled, onChange, "aria-label": label }: import("react-day-picker").DropdownProps) {
+  return (
+    <SelectField
+      aria-label={label}
+      className="h-(--cell-size) min-h-0 w-auto gap-1 px-2 py-0"
+      disabled={disabled}
+      value={String(value)}
+      onValueChange={(next) => {
+        // DayPicker reads the selected month or year from event.target.value.
+        onChange?.({ target: { value: next } } as React.ChangeEvent<HTMLSelectElement>)
+      }}
+    >
+      {options?.map((option) => (
+        <SelectItem key={option.value} value={String(option.value)} disabled={option.disabled}>
+          {option.label}
+        </SelectItem>
+      ))}
+    </SelectField>
+  )
+}

@@ -90,16 +90,19 @@ describe("AdjustmentWizard", () => {
     expect(testId("monthly-gain")).toContain("40,00");
     await user.click(screen.getByRole("button", { name: "Voltar" }));
 
-    fireEvent.change(screen.getByLabelText("Turma"), { target: { value: "c2" } });
+    await user.click(screen.getByLabelText("Turma"));
+    await user.click(await screen.findByRole("option", { name: "Turma B" }));
     const table = screen.getByRole("table");
     expect(within(table).queryByLabelText("Novo valor de Ana Lima")).not.toBeInTheDocument();
     expect(within(table).getByLabelText("Novo valor de Caio Souza")).toBeInTheDocument();
     expect(screen.getByTestId("included-count")).toHaveTextContent("1 na lista");
   });
 
-  it("usa o valor de um cenário da calculadora como percentual", () => {
+  it("usa o valor de um cenário da calculadora como percentual", async () => {
+    const user = userEvent.setup();
     renderWizard();
-    fireEvent.change(screen.getByLabelText("Usar o valor da calculadora"), { target: { value: "sc1" } });
+    await user.click(screen.getByLabelText("Usar o valor da calculadora"));
+    await user.click(await screen.findByRole("option", { name: "Atual" }));
     expect(screen.getByLabelText("Percentual de reajuste (%)")).toHaveValue("39,6");
     expect(screen.getByRole("status")).toHaveTextContent(/A calculadora indica/);
   });
