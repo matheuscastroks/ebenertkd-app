@@ -1,3 +1,4 @@
+import { NumberInput, NumberInputGroup, NumberInputInput, NumberInputDecrement, NumberInputIncrement } from "@/components/ui/number-input";
 import Link from "next/link";
 import { Clock, MapPin } from "@/components/ui/icons";
 import { CalendarCheck2Icon } from "@/components/ui/calendar-check-2";
@@ -115,18 +116,15 @@ function Fields({
             required
           />
         </Field>
-        <Field className="w-40">
+        <Field className="w-full sm:w-52">
           <FieldLabel htmlFor={`class-capacity-${suffix}`}>Capacidade</FieldLabel>
-          <Input
-            id={`class-capacity-${suffix}`}
-            name="capacity"
-            type="number"
-            min="1"
-            max="500"
-            defaultValue={trainingClass?.capacity ?? ""}
-            placeholder="Ilimitado"
-            className="h-11 text-sm"
-          />
+          <NumberInput min={1} max={500} step={1} defaultValue={trainingClass?.capacity ?? ""}>
+            <NumberInputGroup className="min-h-11">
+              <NumberInputDecrement aria-label="Diminuir capacidade" />
+              <NumberInputInput id={`class-capacity-${suffix}`} name="capacity" placeholder="Ilimitado" />
+              <NumberInputIncrement aria-label="Aumentar capacidade" />
+            </NumberInputGroup>
+          </NumberInput>
         </Field>
       </div>
     </div>

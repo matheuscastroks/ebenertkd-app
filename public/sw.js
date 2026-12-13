@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ebenertkd-public-shell";
-const CACHE_VERSION = `${CACHE_PREFIX}-v2`;
+const CACHE_VERSION = `${CACHE_PREFIX}-v3`;
 const OFFLINE_URL = "/offline.html";
 const PUBLIC_ASSETS = [
   OFFLINE_URL,

@@ -5,6 +5,7 @@ import { previewComplianceImpactAction, saveCompliancePolicyAction } from "@/app
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { TagsInput, TagsInputItem } from "@/components/ui/tags-input";
 import { ConfigField } from "@/features/academy/components/config-field";
 import { useConfigSave } from "@/features/academy/components/use-config-save";
 import type { CompliancePolicy } from "@/features/academy/defaults";
@@ -13,7 +14,6 @@ import type { ComplianceImpact } from "@/features/academy/impact-rules";
 import { ConsequenceDialog } from "@/features/billing/components/consequence-dialog";
 import { parseIntegerInput } from "@/features/billing/money-input";
 
-const listText = (list: readonly number[]) => list.join(", ");
 const parseList = (text: string) =>
   text
     .split(/[,;\s]+/)
@@ -29,7 +29,9 @@ export function CompliancePolicyForm({ policy, revision }: { policy: ComplianceP
   const [medicalWindow, setMedicalWindow] = useState(String(policy.medical_expiring_window_days));
   const [parqValidity, setParqValidity] = useState(String(policy.parq_validity_days));
   const [parqWindow, setParqWindow] = useState(String(policy.parq_expiring_window_days));
-  const [reminders, setReminders] = useState(listText(policy.parq_reminder_days));
+  const [days, setDays] = useState(() => policy.parq_reminder_days.map(String));
+  const [draft, setDraft] = useState("");
+  const reminders = [...days, draft.trim()].filter(Boolean).join(", ");
   const [impact, setImpact] = useState<ComplianceImpact | null>(null);
   const [impactFailed, setImpactFailed] = useState(false);
   const [calculating, startCalculating] = useTransition();
@@ -80,7 +82,35 @@ export function CompliancePolicyForm({ policy, revision }: { policy: ComplianceP
               <Input id="parq_expiring_window_days" name="parq_expiring_window_days" inputMode="numeric" value={parqWindow} onChange={(event) => setParqWindow(event.target.value)} required />
             </ConfigField>
             <ConfigField id="parq_reminder_days" label="Lembretes do PAR-Q (dias antes)" error={fieldErrors.parq_reminder_days} help="Dias antes do vencimento em que o aluno ou responsável recebe o aviso. Use 0 para o dia do vencimento. Deixe vazio para não enviar lembretes.">
-              <Input id="parq_reminder_days" name="parq_reminder_days" inputMode="text" placeholder="Ex.: 30, 7, 0" value={reminders} onChange={(event) => setReminders(event.target.value)} />
+              <TagsInput
+                ids={{ input: "parq_reminder_days" }}
+                value={days}
+                inputValue={draft}
+                invalid={Boolean(fieldErrors.parq_reminder_days)}
+                onValueChange={({ value }) => setDays(value)}
+                onInputValueChange={({ inputValue }) => setDraft(inputValue)}
+                delimiter={/[,;\s]+/}
+                addOnPaste
+                blurBehavior="add"
+                placeholder="Ex.: 30, 7, 0"
+                size="lg"
+                translations={{
+                  deleteTagTriggerLabel: (day) => `Remover lembrete de ${day} dias`,
+                  tagAdded: (day) => `Lembrete de ${day} dias adicionado`,
+                  tagDeleted: (day) => `Lembrete de ${day} dias removido`,
+                  tagSelected: (day) => `Lembrete de ${day} dias selecionado`,
+                  tagEdited: (day) => `Editar lembrete de ${day} dias`,
+                  tagsPasted: (values) => `Dias adicionados: ${values.join(", ")}`,
+                  noTagsSelected: "Nenhum lembrete selecionado",
+                  inputLabel: () => "Lembretes do PAR-Q (dias antes)"
+                }}
+              >
+                {days.map((day, index) => (
+                  <TagsInputItem key={day} index={index} value={day}>{day}</TagsInputItem>
+                ))}
+              </TagsInput>
+              <input type="hidden" name="parq_reminder_days" value={reminders} />
+              <p className="text-xs text-muted-foreground">Separe os dias com vírgula ou Enter. Use 0 para avisar no vencimento.</p>
             </ConfigField>
           </div>
 

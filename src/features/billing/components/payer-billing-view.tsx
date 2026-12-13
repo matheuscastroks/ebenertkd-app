@@ -1,5 +1,7 @@
 "use client";
 
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+
 import { useMemo, useState } from "react";
 import { WalletCards } from "@/components/ui/icons";
 import { ChevronLeftIcon } from "@/components/ui/chevron-left";
@@ -92,7 +94,29 @@ export function PayerBillingView({ charges, proofs, settings, profileId, initial
     );
   };
   return <div className="space-y-5">
-    <div className="flex flex-wrap gap-2" aria-label="Filtrar pagamentos por situação">{views.map((option) => <Button key={option.value} type="button" variant="outline" size="sm" className="min-h-11 sm:min-h-9 aria-pressed:border-foreground aria-pressed:bg-muted aria-pressed:text-foreground" onClick={() => changeView(option.value)} aria-pressed={view === option.value}>{option.label}</Button>)}</div>
+    <ToggleGroup
+      type="single"
+      role="radiogroup"
+      aria-label="Filtrar pagamentos por situação"
+      className="w-full flex-wrap gap-2"
+      variant="outline"
+      size="sm"
+      value={view}
+      onValueChange={(value) => {
+        const selected = views.find((option) => option.value === value);
+        if (selected) changeView(selected.value);
+      }}
+    >
+      {views.map((option) => (
+        <ToggleGroupItem
+          key={option.value}
+          value={option.value}
+          className="min-h-11 data-[state=on]:border-foreground data-[state=on]:text-foreground sm:min-h-9"
+        >
+          {option.label}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]"><InputGroup className="h-10"><InputGroupAddon><SearchIcon className="size-4" aria-hidden="true" /></InputGroupAddon><InputGroupInput aria-label="Buscar cobrança" placeholder="Buscar cobrança" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} /></InputGroup><Select value={competence || ALL_MONTHS} onValueChange={(value) => { setCompetence(value === ALL_MONTHS ? "" : value); setPage(1); }}><SelectTrigger aria-label="Filtrar por mês" className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={ALL_MONTHS}>Todos os meses</SelectItem>{months.map((value) => <SelectItem key={value} value={value}>{formatCompetence(value)}</SelectItem>)}</SelectContent></Select></div>
     {filtered.length === 0 ? <EmptyState icon={<WalletCards className="size-5" aria-hidden="true" />} title="Nenhum pagamento encontrado" description="Experimente outro filtro ou período." /> : <>
       <div className="hidden overflow-hidden rounded-xl bg-card shadow-xs md:block"><Table><TableHeader><TableRow><TableHead>Cobrança</TableHead><TableHead>Competência</TableHead><TableHead>Vencimento</TableHead><TableHead>Valor</TableHead><TableHead>Situação</TableHead><TableHead className="text-right">Ação</TableHead></TableRow></TableHeader><TableBody>{visible.map((charge) => <TableRow key={charge.$id}><TableCell className="font-medium">{chargeTitle(charge)}</TableCell><TableCell>{formatCompetence(charge.competence)}</TableCell><TableCell>{date(charge.due_date)}</TableCell><TableCell className="font-semibold tabular-nums">{money(charge.amount_cents)}</TableCell><TableCell><StatusBadge tone={tones[charge.status]}>{labels[charge.status]}</StatusBadge></TableCell><TableCell className="text-right">{details(charge)}</TableCell></TableRow>)}</TableBody></Table></div>

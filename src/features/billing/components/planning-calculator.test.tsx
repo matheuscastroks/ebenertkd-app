@@ -133,12 +133,17 @@ describe("PlanningCalculator", () => {
     expect(screen.getByText("Déficit do mês")).toBeInTheDocument();
     expect(screen.queryByText(/abaixo do ponto de equilíbrio/)).not.toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText(/^Mensalidade: /), { target: { value: "10" } });
+    const fee = screen.getByRole("slider", { name: /^Mensalidade: / });
+    fee.focus();
+    await user.keyboard("{ArrowRight>10/}");
+    expect(fee).toHaveAttribute("aria-valuenow", "10");
     // 37 × 165 = 6.105
     expect(text("whatif-margin")).toContain("105,00");
 
-    fireEvent.change(screen.getByLabelText(/^Alunos: /), { target: { value: "-10" } });
-    fireEvent.change(screen.getByLabelText(/^Mensalidade: /), { target: { value: "-20" } });
+    screen.getByRole("slider", { name: /^Alunos: / }).focus();
+    await user.keyboard("{Home}");
+    fee.focus();
+    await user.keyboard("{Home}");
     // 32 × 120 = 3.840 < custos fixos de 2.000? não: 3.840 > 2.000, mas abaixo da meta
     expect(text("whatif-margin")).toContain("2.160,00");
 

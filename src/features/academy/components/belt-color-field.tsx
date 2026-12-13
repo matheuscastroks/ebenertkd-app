@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { BELT_COLOR_PALETTE, parseHexInput, swatchOutline } from "@/features/academy/belt-colors";
-import { cn } from "@/lib/utils";
+import {
+  ColorPicker,
+  ColorPickerSwatch,
+  ColorPickerSwatchGroup,
+  ColorPickerSwatchIndicator,
+  ColorPickerSwatchTrigger
+} from "@/components/ui/color-picker";
 
 /**
  * Escolha de cor da faixa: paleta de cores comuns para pré-seleção, seletor livre (color picker) e campo de hex.
@@ -24,6 +30,7 @@ export function BeltColorField({
 }) {
   const [text, setText] = useState(value);
   const [rejected, setRejected] = useState(false);
+  const selectedIndex = BELT_COLOR_PALETTE.findIndex((item) => item.hex === value.toLowerCase());
   // Quando a cor muda por fora (paleta, seletor), o campo de hex acompanha.
   const [seen, setSeen] = useState(value);
   if (seen !== value) {
@@ -36,27 +43,43 @@ export function BeltColorField({
       <span id={`${id}-label`} className="text-sm font-medium text-foreground">
         {label}
       </span>
-      <div role="radiogroup" aria-label={`${label}: cores comuns`} className="flex flex-wrap gap-1.5">
-        {BELT_COLOR_PALETTE.map((color) => {
-          const selected = value.toLowerCase() === color.hex;
-          return (
-            <button
+      <ColorPicker
+        className="w-full"
+        value={parseHexInput(value) ?? "#000000"}
+        onValueChange={({ value: next }) => onChange(next.toString("hex").toLowerCase())}
+      >
+        <ColorPickerSwatchGroup role="radiogroup" aria-label={`${label}: cores comuns`}>
+          {BELT_COLOR_PALETTE.map((color, index) => (
+            <ColorPickerSwatchTrigger
               key={color.id}
               type="button"
+              value={color.hex}
               role="radio"
-              aria-checked={selected}
+              aria-pressed={undefined}
+              aria-checked={value.toLowerCase() === color.hex}
+              tabIndex={index === Math.max(0, selectedIndex) ? 0 : -1}
               aria-label={color.label}
               title={color.label}
-              onClick={() => onChange(color.hex)}
-              className={cn(
-                "size-9 rounded-full border transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
-                selected && "ring-2 ring-ring ring-offset-2 ring-offset-background"
-              )}
-              style={{ backgroundColor: color.hex, borderColor: swatchOutline(color.hex) }}
-            />
-          );
-        })}
-      </div>
+              onKeyDown={(event) => {
+                const step = ["ArrowRight", "ArrowDown"].includes(event.key) ? 1
+                  : ["ArrowLeft", "ArrowUp"].includes(event.key) ? -1 : 0;
+                if (!step) return;
+                event.preventDefault();
+                const buttons = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+                if (!buttons?.length) return;
+                const next = buttons[(index + step + buttons.length) % buttons.length];
+                next.focus();
+                next.click();
+              }}
+              className="size-11 rounded-full"
+            >
+              <ColorPickerSwatch value={color.hex} style={{ borderColor: swatchOutline(color.hex) }}>
+                <ColorPickerSwatchIndicator className="m-auto size-6 rounded-full bg-black/65 [&[hidden]]:hidden [&_svg]:size-4" />
+              </ColorPickerSwatch>
+            </ColorPickerSwatchTrigger>
+          ))}
+        </ColorPickerSwatchGroup>
+      </ColorPicker>
       <div className="flex items-center gap-2">
         <input
           id={id}

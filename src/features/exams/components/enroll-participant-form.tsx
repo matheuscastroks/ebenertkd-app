@@ -1,12 +1,19 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { parseDate } from "@ark-ui/react/date-picker";
+import { CalendarDays } from "lucide-react";
 import { addExamParticipantAction } from "@/app/actions/exams";
 import { useBeltRanks } from "@/components/academy-config-provider";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { ArrowRightIcon } from "@/components/ui/arrow-right";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  DatePicker, DatePickerContent, DatePickerTrigger, DatePickerNextTrigger, DatePickerPrevTrigger,
+  DatePickerTable, DatePickerTableDays, DatePickerView, DatePickerViewControl, DatePickerViewDate,
+  DatePickerWeekDays
+} from "@/components/ui/date-picker";
 import { UserPlusIcon } from "@/components/ui/user-plus";
 import { examTargetRanks } from "@/features/academy/belt-rules";
 import { BeltBadge } from "@/features/students/components/belt-badge";
@@ -34,6 +41,7 @@ export function EnrollParticipantForm({
   const targetOptions = useMemo(() => examTargetRanks(ranks, currentRankKey, allowSkipGrades), [ranks, currentRankKey, allowSkipGrades]);
 
   const [selected, setSelected] = useState<string>(targetOptions[0]?.rank_key ?? "");
+  const [deadline, setDeadline] = useState("");
   const [fee, setFee] = useState(rankFeesReais[targetOptions[0]?.rank_key ?? ""] ?? defaultFeeReais);
 
   const targetFieldId = `${formId}-target-rank`;
@@ -91,7 +99,45 @@ export function EnrollParticipantForm({
 
       <Field>
         <FieldLabel htmlFor={formId + "-deadline"}>Prazo para responder</FieldLabel>
-        <Input id={formId + "-deadline"} name="reply_due_on" type="date" required className="h-11" />
+        <DatePicker
+          className="flex w-full items-center gap-1 p-0"
+          locale="pt-BR"
+          value={deadline.length === 10 ? [parseDate(deadline)] : []}
+          onValueChange={({ value }) => setDeadline(value[0]?.toString() ?? "")}
+          translations={{
+            trigger: (open) => open ? "Fechar calendário" : "Abrir calendário",
+            prevTrigger: () => "Mês anterior",
+            nextTrigger: () => "Próximo mês",
+            content: "Prazo para responder"
+          }}
+        >
+          <Input
+            id={formId + "-deadline"}
+            type="date"
+            name="reply_due_on"
+            required
+            max="9999-12-31"
+            value={deadline}
+            onChange={(event) => setDeadline(event.target.value)}
+            className="h-11 flex-1 [&::-webkit-calendar-picker-indicator]:hidden"
+          />
+          <DatePickerTrigger type="button" className="flex size-11 items-center justify-center rounded-md border hover:bg-muted">
+            <CalendarDays aria-hidden className="size-5" />
+          </DatePickerTrigger>
+          <DatePickerContent portalled={false} className="min-w-0 [--cell-size:clamp(1.875rem,10vw,2.5rem)]">
+            <DatePickerView view="day">
+              <DatePickerViewControl>
+                <DatePickerPrevTrigger />
+                <DatePickerViewDate />
+                <DatePickerNextTrigger />
+              </DatePickerViewControl>
+              <DatePickerTable>
+                <DatePickerWeekDays format="short" />
+                <DatePickerTableDays />
+              </DatePickerTable>
+            </DatePickerView>
+          </DatePickerContent>
+        </DatePicker>
         <FieldDescription>A cobrança será gerada quando o convite for aceito.</FieldDescription>
       </Field>
       <FormSubmitButton className="min-h-11 w-full" pendingLabel="Enviando convite…">

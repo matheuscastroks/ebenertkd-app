@@ -1,3 +1,4 @@
+import { NewPasswordField } from "@/components/ui/password-input";
 import { createMinorAction } from "@/app/actions/family";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
@@ -17,7 +18,7 @@ export function CreateMinorForm({ idPrefix }: { idPrefix: string }) {
     </Field>
     <Field>
       <FieldLabel htmlFor={`${idPrefix}-password`}>Senha inicial</FieldLabel>
-      <Input id={`${idPrefix}-password`} name="password" type="password" autoComplete="new-password" minLength={8} placeholder="Mínimo de 8 caracteres" required className="h-11" />
+      <NewPasswordField id={`${idPrefix}-password`} name="password" type="password" autoComplete="new-password" minLength={8} placeholder="Mínimo de 8 caracteres" required className="h-11" />
       <FieldDescription>Você pode trocar esta senha quando quiser.</FieldDescription>
     </Field>
     <FormSubmitButton className="h-11 w-full" pendingLabel="Criando acesso…">Criar acesso do dependente</FormSubmitButton>

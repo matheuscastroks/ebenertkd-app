@@ -1,5 +1,6 @@
 "use client";
 
+import { Slider } from "@/components/ui/slider";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { saveTuitionAdjustmentAction } from "@/app/actions/tuition-adjustment";
@@ -515,8 +516,17 @@ export function AdjustmentWizard({
             </div>
 
             <div className="space-y-2 rounded-xl border border-border p-4">
-              <Label htmlFor="departures">E se alguns alunos saírem por causa do aumento? {departures}</Label>
-              <input id="departures" type="range" min={0} max={maxDepartureSlider} step={1} value={departures} onChange={(event) => setDepartures(Number(event.target.value))} className="w-full accent-primary" />
+              <Label id="departures-label">E se alguns alunos saírem por causa do aumento? {departures}</Label>
+              <Slider
+                aria-labelledby="departures-label"
+                min={0}
+                max={maxDepartureSlider}
+                step={1}
+                value={[departures]}
+                getAriaValueText={(value) => `${value} ${value === 1 ? "saída" : "saídas"}`}
+                onValueChange={([next]) => setDepartures(next)}
+                className="min-h-11"
+              />
               <p className="text-sm text-muted-foreground" data-testid="departures-reading">
                 O reajuste ainda compensa com até <span className="font-medium text-foreground">{impact.maxDepartures}</span> saída{impact.maxDepartures === 1 ? "" : "s"}.
                 {" "}Com {departures} saída{departures === 1 ? "" : "s"}, o resultado mensal fica em{" "}

@@ -1,10 +1,10 @@
+import { NewPasswordField } from "@/components/ui/password-input";
 import Link from "next/link";
 import { confirmRecoveryAction } from "@/app/actions/auth";
 import { AuthShell, AuthTextLink } from "@/components/auth/auth-shell";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 
 export default async function ConfirmRecoveryPage({
   searchParams
@@ -37,7 +37,7 @@ export default async function ConfirmRecoveryPage({
 
         <Field>
           <FieldLabel htmlFor="new-password">Nova senha</FieldLabel>
-          <Input
+          <NewPasswordField
             id="new-password"
             name="password"
             type="password"

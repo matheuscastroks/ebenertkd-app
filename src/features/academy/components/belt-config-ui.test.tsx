@@ -71,6 +71,20 @@ describe("seletor de cor da faixa", () => {
     expect(screen.getByLabelText("Cor: código hexadecimal")).toHaveValue("#7c3aed");
   });
 
+  it("permite navegar pela paleta com as setas mantendo foco e hexadecimal sincronizados", async () => {
+    const user = userEvent.setup();
+    render(<ColorHost onChange={vi.fn()} />);
+    const white = screen.getByRole("radio", { name: "Branca" });
+    white.focus();
+    await user.keyboard("{ArrowLeft}");
+    const black = screen.getByRole("radio", { name: "Preta" });
+    expect(black).toHaveFocus();
+    expect(black).toHaveAttribute("aria-checked", "true");
+    await user.keyboard("{ArrowRight}");
+    expect(white).toHaveFocus();
+    expect(screen.getByLabelText("Cor: código hexadecimal")).toHaveValue("#ffffff");
+  });
+
   it("aceita uma cor livre pelo seletor (color picker)", () => {
     const onChange = vi.fn();
     render(<ColorHost onChange={onChange} />);

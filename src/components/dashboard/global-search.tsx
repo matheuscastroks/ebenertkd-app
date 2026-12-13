@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { CommandDialog } from "@/components/ui/command";
+import { Highlight } from "@/components/ui/highlight";
+import { Kbd } from "@/components/ui/kbd";
 import { SearchIcon, XIcon } from "@/components/ui/icons";
 import { Spinner } from "@/components/ui/spinner";
 import { useSidebar } from "@/components/ui/sidebar";
@@ -258,7 +260,7 @@ function GlobalSearchPanel({
                     >
                       <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium">{item.title}</span>
+                        <span className="block truncate font-medium"><Highlight query={trimmedQuery} text={item.title} ignoreCase className="rounded-sm px-0 text-inherit" /></span>
                         <span className="block truncate text-xs text-muted-foreground">
                           {item.subtitle}
                         </span>
@@ -321,20 +323,18 @@ export function GlobalSearch({
         <span className="min-w-0 flex-1 truncate text-left md:text-sm md:font-medium group-data-[collapsible=icon]:hidden">
           Buscar...
         </span>
-        <kbd className="hidden rounded bg-background/80 px-1.5 py-0.5 font-sans text-xs font-medium text-muted-foreground sm:inline-block group-data-[collapsible=icon]:hidden shadow-s">
+        <Kbd className="hidden rounded bg-background/80 px-1.5 py-0.5 font-sans text-xs font-medium text-muted-foreground sm:inline-block group-data-[collapsible=icon]:hidden shadow-s">
           {shortcutLabel}
-        </kbd>
+        </Kbd>
       </button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          showCloseButton={false}
-          className="top-[12vh] translate-y-0 gap-0 overflow-hidden border-0 p-0 sm:top-[14vh] sm:max-w-xl"
-        >
-          <DialogTitle className="sr-only">Busca rápida</DialogTitle>
-          <DialogDescription className="sr-only">
-            Pesquise telas, alunos, turmas e eventos da academia.
-          </DialogDescription>
+      <CommandDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Busca rápida"
+        description="Pesquise telas, alunos, turmas e eventos da academia."
+        className="top-[12vh] translate-y-0 gap-0 border-0 sm:top-[14vh] sm:max-w-xl"
+      >
           {open ? (
             <GlobalSearchPanel
               role={role}
@@ -343,8 +343,7 @@ export function GlobalSearch({
               onClose={() => setOpen(false)}
             />
           ) : null}
-        </DialogContent>
-      </Dialog>
+      </CommandDialog>
     </>
   );
 }

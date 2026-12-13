@@ -5,6 +5,7 @@ import { CheckCheck, CheckCircle2 } from "@/components/ui/icons";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { NotificationItem } from "./notification-item";
+import { Item, ItemGroup } from "@/components/ui/item";
 import type { InboxItem, NotificationKind } from "../types";
 
 const KIND_FILTERS: Array<{ value: "all" | NotificationKind; label: string }> = [
@@ -186,22 +187,27 @@ export function NotificationInbox({
       ) : null}
 
       {visibleItems.length > 0 ? (
-        <div
+        <ItemGroup
+          aria-label="Notificações"
           className={cn(
-            "t-stagger divide-y divide-border/60",
+            "t-stagger gap-0 divide-y divide-border/60",
             !compact && "overflow-hidden rounded-xl bg-card shadow-xs"
           )}
         >
           {visibleItems.map((item) => (
-            <NotificationItem
+            <Item
               key={item.recipient.$id}
-              notification={item}
-              compact={compact}
-              onMarkRead={handleMarkAsRead}
-              onNavigate={onNavigate}
-            />
+              className="block min-w-0 rounded-none border-0 p-0 focus-within:bg-muted/50"
+            >
+              <NotificationItem
+                notification={item}
+                compact={compact}
+                onMarkRead={handleMarkAsRead}
+                onNavigate={onNavigate}
+              />
+            </Item>
           ))}
-        </div>
+        </ItemGroup>
       ) : (
         <div
           className={cn(

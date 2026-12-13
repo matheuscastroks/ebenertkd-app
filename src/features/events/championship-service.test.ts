@@ -79,6 +79,8 @@ const stranger = { $id: "guardian-9", account_id: "acc-stranger", role: "guardia
 const minor = { $id: "minor-1", account_id: "acc-minor", role: "minor_student", capabilities: ["student"] } as Profile;
 
 const FUTURE = new Date(Date.now() + 30 * 86400_000).toISOString();
+// A categoria considera o ano do campeonato, inclusive quando os 30 dias cruzam janeiro.
+const competitionYear = Number(FUTURE.slice(0, 4));
 const PAST = new Date(Date.now() - 2 * 86400_000).toISOString();
 
 function seed({ deadlines = [] as Record<string, unknown>[] } = {}) {
@@ -88,9 +90,9 @@ function seed({ deadlines = [] as Record<string, unknown>[] } = {}) {
   store.seq = 0;
   for (const profile of [admin, adult, adult2, guardian, stranger, minor]) store.rows.profiles[profile.$id] = profile as unknown as Record<string, unknown>;
   const students = [
-    ["stu-adult", "adult-1", "1996-05-01T12:00:00.000Z", "masculino"],
-    ["stu-adult2", "adult-2", "1996-06-01T12:00:00.000Z", "feminino"],
-    ["stu-minor", "minor-1", "2012-05-01T12:00:00.000Z", "masculino"]
+    ["stu-adult", "adult-1", `${competitionYear - 30}-05-01T12:00:00.000Z`, "masculino"],
+    ["stu-adult2", "adult-2", `${competitionYear - 30}-06-01T12:00:00.000Z`, "feminino"],
+    ["stu-minor", "minor-1", `${competitionYear - 14}-05-01T12:00:00.000Z`, "masculino"]
   ] as const;
   for (const [id, profileId, birth, sex] of students) {
     store.rows.students[id] = { $id: id, profile_id: profileId, full_name: id, birth_date: birth, sex, rank_key: "gub-4" };

@@ -1,5 +1,6 @@
 "use client";
 
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useState } from "react";
 import { registerAdultAction } from "@/app/actions/auth";
 import { PasswordToggle } from "@/components/auth/login-card";
@@ -32,24 +33,18 @@ export function RegisterCard({ errorMessage, sharedReturnPath }: { errorMessage?
         {sharedReturnPath ? <input type="hidden" name="continuar" value={sharedReturnPath} /> : null}
         <fieldset className="space-y-2">
           <legend className="mb-2 text-sm font-medium">Para quem é a conta?</legend>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {ACCOUNT_TYPES.map((option, index) => (
+          <RadioGroup name="account_type" defaultValue="adult_student" aria-label="Para quem é a conta?" className="sm:grid-cols-2">
+            {ACCOUNT_TYPES.map((option) => (
               <label
                 key={option.value}
-                className="flex min-h-11 cursor-pointer flex-col justify-center gap-0.5 rounded-xl bg-muted px-3.5 py-3 text-left transition-[background-color,border-color,box-shadow] duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-muted/60 has-checked:bg-primary/15 has-checked:ring-1 has-checked:ring-primary-border has-focus-visible:ring-2 has-focus-visible:ring-ring motion-reduce:transition-none"
+                className="flex min-h-11 cursor-pointer flex-col justify-center gap-0.5 rounded-xl bg-muted px-3.5 py-3 text-left transition-[background-color,border-color,box-shadow] duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-muted/60 has-[[aria-checked=true]]:bg-primary/15 has-[[aria-checked=true]]:ring-1 has-[[aria-checked=true]]:ring-primary-border has-focus-visible:ring-2 has-focus-visible:ring-ring motion-reduce:transition-none"
               >
-                <input
-                  type="radio"
-                  name="account_type"
-                  value={option.value}
-                  defaultChecked={index === 0}
-                  className="sr-only"
-                />
+                <RadioGroupItem value={option.value} aria-label={option.label} className="mb-1 data-[state=checked]:bg-primary" />
                 <span className="block text-sm font-semibold leading-snug text-foreground">{option.label}</span>
                 <span className="block text-xs leading-snug text-muted-foreground">{option.hint}</span>
               </label>
             ))}
-          </div>
+          </RadioGroup>
           <p className="text-xs text-muted-foreground">
             Você treina e seus filhos também? Escolha “Para mim” e adicione os filhos depois, pelo painel.
           </p>

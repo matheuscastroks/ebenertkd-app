@@ -1,5 +1,6 @@
 "use client";
 
+import { Slider } from "@/components/ui/slider";
 import { useEffect, useMemo, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { deleteFinanceScenarioAction, saveFinanceScenarioAction } from "@/app/actions/tuition-adjustment";
 import { InfoTip } from "@/components/shared/info-tip";
@@ -622,12 +623,29 @@ function CalculatorBody({
                   <CardContent className="space-y-6">
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="whatif-students">Alunos: {studentsDelta > 0 ? `+${studentsDelta}` : studentsDelta}</Label>
-                        <input id="whatif-students" type="range" min={-10} max={20} step={1} value={studentsDelta} onChange={(event) => setStudentsDelta(Number(event.target.value))} className="w-full accent-primary" />
+                        <Label id="whatif-students-label">Alunos: {studentsDelta > 0 ? `+${studentsDelta}` : studentsDelta}</Label>
+                        <Slider
+                          aria-labelledby="whatif-students-label"
+                          min={-10}
+                          max={20}
+                          step={1}
+                          value={[studentsDelta]}
+                          onValueChange={([next]) => setStudentsDelta(next)}
+                          className="min-h-11"
+                        />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="whatif-fee">Mensalidade: {feeDeltaPercent > 0 ? `+${feeDeltaPercent}` : feeDeltaPercent}%</Label>
-                        <input id="whatif-fee" type="range" min={-20} max={30} step={1} value={feeDeltaPercent} onChange={(event) => setFeeDeltaPercent(Number(event.target.value))} className="w-full accent-primary" />
+                        <Label id="whatif-fee-label">Mensalidade: {feeDeltaPercent > 0 ? `+${feeDeltaPercent}` : feeDeltaPercent}%</Label>
+                        <Slider
+                          aria-labelledby="whatif-fee-label"
+                          min={-20}
+                          max={30}
+                          step={1}
+                          value={[feeDeltaPercent]}
+                          getAriaValueText={(value) => `${value}%`}
+                          onValueChange={([next]) => setFeeDeltaPercent(next)}
+                          className="min-h-11"
+                        />
                       </div>
                     </div>
 

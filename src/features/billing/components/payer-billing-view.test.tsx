@@ -42,7 +42,8 @@ describe("financeiro do pagador", () => {
 
   it("filtro de situação ativo não usa a cor da ação principal", () => {
     render(<PayerBillingView charges={[charge({})]} proofs={{}} settings={null} />);
-    const active = screen.getByRole("button", { name: "Em aberto", pressed: true });
+    const group = screen.getByRole("radiogroup", { name: "Filtrar pagamentos por situação" });
+    const active = within(group).getByRole("radio", { name: "Em aberto", checked: true });
     expect(active).toHaveAttribute("data-variant", "outline");
     expect(screen.getByRole("combobox", { name: "Filtrar por mês" })).toHaveTextContent("Todos os meses");
   });

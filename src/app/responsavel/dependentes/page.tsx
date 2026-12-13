@@ -1,3 +1,4 @@
+import { NewPasswordField } from "@/components/ui/password-input";
 import { cache, Suspense } from "react";
 import Link from "next/link";
 import { ChevronDownIcon } from "@/components/ui/chevron-down";
@@ -16,7 +17,6 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { CreateMinorForm } from "@/features/families/components/create-minor-form";
 import { dependentSummaryPath } from "@/features/families/paths";
 import { listGuardianMinors } from "@/features/families/service";
@@ -93,7 +93,7 @@ async function GuardianMinorsList({ guardian, openId }: { guardian: Profile; ope
               <input type="hidden" name="minor_profile_id" value={minor.$id} />
               <Field className="w-full flex-1 sm:max-w-xs">
                 <FieldLabel htmlFor={`minor-new-password-${minor.$id}`}>Nova senha de {minor.full_name.split(" ")[0]}</FieldLabel>
-                <Input id={`minor-new-password-${minor.$id}`} name="password" type="password" autoComplete="new-password" minLength={8} placeholder="Mínimo de 8 caracteres" required className="h-11" />
+                <NewPasswordField id={`minor-new-password-${minor.$id}`} name="password" type="password" autoComplete="new-password" minLength={8} placeholder="Mínimo de 8 caracteres" required className="h-11" />
               </Field>
               <FormSubmitButton variant="outline" className="h-11 w-full sm:w-auto" pendingLabel="Alterando…">Trocar senha</FormSubmitButton>
             </form>

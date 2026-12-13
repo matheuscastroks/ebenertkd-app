@@ -1,93 +1,34 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
-import { ImageIcon } from "@/components/ui/icons";
-import { FileTextIcon } from "@/components/ui/file-text";
-import { UploadIcon } from "@/components/ui/upload";
-import { XIcon } from "@/components/ui/x";
-import {
-  Attachment,
-  AttachmentAction,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-  AttachmentTrigger
-} from "@/components/ui/attachment";
+import { useId, useState } from "react";
+import { FileUpload, FileUploadDropzone, FileUploadList, FileUploadTrigger } from "@/components/ui/file-upload";
 import { Field, FieldLabel } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 
 export function FileField({ name, label, accept, description, required = false }: { name: string; label: string; accept: string; description: string; required?: boolean }) {
   const id = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File>();
-
+  const [error, setError] = useState(false);
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}{required ? " *" : ""}</FieldLabel>
-      <input
-        ref={inputRef}
-        id={id}
+      <FileUpload
+        ids={{ hiddenInput: id }}
         name={name}
-        type="file"
-        accept={accept}
         required={required}
-        className="sr-only"
-        onChange={(event) => setFile(event.target.files?.[0])}
-      />
-      <Attachment state={file ? "done" : "idle"} className="w-full">
-        {!file ? (
-          <>
-            <AttachmentMedia>
-              <UploadIcon className="size-4" aria-hidden="true" />
-            </AttachmentMedia>
-            <AttachmentContent>
-              <AttachmentTitle>Selecionar arquivo</AttachmentTitle>
-              <AttachmentDescription>{description}</AttachmentDescription>
-            </AttachmentContent>
-            <AttachmentTrigger
-              onClick={() => inputRef.current?.click()}
-              aria-label={`Selecionar ${label}`}
-            />
-          </>
-        ) : (
-          <>
-            <AttachmentMedia>
-              {file.type.startsWith("image/") ? (
-                <ImageIcon aria-hidden="true" />
-              ) : (
-                <FileTextIcon className="size-4" aria-hidden="true" />
-              )}
-            </AttachmentMedia>
-            <AttachmentContent>
-              <AttachmentTitle>{file.name}</AttachmentTitle>
-              <AttachmentDescription>
-                {Math.max(1, Math.ceil(file.size / 1024))} KB · pronto para enviar
-              </AttachmentDescription>
-            </AttachmentContent>
-            <AttachmentActions>
-              <AttachmentAction
-                type="button"
-                size="sm"
-                aria-label={`Trocar ${file.name}`}
-                onClick={() => inputRef.current?.click()}
-              >
-                Trocar
-              </AttachmentAction>
-              <AttachmentAction
-                type="button"
-                aria-label={`Remover ${file.name}`}
-                onClick={() => {
-                  if (inputRef.current) inputRef.current.value = "";
-                  setFile(undefined);
-                }}
-              >
-                <XIcon aria-hidden="true" />
-              </AttachmentAction>
-            </AttachmentActions>
-          </>
-        )}
-      </Attachment>
+        accept={accept.split(",").map((type) => type.trim())}
+        maxFiles={1}
+        translations={{ deleteFile: (file) => "Remover " + file.name }}
+        onFileChange={({ rejectedFiles }) => setError(rejectedFiles.length > 0)}
+      >
+        <FileUploadDropzone aria-label={`Arraste o arquivo para anexar a ${label}`} className="p-4">
+          <FileUploadTrigger asChild>
+            <Button type="button" variant="outline" aria-label={`Selecionar ${label}`}>Selecionar arquivo</Button>
+          </FileUploadTrigger>
+          <span className="text-sm text-muted-foreground">{description}</span>
+        </FileUploadDropzone>
+        <FileUploadList />
+        {error && <p role="alert" className="text-sm text-destructive">Selecione um único arquivo no formato indicado.</p>}
+      </FileUpload>
     </Field>
   );
 }
