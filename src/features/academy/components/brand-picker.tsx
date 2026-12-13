@@ -30,7 +30,9 @@ export function BrandPicker({ initial, error, logoError }: { initial: string; er
   const [remove, setRemove] = useState(false);
   const [image, setImage] = useState<string>();
   const input = useRef<HTMLInputElement>(null);
-  const source = remove ? "/brand-icon.png" : logoUrl ?? "/brand-icon.png";
+  const defaultLogo = "/api/academia/icone?size=96&dobok=1";
+  const hasLogo = logoUrl?.startsWith("/api/academia/logo?");
+  const source = remove ? defaultLogo : logoUrl ?? defaultLogo;
   const [color, setColor] = useState(initial);
   const [colors, setColors] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
@@ -80,12 +82,12 @@ export function BrandPicker({ initial, error, logoError }: { initial: string; er
           const file = e.target.files?.[0];
           setRemove(false);
           setImage(undefined);
-          void suggest(file ?? logoUrl ?? "/brand-icon.png");
+          void suggest(file ?? logoUrl ?? defaultLogo);
         }} />
         <input type="hidden" name="remove_logo" value={remove ? "yes" : "no"} />
         <p className="mt-2 text-sm text-muted-foreground" role="status">{notice || "PNG, JPEG ou WebP até 5 MB. A logo ficará pública no login."}</p>
         {logoError && <p role="alert" className="text-sm text-destructive">{logoError}</p>}
-        {(image || logoUrl) && <Button type="button" variant="link" className="px-0" onClick={() => {
+        {(image || hasLogo) && <Button type="button" variant="link" className="px-0" onClick={() => {
           if (input.current) input.current.value = "";
           setImage(undefined);
           setColor(initial);

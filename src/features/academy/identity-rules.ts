@@ -1,3 +1,4 @@
+import { appIconUrl } from "./app-icon";
 import { DEFAULT_ACADEMY_IDENTITY, type AcademyIdentity } from "@/features/academy/defaults";
 import { formatDocument } from "@/features/academy/validators";
 
@@ -41,12 +42,12 @@ export function resolveAcademyIdentity(row: AcademyIdentityRow | null | undefine
   return { ...(resolved as AcademyIdentity), revision: typeof row?.revision === "number" ? row.revision : 0, configured: Boolean(row) };
 }
 
-export function academyLogoUrl(identity: Pick<AcademyIdentity, "logo_file_id">) {
-  return identity.logo_file_id ? "/api/academia/logo?v=" + encodeURIComponent(identity.logo_file_id) : "/brand-icon.png";
+export function academyLogoUrl(identity: Pick<AcademyIdentity, "logo_file_id"> & Partial<Pick<AcademyIdentity, "theme_color">>) {
+  return identity.logo_file_id ? "/api/academia/logo?v=" + encodeURIComponent(identity.logo_file_id) : appIconUrl({ theme_color: identity.theme_color ?? DEFAULT_ACADEMY_IDENTITY.theme_color, logo_file_id: null }, 96);
 }
 
-export function toBrand(identity: Pick<AcademyIdentity, "short_name" | "display_name"> & Partial<Pick<AcademyIdentity, "logo_file_id">>): AcademyBrand {
-  return { shortName: identity.short_name, displayName: identity.display_name, ...(identity.logo_file_id ? { logoUrl: academyLogoUrl({ logo_file_id: identity.logo_file_id }) } : {}) };
+export function toBrand(identity: Pick<AcademyIdentity, "short_name" | "display_name"> & Partial<Pick<AcademyIdentity, "logo_file_id" | "theme_color">>): AcademyBrand {
+  return { shortName: identity.short_name, displayName: identity.display_name, ...(identity.logo_file_id || identity.theme_color ? { logoUrl: academyLogoUrl({ logo_file_id: identity.logo_file_id ?? null, theme_color: identity.theme_color }) } : {}) };
 }
 
 /** "Mestre Ebener Santos"; sem título, só o nome; sem nome, `fallback`. */

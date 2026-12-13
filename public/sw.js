@@ -1,19 +1,15 @@
 const CACHE_PREFIX = "ebenertkd-public-shell";
-const CACHE_VERSION = `${CACHE_PREFIX}-v3`;
+const CACHE_VERSION = `${CACHE_PREFIX}-v4`;
 const OFFLINE_URL = "/offline.html";
-const PUBLIC_ASSETS = [
-  OFFLINE_URL,
-  "/manifest.webmanifest",
-  "/brand-icon.png",
-  "/icon-192.png",
-  "/icon-512.png",
-  "/icon-maskable-192.png",
-  "/icon-maskable-512.png",
-  "/apple-touch-icon.png",
-];
+const PUBLIC_ASSETS = [OFFLINE_URL];
+const MANIFEST = "/manifest.webmanifest";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(PUBLIC_ASSETS)));
+  event.waitUntil(caches.open(CACHE_VERSION).then(async (cache) => {
+    await cache.addAll(PUBLIC_ASSETS);
+    // The first visit runs outside SW control. Seed the public identity for offline.html.
+    await cache.add(MANIFEST).catch(() => {});
+  }));
 });
 
 self.addEventListener("message", (event) => {
@@ -40,6 +36,23 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Never serve a stale academy identity while the network is available.
+  if (url.pathname === MANIFEST) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      try {
+        const response = await fetch(request);
+        if (response.ok && !response.redirected && response.headers.get("Content-Type")?.includes("json")) {
+          await cache.put(MANIFEST, response.clone()).catch(() => {});
+        }
+        return response;
+      } catch {
+        return (await cache.match(MANIFEST)) ?? Response.error();
+      }
+    })());
+    return;
+  }
+
   if (PUBLIC_ASSETS.includes(url.pathname)) {
     event.respondWith(caches.match(request).then((cached) => cached ?? fetch(request)));
   }
@@ -55,8 +68,8 @@ self.addEventListener("push", (event) => {
 
   event.waitUntil(self.registration.showNotification(payload.title ?? "Ebener TKD", {
     body: payload.body ?? "Você tem um novo aviso no aplicativo.",
-    icon: "/brand-icon.png",
-    badge: "/brand-icon.png",
+    icon: "/api/academia/icone?size=192",
+    badge: "/api/academia/icone?size=96&badge=1",
     data: { url: payload.url ?? "/avisos" },
     tag: payload.tag,
   }));

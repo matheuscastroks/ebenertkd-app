@@ -20,5 +20,5 @@ export async function GET(request: Request) {
       // A marca padrão mantém o acesso disponível se o Storage ficar indisponível.
     }
   }
-  return new Response(null, { status: 307, headers: { Location: "/brand-icon.png", "Cache-Control": "no-store" } });
+  return new Response(null, { status: 307, headers: { Location: "/api/academia/icone?size=96&dobok=1", "Cache-Control": "no-store" } });
 }

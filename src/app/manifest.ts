@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
 import { getAcademyIdentity } from "@/features/academy/config-service";
 
+import { appIconUrl } from "@/features/academy/app-icon";
+
+export const dynamic = "force-dynamic";
+
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const identity = await getAcademyIdentity();
   return {
@@ -16,36 +20,12 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: identity.theme_color,
     lang: "pt-BR",
     icons: [
-      {
-        src: "/brand-icon.png",
-        sizes: "96x96",
-        type: "image/png",
-        purpose: "any"
-      },
-      {
-        src: "/icon-192.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "any"
-      },
-      {
-        src: "/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "any"
-      },
-      {
-        src: "/icon-maskable-192.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "maskable"
-      },
-      {
-        src: "/icon-maskable-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable"
-      }
+      ...([96, 192, 512] as const).map((size) => ({
+        src: appIconUrl(identity, size), sizes: `${size}x${size}`, type: "image/png", purpose: "any" as const
+      })),
+      ...([192, 512] as const).map((size) => ({
+        src: appIconUrl(identity, size, true), sizes: `${size}x${size}`, type: "image/png", purpose: "maskable" as const
+      }))
     ]
   };
 }
