@@ -50,7 +50,7 @@ export function PixSettingsForm({ settings }: { settings: BillingSettings | null
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="flex flex-wrap items-start gap-4">
-          <Field className="min-w-56 flex-1">
+          <Field className="min-w-0 flex-1 basis-56">
             <FieldLabel htmlFor="pix-beneficiary-name">Beneficiário</FieldLabel>
             <Input id="pix-beneficiary-name" name="beneficiary_name" defaultValue={settings?.beneficiary_name} required />
           </Field>

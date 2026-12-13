@@ -2,8 +2,10 @@ import { Check } from "@/components/ui/icons";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
+export type EnrollmentStepId = "identificacao" | "contato" | "endereco" | "saude" | "treino" | "documentos";
+
 export type EnrollmentStep = {
-  id: "pessoais" | "saude" | "treino" | "documentos";
+  id: EnrollmentStepId;
   title: string;
   isValid: boolean;
 };
@@ -38,7 +40,7 @@ export function EnrollmentStepper({
         aria-label="Progresso da matrícula"
       />
 
-      <ol className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+      <ol className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 xl:grid-cols-6">
         {steps.map((step, index) => {
           const isCurrent = index === current;
           const isCompleted = step.isValid && !isCurrent;
@@ -59,7 +61,7 @@ export function EnrollmentStepper({
               >
                 {isCompleted ? <Check className="size-3" /> : index + 1}
               </span>
-              <span className="min-w-0 truncate">
+              <span className="min-w-0 break-words">
                 {step.title}
                 {step.isValid ? <span className="sr-only"> · Completo</span> : null}
               </span>

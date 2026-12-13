@@ -8,7 +8,7 @@ export default async function DependentEnrollmentPage({
   searchParams
 }: {
   params: Promise<{ profileId: string }>;
-  searchParams: Promise<{ saved?: string; submitted?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; submitted?: string; error?: string; indicacao?: string }>;
 }) {
   const [guardian, { profileId }, query] = await Promise.all([
     requireCapability("guardian"),

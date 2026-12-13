@@ -103,7 +103,7 @@ describe("EnrollmentForm", () => {
     expect(screen.getByLabelText(/CPF/)).toHaveAttribute("inputmode", "numeric");
     expect(screen.getByLabelText(/WhatsApp/)).toHaveAttribute("inputmode", "numeric");
     fireEvent.click(screen.getByRole("button", { name: "Avançar" }));
-    expect(screen.getByText("Passo 1 de 4 · Dados pessoais")).toBeInTheDocument();
+    expect(screen.getByText("Passo 1 de 6 · Identificação")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("Confira os campos obrigatórios");
   });
   it("restaura o que foi digitado após remontar o formulário", () => {
@@ -130,7 +130,7 @@ describe("EnrollmentForm", () => {
     expect(screen.getByLabelText(/Nome completo/)).toHaveValue("Ana Silva");
     expect(localStorage.getItem("enrollment-draft:p1:enrollment-1:1")).not.toBeNull();
   });
-  it("envia os quatro passos juntos com arquivo, selects e datas", async () => {
+  it("envia os seis passos juntos com arquivo, selects e datas", async () => {
     const user = userEvent.setup();
     // jsdom serializa sua lista interna vazia, ignorando input.files de userEvent.upload.
     // Reproduz a serialização do navegador sem substituir a submissão React nem a action.
@@ -153,11 +153,15 @@ describe("EnrollmentForm", () => {
       health_condition: "no", training_class_id: "class-1", sex: "feminino",
     } }} targetProfileId="profile-integration" classes={classes} />);
     await user.click(screen.getByRole("button", { name: "Avançar" }));
-    expect(screen.getByText("Passo 2 de 4 · Saúde")).toBeInTheDocument();
+    expect(screen.getByText("Passo 2 de 6 · Contato")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Avançar" }));
-    expect(screen.getByText("Passo 3 de 4 · Treino")).toBeInTheDocument();
+    expect(screen.getByText("Passo 3 de 6 · Endereço")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Avançar" }));
-    expect(screen.getByText("Passo 4 de 4 · Documentos")).toBeInTheDocument();
+    expect(screen.getByText("Passo 4 de 6 · Saúde")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Avançar" }));
+    expect(screen.getByText("Passo 5 de 6 · Treino")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Avançar" }));
+    expect(screen.getByText("Passo 6 de 6 · Documentos")).toBeInTheDocument();
     const photo = new File(["foto"], "aluno.png", { type: "image/png" });
     const photoInput = screen.getByLabelText("Foto do aluno *") as HTMLInputElement;
     await user.upload(photoInput, photo);
@@ -167,6 +171,8 @@ describe("EnrollmentForm", () => {
     const payload = vi.mocked(submitEnrollmentAction).mock.calls[0][0];
     expect(payload.get("target_profile_id")).toBe("profile-integration");
     expect(payload.get("full_name")).toBe("Guilherme Santos");
+    expect(payload.get("whatsapp")).toContain("9999-9999");
+    expect(payload.get("address_street")).toBe("Rua Central");
     expect(payload.get("emergency_contact_name")).toBe("Marta Santos");
     expect(payload.get("health_condition")).toBe("no");
     expect(payload.get("training_class_id")).toBe("class-1");
@@ -195,17 +201,41 @@ describe("EnrollmentForm", () => {
     );
 
     expect(screen.getByText("Matrícula enviada para análise")).toBeInTheDocument();
-    expect(screen.queryByText("Passo 1 de 4 · Dados pessoais")).not.toBeInTheDocument();
+    expect(screen.queryByText("Passo 1 de 6 · Identificação")).not.toBeInTheDocument();
     expect(screen.getByText("Documento precisa de correção")).toBeInTheDocument();
 
-    // Clicar em Corrigir documentos abre direto no passo 4
     await user.click(screen.getByRole("button", { name: "Corrigir documentos" }));
-    expect(screen.getByText("Passo 4 de 4 · Documentos")).toBeInTheDocument();
+    expect(screen.getByText("Passo 6 de 6 · Documentos")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Salvar alterações" })).toBeInTheDocument();
 
     // Voltar ao resumo retorna à tela de status
     await user.click(screen.getByRole("button", { name: /voltar ao resumo/i }));
     expect(screen.getByText("Matrícula enviada para análise")).toBeInTheDocument();
+  });
+
+  it("mostra a matrícula ativa como resumo e abre os dados somente ao editar", async () => {
+    const user = userEvent.setup();
+    render(
+      <EnrollmentForm
+        bundle={{
+          ...bundle,
+          enrollment: { ...enrollment, status: "active" },
+          student: { ...student, health_condition: "yes", health_details: "Asma", allergies: "Látex" },
+          documents: [documents[0]],
+        }}
+        targetProfileId="profile-1"
+        classes={classes}
+      />
+    );
+
+    expect(screen.getByText("Matrícula ativa")).toBeInTheDocument();
+    expect(screen.getByText("Asma")).toBeInTheDocument();
+    expect(screen.getByText("Látex")).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Nome completo/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Etapas da matrícula" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Editar ficha" }));
+    expect(screen.getByText("Passo 1 de 6 · Identificação")).toBeVisible();
+    expect(screen.getByLabelText(/Nome completo/)).toBeVisible();
   });
 
   it("exibe atalho para assinar contrato quando a matrícula aguarda assinatura", () => {

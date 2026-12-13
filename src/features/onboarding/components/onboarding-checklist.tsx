@@ -5,32 +5,37 @@ import Link from "next/link";
 import { CheckCircle2, ChevronDown, ChevronUp, Circle } from "@/components/ui/icons";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { OnboardingRole } from "../types";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export type ChecklistItem = {
   id: string;
   label: string;
   href: string;
   completed: boolean;
+  hint?: string;
 };
 
 export function OnboardingChecklist({
   role,
   items,
+  prompt,
+  onChoose,
 }: {
   role: OnboardingRole;
   items: ChecklistItem[];
+  prompt?: string;
+  onChoose?: (item: ChecklistItem) => void;
 }) {
   const [collapsed, setCollapsed] = useState(false);
 
   const completedCount = items.filter((i) => i.completed).length;
-  const progressPercent = Math.round((completedCount / items.length) * 100);
 
   if (completedCount === items.length) {
     return null; // All done, don't clutter dashboard
   }
+  const progressPercent = Math.round((completedCount / items.length) * 100);
 
   const roleTitles: Record<OnboardingRole, string> = {
     admin: "Primeiros Passos da Gestão",
@@ -40,14 +45,14 @@ export function OnboardingChecklist({
   };
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader className="p-4 pb-3">
+    <section>
+      <header className="px-2 pb-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <div>
-              <CardTitle className="text-sm font-semibold text-foreground">
-                {roleTitles[role]}
-              </CardTitle>
+              <h2 className="text-sm font-semibold text-foreground">
+                {prompt ?? roleTitles[role]}
+              </h2>
               <p className="text-sm text-muted-foreground">
                 {completedCount} de {items.length} etapas concluídas ({progressPercent}%)
               </p>
@@ -55,13 +60,13 @@ export function OnboardingChecklist({
           </div>
 
           <div className="flex items-center gap-2">
-            <Progress value={progressPercent} aria-valuenow={progressPercent} aria-label="Etapas concluídas" className="hidden w-24 sm:block" />
             <Button
               type="button"
               variant="ghost"
               size="icon"
               className="size-11"
               onClick={() => setCollapsed((prev) => !prev)}
+              aria-expanded={!collapsed}
               aria-label={collapsed ? "Expandir checklist" : "Recolher checklist"}
             >
               {collapsed ? (
@@ -72,20 +77,24 @@ export function OnboardingChecklist({
             </Button>
           </div>
         </div>
-      </CardHeader>
+        <Progress value={progressPercent} aria-valuenow={progressPercent} aria-label="Etapas concluídas" className="mt-2" />
+      </header>
 
       {!collapsed && (
-        <CardContent className="p-4 pt-1 border-t border-border">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 pt-2">
-            {items.map((item) => (
+        <ul className="divide-y divide-border border-t border-border">
+            <TooltipProvider>{items.map((item) => {
+              const link = (
               <Link
                 key={item.id}
                 href={item.href}
+                onClick={(event) => {
+                  if (!item.completed && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onChoose?.(item);
+                }}
                 className={cn(
-                  "flex min-h-11 items-center gap-2.5 rounded-lg border p-2.5 text-sm transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) motion-reduce:transition-none",
+                  "flex min-h-11 items-center gap-2.5 px-2 py-2 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
                   item.completed
-                    ? "border-border bg-success-soft text-muted-foreground line-through"
-                    : "border-border bg-card hover:bg-muted text-foreground font-medium"
+                    ? "text-muted-foreground"
+                    : "text-foreground font-medium"
                 )}
               >
                 {item.completed ? (
@@ -93,12 +102,13 @@ export function OnboardingChecklist({
                 ) : (
                   <Circle className="size-4 text-muted-foreground shrink-0" />
                 )}
-                <span className="truncate">{item.label}</span>
+                <span>{item.label}</span>
               </Link>
-            ))}
-          </div>
-        </CardContent>
+              );
+              return <li key={item.id}>{item.hint ? <Tooltip><TooltipTrigger asChild>{link}</TooltipTrigger><TooltipContent>{item.hint}</TooltipContent></Tooltip> : link}</li>;
+            })}</TooltipProvider>
+        </ul>
       )}
-    </Card>
+    </section>
   );
 }

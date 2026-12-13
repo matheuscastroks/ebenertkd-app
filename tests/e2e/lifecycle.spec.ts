@@ -30,10 +30,15 @@ async function createClass(page: Page, name: string) {
 
 async function completeEnrollment(page: Page, className: string, cpf: string) {
   await page.goto("/aluno/matricula");
-  await expect(page.getByText("Passo 1 de 4 · Dados pessoais")).toBeVisible();
+  await expect(page.getByText("Passo 1 de 6 · Identificação")).toBeVisible();
   await page.getByLabel(/^CPF/).fill(cpf);
   await chooseDate(page, "enrollment-birth-date", "1990-01-15");
+  await chooseOption(page, /^Sexo/, "Masculino");
+  await page.getByRole("button", { name: "Avançar", exact: true }).click();
+  await expect(page.getByText("Passo 2 de 6 · Contato")).toBeVisible();
   await page.getByLabel(/^WhatsApp/).fill("21999999999");
+  await page.getByRole("button", { name: "Avançar", exact: true }).click();
+  await expect(page.getByText("Passo 3 de 6 · Endereço")).toBeVisible();
   await page.getByLabel(/^CEP/).fill("00000-000");
   await page.getByLabel(/^Rua \/ Logradouro/).fill("Rua de Teste");
   await page.getByLabel(/^Número/).fill("100");
@@ -41,19 +46,19 @@ async function completeEnrollment(page: Page, className: string, cpf: string) {
   await page.getByLabel(/^Cidade/).fill("Rio de Janeiro");
   await chooseOption(page, /^Estado/, "RJ");
   await page.getByRole("button", { name: "Avançar", exact: true }).click();
-  await expect(page.getByText("Passo 2 de 4 · Saúde")).toBeVisible();
+  await expect(page.getByText("Passo 4 de 6 · Saúde")).toBeVisible();
   await page.getByLabel(/^Nome do contato/).fill("Contato de Teste");
   await page.getByLabel(/^Parentesco/).fill("Familiar");
   await page.getByLabel(/^Telefone de emergência/).fill("21988888888");
   await chooseOption(page, /^Possui condição de saúde/, "Não");
   await page.getByRole("button", { name: "Avançar", exact: true }).click();
-  await expect(page.getByText("Passo 3 de 4 · Treino")).toBeVisible();
+  await expect(page.getByText("Passo 5 de 6 · Treino")).toBeVisible();
   await chooseDate(page, "enrollment-tkd-start", businessToday());
   await chooseOption(page, /^Turma desejada/, new RegExp(className));
   await chooseOption(page, /^Faixa atual/, /Branca/);
   await chooseOption(page, /^Dia de vencimento preferido/, "Dia 10 de cada mês");
   await page.getByRole("button", { name: "Avançar", exact: true }).click();
-  await expect(page.getByText("Passo 4 de 4 · Documentos")).toBeVisible();
+  await expect(page.getByText("Passo 6 de 6 · Documentos")).toBeVisible();
   await page.locator('input[type=file][name="profile_photo"]').setInputFiles(syntheticImage);
   await page.locator('input[type=file][name="medical_certificate"]').setInputFiles(syntheticImage);
   await submit(page, page.getByRole("button", { name: "Enviar para análise" }), /[?&]submitted=1/);

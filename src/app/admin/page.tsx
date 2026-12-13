@@ -11,7 +11,7 @@ export default async function AdminPage() {
   const profile = await requireProfile("admin");
   const today = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" }).format(new Date());
   return <PortalShell profile={profile} title="Hoje" subtitle={`${today[0].toUpperCase()}${today.slice(1)} · o que precisa de você agora.`}>
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-border">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-0 lg:divide-x lg:divide-border">
       <div className="min-w-0 space-y-6 lg:pr-6">
         <Suspense
           fallback={

@@ -17,7 +17,7 @@ export function GraduationCard({ rankKey, startedAtTkd, attendanceRate, title = 
   const { formLabel } = useBeltLabels();
   const current = findRank(ranks, rankKey);
   const next = nextEnabledRank(ranks, rankKey);
-  return <Card>
+  return <Card elevation="flat">
     <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
     <CardContent className="space-y-4 text-sm">
       <BeltBadge rankKey={rankKey} size="md" />

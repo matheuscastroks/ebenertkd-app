@@ -12,6 +12,10 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/app/actions/auth", () => ({ logoutAction: vi.fn() }));
+vi.mock("@/app/actions/onboarding-metrics", () => ({ recordOnboardingEvent: vi.fn() }));
+vi.mock("@/app/actions/referrals", () => ({ generateReferralCodeAction: vi.fn() }));
+vi.mock("@/features/students/referral-service", () => ({ countConfirmedReferralTrials: vi.fn() }));
+vi.mock("@/features/students/components/training-missions", () => ({ TrainingMissions: () => null }));
 vi.mock("@/app/actions/championships", () => ({ updateWeightAction: vi.fn(), uploadRegistrationDocumentAction: vi.fn() }));
 vi.mock("@/app/actions/events", () => ({ registerForEventAction: vi.fn(), cancelRegistrationAction: vi.fn(), rejectRegistrationAction: vi.fn(), confirmInterestAction: vi.fn() }));
 vi.mock("@/lib/auth/session", () => ({ requireProfile: async () => profile(), requireCapability: async () => profile() }));
@@ -92,7 +96,7 @@ it("renders complete protected illustration pages with synthetic data and zero n
     { name: "aluno-eventos", route: "/aluno/eventos", page: () => StudentEventsPage({ searchParams: Promise.resolve({}) }) },
     { name: "admin-eventos", route: "/admin/eventos", page: () => AdminEventsPage({ searchParams: Promise.resolve({}) }) },
     { name: "aluno-exames", route: "/aluno/exames", page: () => StudentExamsPage({}) },
-    { name: "aluno-conquistas", route: "/aluno/conquistas", page: () => StudentAchievementsPage() },
+    { name: "aluno-conquistas", route: "/aluno/conquistas", page: () => StudentAchievementsPage({}) },
   ];
   for (const item of cases) {
     for (const empty of [false, true]) {

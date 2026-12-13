@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/admin/financeiro/reajuste/campanha-1" }));
@@ -33,9 +33,12 @@ describe("ActiveSidebar", () => {
       </TooltipProvider>
     );
 
-    expect(screen.getByRole("link", { name: "Financeiro" })).toHaveAttribute("data-active", "true");
+    const finance = screen.getByRole("button", { name: "Financeiro" });
+    expect(finance).toHaveAttribute("data-active", "true");
     expect(screen.getByRole("link", { name: "Hoje" })).not.toHaveAttribute("data-active", "true");
-    // Segmentos não viram submenus no sidebar.
     expect(screen.queryByRole("link", { name: "Reajuste" })).not.toBeInTheDocument();
+    fireEvent.click(finance);
+    expect(screen.getByRole("link", { name: "Reajuste" })).toHaveAttribute("aria-current", "location");
+    expect(screen.getByRole("link", { name: "Cobranças" })).not.toHaveAttribute("aria-current");
   });
 });

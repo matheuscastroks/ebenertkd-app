@@ -6,7 +6,7 @@ import { ROUTES } from "@/lib/navigation/routes";
 export default async function StudentEnrollmentPage({
   searchParams
 }: {
-  searchParams: Promise<{ saved?: string; submitted?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; submitted?: string; error?: string; indicacao?: string }>;
 }) {
   const [actor, query] = await Promise.all([requireProfile(), searchParams]);
   if (!actor.capabilities.includes("student")) redirect(ROUTES.guardianDependents);

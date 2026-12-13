@@ -12,7 +12,8 @@ import { invalidateTags } from "@/lib/cache/invalidate";
 import { CACHE_TAGS } from "@/lib/cache/tags";
 import { getPolicy } from "@/features/academy/config-service";
 import { accessGrantedSentence } from "@/features/billing/access-lock-rules";
-import { notifyStudentFinancial } from "@/features/notifications/notification-service";
+import { notifyAdmins, notifyStudentFinancial } from "@/features/notifications/notification-service";
+import { grantReferralReward, reverseReferralReward } from "./referral-reward-service";
 
 async function confirmedPayment(chargeId: string) {
   const { tables, config } = createAppwriteAdminClient();
@@ -65,6 +66,7 @@ export async function decidePaymentProof(actor: Profile, raw: unknown) {
     await tables.updateRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.paymentProofs, rowId: proof.$id, data: { status: "approved", reviewed_by_account_id: actor.account_id, reviewed_at: now, updated_at: now }, transactionId });
     await tables.updateRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.charges, rowId: charge.$id, data: { status: "paid", updated_at: now }, transactionId });
     await tables.createRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.auditEvents, rowId: ID.unique(), data: { actor_account_id: actor.account_id, event_type: "billing.payment.confirmed", entity_type: "payment", entity_id: row.$id, metadata: JSON.stringify({ charge_id: charge.$id, method: "pix_proof" }), created_at: now }, permissions: [], transactionId });
+    await grantReferralReward(charge, row, transactionId, now);
     return row;
   });
   invalidateTags(CACHE_TAGS.billingCharges, CACHE_TAGS.charges(charge.student_id));
@@ -99,6 +101,7 @@ export async function recordManualPayment(actor: Profile, raw: unknown) {
     await Promise.all(pendingProofs.rows.map((proof) => tables.updateRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.paymentProofs, rowId: proof.$id, data: { status: "superseded", reviewed_by_account_id: actor.account_id, reviewed_at: now, updated_at: now }, transactionId })));
     await tables.updateRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.charges, rowId: charge.$id, data: { status: "paid", updated_at: now }, transactionId });
     await tables.createRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.auditEvents, rowId: ID.unique(), data: { actor_account_id: actor.account_id, event_type: "billing.payment.confirmed", entity_type: "payment", entity_id: row.$id, metadata: JSON.stringify({ charge_id: charge.$id, method: "manual" }), created_at: now }, permissions: [], transactionId });
+    await grantReferralReward(charge, row, transactionId, now);
     return row;
   });
   invalidateTags(CACHE_TAGS.billingCharges, CACHE_TAGS.charges(charge.student_id));
@@ -120,14 +123,23 @@ export async function reversePayment(actor: Profile, raw: unknown) {
   if (payment.status === "reversed") return payment;
   const charge = await tables.getRow<Charge>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.charges, rowId: payment.charge_id });
   const now = new Date().toISOString();
-  const updated = await inTransaction(async (transactionId) => {
+  const { updated, reviewReferral } = await inTransaction(async (transactionId) => {
     await tables.createRow<PaymentReversal>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.paymentReversals, rowId: ID.unique(), data: { payment_id: payment.$id, charge_id: charge.$id, reason: input.reason, reversed_by_account_id: actor.account_id, reversed_at: now, created_at: now }, permissions: [], transactionId });
     const row = await tables.updateRow<Payment>({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.payments, rowId: payment.$id, data: { status: "reversed", updated_at: now }, transactionId });
     await tables.updateRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.charges, rowId: charge.$id, data: { status: effectiveChargeStatus("pending", charge.due_date, now), updated_at: now }, transactionId });
     await tables.createRow({ databaseId: config.databaseId, tableId: APPWRITE_IDS.tables.auditEvents, rowId: ID.unique(), data: { actor_account_id: actor.account_id, event_type: "billing.payment.reversed", entity_type: "payment", entity_id: payment.$id, metadata: JSON.stringify({ charge_id: charge.$id, reason: input.reason }), created_at: now }, permissions: [], transactionId });
-    return row;
+    const reviewReferral = await reverseReferralReward(charge, payment.$id, transactionId);
+    return { updated: row, reviewReferral };
   });
   invalidateTags(CACHE_TAGS.billingCharges, CACHE_TAGS.charges(charge.student_id));
+  if (reviewReferral) {
+    await notifyAdmins({
+      title: "Revisar desconto de indicação",
+      body: "A primeira mensalidade de uma indicação foi estornada após o uso do desconto.",
+      actionUrl: "/admin/financeiro",
+      dedupeKey: `referral-reversal:${payment.$id}`
+    }).catch(() => undefined);
+  }
   await notifyStudentFinancial({
     studentId: charge.student_id,
     title: "Pagamento estornado",

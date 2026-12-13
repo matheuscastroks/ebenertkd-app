@@ -21,7 +21,7 @@ import {
   type AnimatedIconHandle,
 } from "@/lib/use-parent-hover-animation";
 
-export interface LucideAnimatedProps extends HTMLAttributes<HTMLDivElement> {
+export interface LucideAnimatedProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number | string;
   strokeWidth?: number | string;
   color?: string;
@@ -226,7 +226,7 @@ export function createAnimatedIcon(
         controls.start("normal");
       }, [controls]);
 
-      const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+      const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
         isControlledRef,
         start,
         stop
@@ -243,7 +243,7 @@ export function createAnimatedIcon(
       });
 
       const handleMouseEnter = useCallback(
-        (e: React.MouseEvent<HTMLDivElement>) => {
+        (e: React.MouseEvent<HTMLSpanElement>) => {
           if (isControlledRef.current) {
             onMouseEnter?.(e);
           } else if (!hasInteractiveParentRef.current) {
@@ -254,7 +254,7 @@ export function createAnimatedIcon(
       );
 
       const handleMouseLeave = useCallback(
-        (e: React.MouseEvent<HTMLDivElement>) => {
+        (e: React.MouseEvent<HTMLSpanElement>) => {
           if (isControlledRef.current) {
             onMouseLeave?.(e);
           } else if (!hasInteractiveParentRef.current) {
@@ -265,18 +265,18 @@ export function createAnimatedIcon(
       );
 
       return (
-        <div
+        <span
           ref={containerRef}
           aria-hidden={resolvedAriaHidden}
           className={cn(
-            "inline-flex shrink-0 items-center justify-center select-none [&>div>svg]:size-full",
+            "inline-flex shrink-0 items-center justify-center select-none [&>span>svg]:size-full",
             className
           )}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
           {...props}
         >
-          <motion.div
+          <motion.span
             animate={controls}
             initial="normal"
             variants={variants}
@@ -288,8 +288,8 @@ export function createAnimatedIcon(
               color={color}
               aria-hidden={true}
             />
-          </motion.div>
-        </div>
+          </motion.span>
+        </span>
       );
     }
   );

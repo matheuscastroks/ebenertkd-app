@@ -388,7 +388,7 @@ export function EnrollmentTable({ rows }: { rows: EnrollmentRow[] }) {
                     {action.hint ? (
                       <p className="text-xs text-muted-foreground">{action.hint}</p>
                     ) : null}
-                    <div className="flex items-center justify-between border-t border-border/40 pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-2">
                       <span className="text-sm text-muted-foreground">
                         Vencimento:{" "}
                         <strong className="text-foreground">

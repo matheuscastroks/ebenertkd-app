@@ -12,7 +12,7 @@ export interface PlusIconHandle {
   stopAnimation: () => void;
 }
 
-interface PlusIconProps extends HTMLAttributes<HTMLDivElement> {
+interface PlusIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -32,7 +32,7 @@ const PlusIcon = forwardRef<PlusIconHandle, PlusIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -50,7 +50,7 @@ const PlusIcon = forwardRef<PlusIconHandle, PlusIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -61,7 +61,7 @@ const PlusIcon = forwardRef<PlusIconHandle, PlusIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -72,7 +72,7 @@ const PlusIcon = forwardRef<PlusIconHandle, PlusIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -105,7 +105,7 @@ const PlusIcon = forwardRef<PlusIconHandle, PlusIconProps>(
           <path d="M5 12h14" />
           <path d="M12 5v14" />
         </motion.svg>
-      </div>
+      </span>
     );
   }
 );

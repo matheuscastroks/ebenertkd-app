@@ -28,7 +28,7 @@ import { Field, Section } from "./enrollment-form-fields";
 import type { TrainingClass } from "@/features/classes/types";
 import type { EnrollmentBundle } from "@/features/students/types";
 
-type StepProps = {
+export type EnrollmentStepProps = {
   bundle: EnrollmentBundle;
   classes: TrainingClass[];
   onValueChange?: (name: string, value: string) => void;
@@ -45,101 +45,164 @@ const documentStatusLabels: Record<string, string> = {
   rejected: "Precisa de correção",
 };
 
-export function PersonalEnrollmentStep({ bundle, onValueChange }: StepProps) {
+export function IdentificationEnrollmentStep({ bundle, onValueChange }: EnrollmentStepProps) {
   const { student } = bundle;
   const today = new Date().toLocaleDateString("sv-SE", {
     timeZone: "America/Sao_Paulo",
   });
 
   return (
-    <div className="divide-y divide-border">
-      <Section title="Identificação e contato">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-          <div className="sm:col-span-12 lg:col-span-6">
-            <Field
-              label="Nome completo"
-              name="full_name"
-              defaultValue={student.full_name}
-              required
-              autoComplete="name"
-            />
-          </div>
-          <div className="sm:col-span-6 lg:col-span-3">
-            <FormField>
-              <FieldLabel htmlFor="enrollment-cpf">CPF *</FieldLabel>
-              <MaskedInput
-                mask="cpf"
-                id="enrollment-cpf"
-                name="cpf"
-                defaultValue={student.cpf ?? ""}
-                required
-              />
-            </FormField>
-          </div>
-          <div className="sm:col-span-6 lg:col-span-3">
-            <DateField
-              id="enrollment-birth-date"
-              name="birth_date"
-              onValueChange={(value) => onValueChange?.("birth_date", value)}
-              label="Data de nascimento"
-              defaultValue={dateValue(student.birth_date)}
-              min="1920-01-01"
-              max={today}
-              required
-            />
-          </div>
-          <div className="sm:col-span-4 lg:col-span-3">
-            <FormField>
-              <FieldLabel htmlFor="enrollment-sex">Sexo *</FieldLabel>
-              <Select name="sex" defaultValue={student.sex ?? ""} onValueChange={(value) => onValueChange?.("sex", value)} required>
-                <SelectTrigger id="enrollment-sex" className="w-full">
-                  <SelectValue placeholder="Selecione" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="feminino">Feminino</SelectItem>
-                  <SelectItem value="masculino">Masculino</SelectItem>
-                </SelectContent>
-              </Select>
-              <FieldDescription>Usado para as categorias de campeonatos.</FieldDescription>
-            </FormField>
-          </div>
-          <div className="sm:col-span-4 lg:col-span-4">
-            <PhoneField
-              id="enrollment-whatsapp"
-              label="WhatsApp"
-              name="whatsapp"
-              defaultValue={student.whatsapp ?? ""}
-              required
-            />
-          </div>
-          <div className="sm:col-span-4 lg:col-span-5">
-            <PhoneField
-              id="enrollment-guardian-contact"
-              label="Contato do responsável"
-              name="guardian_contact"
-              defaultValue={student.guardian_contact ?? ""}
-              placeholder="(21) 9 6518-8988"
-            />
-          </div>
+    <Section title="Dados do aluno">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+        <div className="sm:col-span-12 lg:col-span-6">
+          <Field
+            label="Nome completo"
+            name="full_name"
+            defaultValue={student.full_name}
+            required
+            autoComplete="name"
+          />
         </div>
-      </Section>
-
-      <Section title="Endereço residencial" description="Busca automática pelo CEP.">
-        <AddressFields defaultValue={student.address} required compact />
-      </Section>
-    </div>
+        <div className="sm:col-span-6 lg:col-span-3">
+          <FormField>
+            <FieldLabel htmlFor="enrollment-cpf">CPF *</FieldLabel>
+            <MaskedInput
+              mask="cpf"
+              id="enrollment-cpf"
+              name="cpf"
+              defaultValue={student.cpf ?? ""}
+              required
+            />
+          </FormField>
+        </div>
+        <div className="sm:col-span-6 lg:col-span-3">
+          <DateField
+            id="enrollment-birth-date"
+            name="birth_date"
+            onValueChange={(value) => onValueChange?.("birth_date", value)}
+            label="Data de nascimento"
+            defaultValue={dateValue(student.birth_date)}
+            min="1920-01-01"
+            max={today}
+            required
+          />
+        </div>
+        <div className="sm:col-span-4 lg:col-span-3">
+          <FormField>
+            <FieldLabel htmlFor="enrollment-sex">Sexo *</FieldLabel>
+              <Select
+                name="sex"
+                defaultValue={student.sex ?? ""}
+                onValueChange={(value) => onValueChange?.("sex", value)}
+                required
+              >
+              <SelectTrigger id="enrollment-sex" className="w-full">
+                <SelectValue placeholder="Selecione" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="feminino">Feminino</SelectItem>
+                <SelectItem value="masculino">Masculino</SelectItem>
+              </SelectContent>
+            </Select>
+            <FieldDescription>Usado para as categorias de campeonatos.</FieldDescription>
+          </FormField>
+        </div>
+      </div>
+    </Section>
   );
 }
 
-export function HealthEnrollmentStep({ bundle }: StepProps) {
+export function ContactEnrollmentStep({ bundle }: EnrollmentStepProps) {
+  const { student } = bundle;
+
+  return (
+    <Section title="Telefones">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <PhoneField
+          id="enrollment-whatsapp"
+          label="WhatsApp"
+          name="whatsapp"
+          defaultValue={student.whatsapp ?? ""}
+          required
+        />
+        <PhoneField
+          id="enrollment-guardian-contact"
+          label="Contato do responsável"
+          name="guardian_contact"
+          defaultValue={student.guardian_contact ?? ""}
+        />
+      </div>
+    </Section>
+  );
+}
+
+export function AddressEnrollmentStep({ bundle }: EnrollmentStepProps) {
+  return (
+    <Section title="Endereço residencial">
+      <AddressFields defaultValue={bundle.student.address} required compact />
+    </Section>
+  );
+}
+
+export function HealthEnrollmentStep({ bundle, onValueChange }: EnrollmentStepProps) {
   const { student } = bundle;
 
   return (
     <div className="divide-y divide-border">
-      <Section
-        title="Contato de emergência"
-        description="Acionado apenas em caso de necessidade urgente."
-      >
+      <Section title="Condição de saúde" description="Acesso restrito ao professor e responsáveis.">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <FormField>
+            <FieldLabel htmlFor="health-condition">Possui condição de saúde? *</FieldLabel>
+            <Select
+              name="health_condition"
+              defaultValue={student.health_condition ?? ""}
+              onValueChange={(value) => onValueChange?.("health_condition", value)}
+              required
+            >
+              <SelectTrigger id="health-condition" className="w-full">
+                <SelectValue placeholder="Selecione" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="no">Não</SelectItem>
+                <SelectItem value="yes">Sim</SelectItem>
+              </SelectContent>
+            </Select>
+          </FormField>
+          <FormField>
+            <FieldLabel htmlFor="health-details">Detalhes da condição</FieldLabel>
+            <Textarea
+              id="health-details"
+              name="health_details"
+              defaultValue={student.health_details ?? ""}
+              placeholder="O que o professor precisa saber"
+              rows={2}
+              className="min-h-10"
+            />
+          </FormField>
+        </div>
+      </Section>
+
+      <Section title="Cuidados no treino">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field
+            label="Medicamentos de uso contínuo"
+            name="medications"
+            defaultValue={student.medications ?? ""}
+          />
+          <Field
+            label="Alergias"
+            name="allergies"
+            defaultValue={student.allergies ?? ""}
+          />
+          <Field
+            label="Lesões ou restrições físicas"
+            name="injuries"
+            defaultValue={student.injuries ?? ""}
+          />
+        </div>
+      </Section>
+
+      <Section title="Contato de emergência">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
           <div className="sm:col-span-12 lg:col-span-5">
             <Field
@@ -151,7 +214,7 @@ export function HealthEnrollmentStep({ bundle }: StepProps) {
           </div>
           <div className="sm:col-span-6 lg:col-span-3">
             <Field
-              label="Parentesco / Relação"
+              label="Parentesco ou vínculo"
               name="emergency_contact_relationship"
               defaultValue={student.emergency_contact_relationship ?? ""}
               required
@@ -168,72 +231,11 @@ export function HealthEnrollmentStep({ bundle }: StepProps) {
           </div>
         </div>
       </Section>
-
-      <Section
-        title="Saúde e bem-estar"
-        description="Acesso restrito ao professor e responsáveis."
-      >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-          <div className="sm:col-span-4 lg:col-span-3">
-            <FormField>
-              <FieldLabel htmlFor="health-condition">Possui condição de saúde? *</FieldLabel>
-              <Select
-                name="health_condition"
-                defaultValue={student.health_condition ?? ""}
-                required
-              >
-                <SelectTrigger id="health-condition" className="w-full">
-                  <SelectValue placeholder="Selecione" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="no">Não</SelectItem>
-                  <SelectItem value="yes">Sim</SelectItem>
-                </SelectContent>
-              </Select>
-            </FormField>
-          </div>
-          <div className="sm:col-span-8 lg:col-span-4">
-            <Field
-              label="Medicamentos de uso contínuo"
-              name="medications"
-              defaultValue={student.medications ?? ""}
-              placeholder="Se houver, liste aqui"
-            />
-          </div>
-          <div className="sm:col-span-6 lg:col-span-5">
-            <Field
-              label="Alergias"
-              name="allergies"
-              defaultValue={student.allergies ?? ""}
-              placeholder="Medicamentos, alimentos ou outras"
-            />
-          </div>
-          <div className="sm:col-span-6 lg:col-span-5">
-            <Field
-              label="Lesões anteriores ou restrições físicas"
-              name="injuries"
-              defaultValue={student.injuries ?? ""}
-              placeholder="Cirurgias, articulações, etc."
-            />
-          </div>
-          <FormField className="sm:col-span-12 lg:col-span-7">
-            <FieldLabel htmlFor="health-details">Detalhes da condição de saúde</FieldLabel>
-            <Textarea
-              id="health-details"
-              name="health_details"
-              defaultValue={student.health_details ?? ""}
-              placeholder="Informações adicionais relevantes para o treino"
-              rows={2}
-              className="min-h-10 resize-none"
-            />
-          </FormField>
-        </div>
-      </Section>
     </div>
   );
 }
 
-export function TrainingEnrollmentStep({ bundle, classes, onValueChange }: StepProps) {
+export function TrainingEnrollmentStep({ bundle, classes, onValueChange }: EnrollmentStepProps) {
   const dueDayOptions = useDueDayOptions();
   const currentDueDay = bundle.enrollment.requested_due_day;
   const dueDayChoices = currentDueDay && !dueDayOptions.includes(currentDueDay) ? [...dueDayOptions, currentDueDay].sort((a, b) => a - b) : dueDayOptions;
@@ -326,7 +328,7 @@ export function TrainingEnrollmentStep({ bundle, classes, onValueChange }: StepP
   );
 }
 
-export function DocumentsEnrollmentStep({ bundle }: StepProps) {
+export function DocumentsEnrollmentStep({ bundle }: EnrollmentStepProps) {
   const { student, documents } = bundle;
   const profilePhoto = documents.find(
     (document) => document.document_type === "profile_photo" && document.status !== "rejected"

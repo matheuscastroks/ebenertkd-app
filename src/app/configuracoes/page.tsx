@@ -1,3 +1,4 @@
+import { profileAvatarUrl } from "@/features/profiles/avatar-url";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { Bell, ChevronRight, Shield, User } from "@/components/ui/icons";
@@ -18,6 +19,7 @@ import { OperationToast } from "@/components/shared/operation-toast";
 import { DeleteAccountSection } from "./delete-account-section";
 import { getOwnStudentAvatarSex } from "@/features/students/service";
 import { ProfileEditor } from "./profile-editor";
+import { ThemePicker } from "./theme-picker";
 import { InstallAppCard } from "@/components/pwa/install-app-card";
 
 function SettingsGroup({
@@ -89,17 +91,7 @@ export default async function SettingsPage({
   const [profile, query] = await Promise.all([requireProfile(), searchParams]);
   const minor = profile.role === "minor_student";
 
-  let avatarUrl: string | undefined;
-  try {
-    if (profile.onboarding_preferences) {
-      const prefs = JSON.parse(profile.onboarding_preferences) as { avatar_file_id?: string };
-      if (prefs.avatar_file_id) {
-        avatarUrl = `/api/profile/avatar/${prefs.avatar_file_id}`;
-      }
-    }
-  } catch {
-    // Ignore invalid JSON
-  }
+  const avatarUrl = profileAvatarUrl(profile.onboarding_preferences);
 
   const defaultTab = query.tab || (profile.role === "admin" ? "profile" : "preferences");
 
@@ -143,7 +135,7 @@ export default async function SettingsPage({
             </TabsTrigger>
             <TabsTrigger value="preferences" className="min-h-11 rounded-lg text-sm font-medium">
               <Bell className="mr-2 hidden size-4 sm:inline" aria-hidden="true" />
-              Notificações
+              Preferências
             </TabsTrigger>
             <TabsTrigger value="account" className="min-h-11 rounded-lg text-sm font-medium">
               <Shield className="mr-2 hidden size-4 sm:inline" aria-hidden="true" />
@@ -164,8 +156,10 @@ export default async function SettingsPage({
             </SettingsGroup>
           </TabsContent>
 
-          {/* ABA 2: Notificações & App (aparência segue o sistema) */}
           <TabsContent value="preferences" className="space-y-8">
+            <SettingsGroup id="settings-appearance" title="Aparência">
+              <ThemePicker />
+            </SettingsGroup>
             <Suspense fallback={<InlineRowsSkeleton rows={4} label="Carregando preferências de notificação…" />}>
               <PreferencesTabLoader profile={profile} minor={minor} />
             </Suspense>

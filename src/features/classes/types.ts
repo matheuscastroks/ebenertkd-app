@@ -36,6 +36,7 @@ export type Lesson = Models.Row & {
   location_override?: string | null;
   lesson_type: "regular" | "makeup";
   status: "open" | "completed" | "cancelled";
+  teacher_confirmed_at?: string | null;
   created_by_account_id: string;
   created_at: string;
   updated_at: string;

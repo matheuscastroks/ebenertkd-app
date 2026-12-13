@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Profile } from "@/features/auth/types";
 
 const store = vi.hoisted(() => ({ rows: {} as Record<string, Record<string, Record<string, unknown>>>, links: new Set<string>(), files: new Set<string>(), seq: 0 }));
@@ -78,10 +78,10 @@ const guardian = { $id: "guardian-1", account_id: "acc-guardian", role: "guardia
 const stranger = { $id: "guardian-9", account_id: "acc-stranger", role: "guardian", capabilities: ["guardian"] } as Profile;
 const minor = { $id: "minor-1", account_id: "acc-minor", role: "minor_student", capabilities: ["student"] } as Profile;
 
-const FUTURE = new Date(Date.now() + 30 * 86400_000).toISOString();
-// A categoria considera o ano do campeonato, inclusive quando os 30 dias cruzam janeiro.
-const competitionYear = Number(FUTURE.slice(0, 4));
-const PAST = new Date(Date.now() - 2 * 86400_000).toISOString();
+// A categoria por ano de nascimento deve usar sempre o mesmo ano do evento.
+const NOW = Date.parse("2026-11-01T12:00:00.000Z");
+const FUTURE = new Date(NOW + 30 * 86400_000).toISOString();
+const PAST = new Date(NOW - 2 * 86400_000).toISOString();
 
 function seed({ deadlines = [] as Record<string, unknown>[] } = {}) {
   store.rows = { profiles: {}, students: {}, enrollments: {}, events: {}, event_options: {}, event_registrations: {}, event_deadlines: {}, event_registration_documents: {}, event_results: {}, charges: {}, student_badges: {} };
@@ -90,9 +90,9 @@ function seed({ deadlines = [] as Record<string, unknown>[] } = {}) {
   store.seq = 0;
   for (const profile of [admin, adult, adult2, guardian, stranger, minor]) store.rows.profiles[profile.$id] = profile as unknown as Record<string, unknown>;
   const students = [
-    ["stu-adult", "adult-1", `${competitionYear - 30}-05-01T12:00:00.000Z`, "masculino"],
-    ["stu-adult2", "adult-2", `${competitionYear - 30}-06-01T12:00:00.000Z`, "feminino"],
-    ["stu-minor", "minor-1", `${competitionYear - 14}-05-01T12:00:00.000Z`, "masculino"]
+    ["stu-adult", "adult-1", "1996-05-01T12:00:00.000Z", "masculino"],
+    ["stu-adult2", "adult-2", "1996-06-01T12:00:00.000Z", "feminino"],
+    ["stu-minor", "minor-1", "2012-05-01T12:00:00.000Z", "masculino"]
   ] as const;
   for (const [id, profileId, birth, sex] of students) {
     store.rows.students[id] = { $id: id, profile_id: profileId, full_name: id, birth_date: birth, sex, rank_key: "gub-4" };
@@ -116,9 +116,13 @@ const fakeFile = (bytes: Uint8Array, name: string, type: string) => ({ name, typ
 const pdf = (name = "autorizacao.pdf") => fakeFile(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x31]), name, "application/pdf");
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
   seed();
   notify.mockClear();
 });
+
+afterEach(() => vi.useRealTimers());
 
 describe("interesse em campeonato", () => {
   it("registra interesse sem reservar vaga nem cobrar, guardando peso e valores congelados", async () => {

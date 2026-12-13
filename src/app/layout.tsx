@@ -9,6 +9,8 @@ import { InstallGuide } from "@/components/pwa/install-guide";
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
+import { ThemeSync } from "@/components/appearance/theme-sync";
+import { themeBootstrap, THEME_COLORS } from "@/lib/theme-preference";
 
 const poppins = localFont({
   src: [
@@ -22,10 +24,7 @@ const poppins = localFont({
 
 export const viewport: Viewport = {
   // A barra do navegador acompanha o canvas de cada aparência (HIG: a marca defere ao conteúdo).
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f2f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-  ],
+  themeColor: THEME_COLORS.light,
   width: "device-width",
   initialScale: 1,
 };
@@ -62,10 +61,14 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   const [identity, billingPolicy, belts] = await Promise.all([getAcademyIdentity(), getPolicy("billing"), getBeltContext()]);
   const config = { ...toBrand(identity), dueDayOptions: billingPolicy.due_day_options, professorLabel: professorLabel(identity), ...belts };
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
+      </head>
       <body className={poppins.variable}>
         <AcademyConfigProvider value={config}>
           <TooltipProvider>
+            <ThemeSync />
             <RegisterServiceWorker />
             <InstallGuide />
             {children}

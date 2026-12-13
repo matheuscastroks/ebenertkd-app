@@ -13,7 +13,7 @@ export interface CalendarDaysIconHandle {
   stopAnimation: () => void;
 }
 
-interface CalendarDaysIconProps extends HTMLAttributes<HTMLDivElement> {
+interface CalendarDaysIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -61,7 +61,7 @@ const CalendarDaysIcon = forwardRef<
     controls.start("normal");
   }, [controls]);
 
-  const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+  const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
     isControlledRef,
     start,
     stop
@@ -78,7 +78,7 @@ const CalendarDaysIcon = forwardRef<
   });
 
   const handleMouseEnter = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.MouseEvent<HTMLSpanElement>) => {
       if (isControlledRef.current) {
         onMouseEnter?.(e);
       } else if (!hasInteractiveParentRef.current) {
@@ -89,7 +89,7 @@ const CalendarDaysIcon = forwardRef<
   );
 
   const handleMouseLeave = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.MouseEvent<HTMLSpanElement>) => {
       if (isControlledRef.current) {
         onMouseLeave?.(e);
       } else if (!hasInteractiveParentRef.current) {
@@ -100,7 +100,7 @@ const CalendarDaysIcon = forwardRef<
   );
 
   return (
-    <div
+    <span
       ref={containerRef}
       aria-hidden={resolvedAriaHidden}
       className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -141,7 +141,7 @@ const CalendarDaysIcon = forwardRef<
           ))}
         </AnimatePresence>
       </svg>
-    </div>
+    </span>
   );
 });
 

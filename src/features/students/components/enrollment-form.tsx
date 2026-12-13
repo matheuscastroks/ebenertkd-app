@@ -1,38 +1,52 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { ArrowLeft } from "@/components/ui/icons";
 import { saveEnrollmentDraftAction, submitEnrollmentAction } from "@/app/actions/enrollment";
 import { OperationToast } from "@/components/shared/operation-toast";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TrainingClass } from "@/features/classes/types";
 import type { EnrollmentBundle } from "@/features/students/types";
 import { formatAddress } from "@/lib/address";
 import { EnrollmentStatusView } from "./enrollment-status-view";
-import { EnrollmentStepper, type EnrollmentStep } from "./enrollment-stepper";
+import { EnrollmentStepper, type EnrollmentStep, type EnrollmentStepId } from "./enrollment-stepper";
 import {
-  PersonalEnrollmentStep,
+  IdentificationEnrollmentStep,
+  ContactEnrollmentStep,
+  AddressEnrollmentStep,
   HealthEnrollmentStep,
   TrainingEnrollmentStep,
   DocumentsEnrollmentStep,
+  type EnrollmentStepProps,
 } from "./enrollment-steps";
 import { useEnrollmentDraft } from "./use-enrollment-draft";
 
 type Feedback = { tone: "success" | "error" | "info" | "warning"; title: string };
-const stepComponents = [
-  PersonalEnrollmentStep,
-  HealthEnrollmentStep,
-  TrainingEnrollmentStep,
-  DocumentsEnrollmentStep,
-];
-const initialSteps: EnrollmentStep[] = [
-  { id: "pessoais", title: "Dados pessoais", isValid: false },
-  { id: "saude", title: "Saúde", isValid: false },
-  { id: "treino", title: "Treino", isValid: false },
-  { id: "documentos", title: "Documentos", isValid: false },
+const stepDefinitions: Array<Omit<EnrollmentStep, "isValid"> & {
+  Component: ComponentType<EnrollmentStepProps>;
+  requiredDate?: { name: string; inputId: string };
+}> = [
+  {
+    id: "identificacao",
+    title: "Identificação",
+    Component: IdentificationEnrollmentStep,
+    requiredDate: { name: "birth_date", inputId: "enrollment-birth-date" },
+  },
+  { id: "contato", title: "Contato", Component: ContactEnrollmentStep },
+  { id: "endereco", title: "Endereço", Component: AddressEnrollmentStep },
+  { id: "saude", title: "Saúde", Component: HealthEnrollmentStep },
+  {
+    id: "treino",
+    title: "Treino",
+    Component: TrainingEnrollmentStep,
+    requiredDate: { name: "started_at_tkd", inputId: "enrollment-tkd-start" },
+  },
+  { id: "documentos", title: "Documentos", Component: DocumentsEnrollmentStep },
 ];
 
 export function EnrollmentForm({
@@ -42,6 +56,8 @@ export function EnrollmentForm({
   contractsHref,
   message,
   feedback,
+  referralEnabled,
+  referralCode,
 }: {
   bundle: EnrollmentBundle;
   targetProfileId: string;
@@ -49,6 +65,8 @@ export function EnrollmentForm({
   contractsHref?: string;
   message?: string;
   feedback?: Feedback | null;
+  referralEnabled?: boolean;
+  referralCode?: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const isDraft = bundle.enrollment.status === "draft";
@@ -60,7 +78,7 @@ export function EnrollmentForm({
   );
   const [current, setCurrent] = useState(0);
   const [steps, setSteps] = useState<EnrollmentStep[]>(() =>
-    initialSteps.map((step) => ({ ...step, isValid: !isDraft }))
+    stepDefinitions.map(({ id, title }) => ({ id, title, isValid: !isDraft }))
   );
   const [error, setError] = useState("");
   const success = feedback?.tone === "success";
@@ -111,21 +129,19 @@ export function EnrollmentForm({
   } as EnrollmentBundle;
 
   const validateStep = (index: number, report: boolean) => {
+    const { id, requiredDate } = stepDefinitions[index];
     const fieldset = formRef.current?.querySelector<HTMLFieldSetElement>(
-      `fieldset[data-step="${index}"]`
+      `fieldset[data-step="${id}"]`
     );
     const invalid = Array.from(
       fieldset?.querySelectorAll<
         HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
       >("input, select, textarea") ?? []
     ).find((input) => !input.disabled && !input.checkValidity());
-    const data = formRef.current ? new FormData(formRef.current) : new FormData();
-    const missingDate =
-      index === 0 && !data.get("birth_date")
-        ? "enrollment-birth-date"
-        : index === 2 && !data.get("started_at_tkd")
-          ? "enrollment-tkd-start"
-          : null;
+    const missingDate = requiredDate &&
+      !fieldset?.querySelector<HTMLInputElement>(`input[type="hidden"][name="${requiredDate.name}"]`)?.value
+      ? requiredDate.inputId
+      : null;
     const isValid = !invalid && !missingDate;
     setSteps((previous) =>
       previous.map((step, i) => (i === index ? { ...step, isValid } : step))
@@ -186,9 +202,9 @@ export function EnrollmentForm({
           bundle={bundle}
           classes={classes}
           contractsHref={contractsHref}
-          onEdit={(step = 0) => {
+          onEdit={(step: EnrollmentStepId = "identificacao") => {
             setError("");
-            setCurrent(step);
+            setCurrent(stepDefinitions.findIndex(({ id }) => id === step));
             setIsEditing(true);
           }}
         />
@@ -291,19 +307,27 @@ export function EnrollmentForm({
           <input type="hidden" name="target_profile_id" value={targetProfileId} />
 
           <div className="px-5 py-4">
-            {stepComponents.map((Step, index) => (
+            {stepDefinitions.map(({ Component: Step, id, title }, index) => (
               <fieldset
-                key={initialSteps[index].id}
-                data-step={index}
+                key={id}
+                data-step={id}
                 hidden={index !== current}
                 className="min-w-0"
               >
-                <legend className="sr-only">{initialSteps[index].title}</legend>
+                <legend className="sr-only">{title}</legend>
                 <Step
                   bundle={restoredBundle}
                   classes={classes}
                   onValueChange={(name, value) => saveLocal({ [name]: value })}
                 />
+                {id === "identificacao" && referralEnabled ? (
+                  bundle.enrollment.referrer_student_id
+                    ? <p className="mt-4 text-sm text-muted-foreground">Indicação registrada.</p>
+                    : <div className="mt-4 max-w-xs space-y-2">
+                        <Label htmlFor="enrollment-referral-code">Código de indicação (opcional)</Label>
+                        <Input id="enrollment-referral-code" name="referral_code" defaultValue={draft.values?.referral_code ?? referralCode} maxLength={12} autoCapitalize="none" spellCheck={false} />
+                      </div>
+                ) : null}
               </fieldset>
             ))}
           </div>
@@ -336,7 +360,7 @@ export function EnrollmentForm({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {current < 3 ? (
+              {current < steps.length - 1 ? (
                 <Button
                   type="button"
                   variant={isDraft ? "default" : "outline"}
@@ -353,7 +377,7 @@ export function EnrollmentForm({
                 </Button>
               ) : null}
 
-              {!isDraft || current === 3 ? (
+              {!isDraft || current === steps.length - 1 ? (
                 <FormSubmitButton
                   className="min-h-10"
                   formAction={

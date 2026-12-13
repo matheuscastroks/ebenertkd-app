@@ -13,7 +13,7 @@ export interface SlidersHorizontalIconHandle {
   stopAnimation: () => void;
 }
 
-interface SlidersHorizontalIconProps extends HTMLAttributes<HTMLDivElement> {
+interface SlidersHorizontalIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -42,7 +42,7 @@ const SlidersHorizontalIcon = forwardRef<
     controls.start("normal");
   }, [controls]);
 
-  const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+  const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
     isControlledRef,
     start,
     stop
@@ -60,7 +60,7 @@ const SlidersHorizontalIcon = forwardRef<
   });
 
   const handleMouseEnter = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.MouseEvent<HTMLSpanElement>) => {
       if (isControlledRef.current) {
         onMouseEnter?.(e);
       } else if (!hasInteractiveParentRef.current) {
@@ -71,7 +71,7 @@ const SlidersHorizontalIcon = forwardRef<
   );
 
   const handleMouseLeave = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.MouseEvent<HTMLSpanElement>) => {
       if (isControlledRef.current) {
         onMouseLeave?.(e);
       } else if (!hasInteractiveParentRef.current) {
@@ -82,7 +82,7 @@ const SlidersHorizontalIcon = forwardRef<
   );
 
   return (
-    <div
+    <span
       ref={containerRef}
       aria-hidden={resolvedAriaHidden}
       className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -261,7 +261,7 @@ const SlidersHorizontalIcon = forwardRef<
           y2="22"
         />
       </svg>
-    </div>
+    </span>
   );
 });
 

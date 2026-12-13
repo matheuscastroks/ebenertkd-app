@@ -117,6 +117,8 @@ export const POLICY_FIELD_SCHEMAS = {
     enrollment_fee_cents: z.coerce.number().int().min(0).max(1_000_000),
     due_day_options: dayList(DUE_DAY_MIN, DUE_DAY_MAX, 12),
     charge_lead_days: z.coerce.number().int().min(0).max(30),
+    referral_reward_enabled: z.boolean(),
+    referral_reward_percent: z.coerce.number().int().min(1).max(100),
     adjustment_min_notice_days: z.coerce.number().int().min(0).max(365),
     late_fee_bps: z.coerce.number().int().min(0).max(1000),
     late_interest_bps_month: z.coerce.number().int().min(0).max(1000)

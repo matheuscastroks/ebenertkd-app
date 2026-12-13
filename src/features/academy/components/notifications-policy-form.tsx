@@ -67,7 +67,7 @@ export function NotificationsPolicyForm({ policy, revision }: { policy: Notifica
       <div className="flex justify-end">
         <ConsequenceDialog
           formId={formId}
-          trigger={<Button type="button" className="min-h-11">Salvar régua de lembretes</Button>}
+          trigger={<Button type="button" className="h-auto min-h-11 max-w-full whitespace-normal">Salvar régua de lembretes</Button>}
           title="Salvar régua de lembretes?"
           effect={notes.length > 0 ? notes.join(" ") : "Nenhum valor foi alterado em relação ao que já está salvo."}
           summary={[

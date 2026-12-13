@@ -13,7 +13,7 @@ export interface SquarePenIconHandle {
   stopAnimation: () => void;
 }
 
-interface SquarePenIconProps extends HTMLAttributes<HTMLDivElement> {
+interface SquarePenIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -46,7 +46,7 @@ const SquarePenIcon = forwardRef<SquarePenIconHandle, SquarePenIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -64,7 +64,7 @@ const SquarePenIcon = forwardRef<SquarePenIconHandle, SquarePenIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -75,7 +75,7 @@ const SquarePenIcon = forwardRef<SquarePenIconHandle, SquarePenIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -86,7 +86,7 @@ const SquarePenIcon = forwardRef<SquarePenIconHandle, SquarePenIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -114,7 +114,7 @@ const SquarePenIcon = forwardRef<SquarePenIconHandle, SquarePenIconProps>(
             variants={PEN_VARIANTS}
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

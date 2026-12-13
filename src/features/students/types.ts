@@ -6,6 +6,7 @@ export type DocumentStatus = "pending" | "approved" | "rejected";
 
 export type Student = Models.Row & {
   profile_id: string;
+  referral_code?: string | null;
   full_name: string;
   cpf?: string | null;
   birth_date?: string | null;
@@ -34,6 +35,13 @@ export type Student = Models.Row & {
 
 export type Enrollment = Models.Row & {
   student_id: string;
+  referrer_student_id?: string | null;
+  referral_trial_confirmed_at?: string | null;
+  referral_payment_id?: string | null;
+  referral_reward_granted_at?: string | null;
+  referral_reward_percent?: number | null;
+  referral_reward_charge_id?: string | null;
+  referral_reward_status?: "available" | "applied" | "cancelled" | "review" | null;
   status: EnrollmentStatus;
   requested_due_day?: number | null;
   approved_due_day?: number | null;

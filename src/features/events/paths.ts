@@ -10,7 +10,8 @@ export function safeEventReturnPath(value: FormDataEntryValue | null | undefined
   const allowed = [ROUTES.studentEvents, ROUTES.adminEvents, `${ROUTES.guardianDependents}/`];
   const ok = allowed.some((prefix) => path === prefix || path.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`));
   if (!ok) return fallback;
-  if (path.startsWith(`${ROUTES.guardianDependents}/`) && !/^\/responsavel\/dependentes\/[^/]+\/eventos$/.test(path)) return fallback;
+  if (path.startsWith(`${ROUTES.guardianDependents}/`) && !/^\/responsavel\/dependentes\/[\w.-]+\/eventos(?:\/[\w.-]+)?$/.test(path)) return fallback;
+  if (path.split("/").some((part) => part === "." || part === ".." || /%(?:2e|2f|5c)/i.test(part))) return fallback;
   return path;
 }
 

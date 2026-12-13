@@ -13,7 +13,7 @@ export interface FlameIconHandle {
   stopAnimation: () => void;
 }
 
-interface FlameIconProps extends HTMLAttributes<HTMLDivElement> {
+interface FlameIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -50,7 +50,7 @@ const FlameIcon = forwardRef<FlameIconHandle, FlameIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -68,7 +68,7 @@ const FlameIcon = forwardRef<FlameIconHandle, FlameIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -79,7 +79,7 @@ const FlameIcon = forwardRef<FlameIconHandle, FlameIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -90,7 +90,7 @@ const FlameIcon = forwardRef<FlameIconHandle, FlameIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -118,7 +118,7 @@ const FlameIcon = forwardRef<FlameIconHandle, FlameIconProps>(
             variants={PATH_VARIANTS}
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

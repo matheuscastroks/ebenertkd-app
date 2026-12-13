@@ -8,11 +8,11 @@ const valueTone: Partial<Record<StatusTone, string>> = { danger: "text-destructi
 
 export function MetricCard({ label, value, helper, tone = "neutral", icon }: { label: string; value: ReactNode; helper?: string; tone?: StatusTone; icon?: ReactNode }) {
   return (
-    <Card>
-      <CardContent className="flex items-start justify-between gap-3 p-5">
+    <Card elevation="flat" className="@container/metric min-w-0 border border-border">
+      <CardContent className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <div className={cn("mt-1.5 text-2xl font-semibold tracking-tight text-foreground tabular-nums", valueTone[tone])}>{value}</div>
+          <div className={cn("mt-1.5 text-2xl font-semibold tracking-tight text-foreground tabular-nums [overflow-wrap:anywhere] @min-[15rem]/metric:text-3xl", valueTone[tone])}>{value}</div>
           {helper ? <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{helper}</p> : null}
         </div>
         {icon ? (

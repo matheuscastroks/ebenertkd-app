@@ -31,6 +31,8 @@ export function BillingPolicyForm({ policy, revision }: { policy: BillingPolicy;
   const [days, setDays] = useState<number[]>(policy.due_day_options);
   const [notice, setNotice] = useState(String(policy.adjustment_min_notice_days));
   const [leadDays, setLeadDays] = useState(String(policy.charge_lead_days));
+  const [referralEnabled, setReferralEnabled] = useState(policy.referral_reward_enabled);
+  const [referralPercent, setReferralPercent] = useState(String(policy.referral_reward_percent));
 
   const after: BillingPolicy = useMemo(() => ({
     ...policy,
@@ -39,14 +41,16 @@ export function BillingPolicyForm({ policy, revision }: { policy: BillingPolicy;
     enrollment_fee_cents: parseMoneyInput(enrollmentFee),
     due_day_options: [...days].sort((a, b) => a - b),
     adjustment_min_notice_days: parseIntegerInput(notice),
-    charge_lead_days: parseIntegerInput(leadDays)
-  }), [policy, fee, enrollmentEnabled, enrollmentFee, days, notice, leadDays]);
+    charge_lead_days: parseIntegerInput(leadDays),
+    referral_reward_enabled: referralEnabled,
+    referral_reward_percent: parseIntegerInput(referralPercent)
+  }), [policy, fee, enrollmentEnabled, enrollmentFee, days, notice, leadDays, referralEnabled, referralPercent]);
   const notes = billingImpactNotes(policy, after);
 
   const toggleDay = (day: number, checked: boolean) => setDays((current) => (checked ? [...new Set([...current, day])] : current.filter((item) => item !== day)));
 
   return (
-    <form id={formId} className="space-y-6" onSubmit={(event) => event.preventDefault()}>
+    <form id={formId} className="@container/billing-form flex flex-col gap-6" onSubmit={(event) => event.preventDefault()}>
       <input type="hidden" name="revision" value={currentRevision} />
 
       <Card>
@@ -57,7 +61,7 @@ export function BillingPolicyForm({ policy, revision }: { policy: BillingPolicy;
             <Link href={ROUTES.adminBillingAdjustment} className="relative inline-block leading-6 font-medium text-foreground underline underline-offset-4 after:absolute after:-inset-x-1 after:-inset-y-2.5">reajuste de mensalidade</Link>.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <CardContent className="grid grid-cols-1 items-end gap-4 @md/billing-form:grid-cols-2 @2xl/billing-form:grid-cols-3">
           <ConfigField id="default_monthly_fee" label="Mensalidade padrão" error={fieldErrors.default_monthly_fee_cents} help="Vem preenchida na aprovação de novas matrículas. Você pode ajustar o valor de cada aluno.">
             <InputGroup>
               <InputGroupAddon><InputGroupText>R$</InputGroupText></InputGroupAddon>
@@ -72,7 +76,7 @@ export function BillingPolicyForm({ policy, revision }: { policy: BillingPolicy;
             <Input id="charge_lead_days" name="charge_lead_days" inputMode="numeric" value={leadDays} onChange={(event) => setLeadDays(event.target.value)} required />
           </ConfigField>
 
-          <div className="space-y-3 sm:col-span-2 lg:col-span-3">
+          <div className="space-y-3 @md/billing-form:col-span-2 @2xl/billing-form:col-span-3">
             <div className="flex items-center gap-3">
               <Switch id="enrollment_fee_enabled" name="enrollment_fee_enabled" checked={enrollmentEnabled} onCheckedChange={setEnrollmentEnabled} />
               <Label htmlFor="enrollment_fee_enabled">Cobrar taxa de matrícula</Label>
@@ -91,14 +95,30 @@ export function BillingPolicyForm({ policy, revision }: { policy: BillingPolicy;
 
       <Card>
         <CardHeader>
+          <CardTitle>Recompensas por indicação</CardTitle>
+          <CardDescription>A primeira mensalidade paga do convidado libera o benefício para uma mensalidade futura do aluno que indicou.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-3">
+            <Switch id="referral_reward_enabled" name="referral_reward_enabled" checked={referralEnabled} onCheckedChange={setReferralEnabled} />
+            <Label htmlFor="referral_reward_enabled">Ativar indicações</Label>
+          </div>
+          <ConfigField id="referral_reward_percent" label="Desconto por indicação (%)" error={fieldErrors.referral_reward_percent} help="Use 100% para isentar uma mensalidade. Aplique um benefício por vez, na ordem de liberação.">
+            <Input id="referral_reward_percent" name="referral_reward_percent" type="number" inputMode="numeric" min={1} max={100} value={referralPercent} onChange={(event) => setReferralPercent(event.target.value)} className="sm:max-w-xs" />
+          </ConfigField>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Dias de vencimento</CardTitle>
           <CardDescription>Dias que o aluno pode escolher ao preencher a ficha. Entre {DUE_DAY_MIN} e {DUE_DAY_MAX}.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
-          <fieldset className="grid grid-cols-4 gap-2 sm:grid-cols-7 lg:grid-cols-9">
+          <fieldset className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] gap-2">
             <legend className="sr-only">Dias de vencimento oferecidos</legend>
             {DAYS.map((day) => (
-              <div key={day} className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-3">
+              <div key={day} className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-2">
                 <Checkbox id={`due-day-${day}`} name="due_day_options" value={String(day)} checked={days.includes(day)} onCheckedChange={(checked) => toggleDay(day, checked === true)} />
                 <Label htmlFor={`due-day-${day}`} className="flex-1 cursor-pointer tabular-nums">{day}</Label>
               </div>
@@ -111,7 +131,7 @@ export function BillingPolicyForm({ policy, revision }: { policy: BillingPolicy;
       <div className="flex justify-end">
         <ConsequenceDialog
           formId={formId}
-          trigger={<Button type="button" className="min-h-11">Salvar política financeira</Button>}
+          trigger={<Button type="button" className="h-auto min-h-11 max-w-full whitespace-normal">Salvar política financeira</Button>}
           title="Salvar política financeira?"
           effect={notes.length > 0 ? notes.join(" ") : "Nenhum valor foi alterado em relação ao que já está salvo."}
           summary={[

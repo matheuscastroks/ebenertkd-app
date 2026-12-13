@@ -13,7 +13,7 @@ export interface LayersIconHandle {
   stopAnimation: () => void;
 }
 
-interface LayersIconProps extends HTMLAttributes<HTMLDivElement> {
+interface LayersIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -42,7 +42,7 @@ const LayersIcon = forwardRef<LayersIconHandle, LayersIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -62,7 +62,7 @@ const LayersIcon = forwardRef<LayersIconHandle, LayersIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      async (e: React.MouseEvent<HTMLDivElement>) => {
+      async (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -73,7 +73,7 @@ const LayersIcon = forwardRef<LayersIconHandle, LayersIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -84,7 +84,7 @@ const LayersIcon = forwardRef<LayersIconHandle, LayersIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -126,7 +126,7 @@ const LayersIcon = forwardRef<LayersIconHandle, LayersIconProps>(
             }}
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

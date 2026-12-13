@@ -26,7 +26,7 @@ async function AnnualReportContent({ searchParams }: { searchParams: SearchParam
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 rounded-xl bg-card p-4 shadow-xs sm:flex-row sm:items-end sm:justify-between sm:px-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <AnnualYearPicker year={report.year} years={years} />
         <p className="text-xs text-muted-foreground tabular-nums">
           Pagamentos em dia no ano:{" "}
@@ -38,11 +38,11 @@ async function AnnualReportContent({ searchParams }: { searchParams: SearchParam
 
       <dl
         aria-label={`Indicadores anuais de ${report.year}`}
-        className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))] [&>div]:min-w-0 [&>div]:bg-card [&>div:last-child]:col-span-2 lg:[&>div:last-child]:col-span-1"
       >
-        <div className="p-4 sm:px-5">
+        <div className="col-span-2 p-4 sm:px-5 lg:col-span-1">
           <dt className="text-sm font-medium text-muted-foreground">Receita anual realizada</dt>
-          <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-success-foreground">
+          <dd className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-success-foreground [overflow-wrap:anywhere]">
             {formatBrl(report.annualReceivedCents)}
           </dd>
           <p className="text-xs text-muted-foreground tabular-nums">

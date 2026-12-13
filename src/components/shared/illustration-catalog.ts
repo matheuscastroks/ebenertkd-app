@@ -39,6 +39,7 @@ const metrics = {
   total_presences: "achievement-first-lesson", best_week_streak: "achievement-streak",
   perfect_months: "achievement-perfect-month", graduations: "achievement-first-graduation",
   tenure_months: "achievement-one-year", events_attended: "achievement-first-event", medals: "achievement-first-medal",
+  spirit_points: "achievement-streak",
 } as const satisfies Record<BadgeMetric, IllustrationName>;
 
 export function achievementIllustration(badge: { id: string; metric: BadgeMetric }): IllustrationName {

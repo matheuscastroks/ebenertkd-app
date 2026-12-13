@@ -1,0 +1,42 @@
+.panel {
+  container: enrollment-review / inline-size;
+}
+
+.grid {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+}
+
+@container enrollment-review (width >= 54rem) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .identity,
+  .documents {
+    grid-column: span 7;
+  }
+
+  .training,
+  .health {
+    grid-column: span 5;
+  }
+
+  .decision {
+    grid-area: 1 / 8 / auto / -1;
+  }
+
+  .grid[data-decision-first="true"] .identity {
+    grid-area: 1 / 1 / auto / 8;
+  }
+
+  .grid[data-decision-first="true"] .health {
+    grid-column: span 7;
+  }
+
+  .grid[data-decision-first="true"] .documents,
+  .contract {
+    grid-column: 1 / -1;
+  }
+}

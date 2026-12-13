@@ -26,12 +26,13 @@ export function ActiveSidebar({
 }) {
   const pathname = usePathname();
   // A seção fica ativa em qualquer tela dela, inclusive nas telas de detalhe em pilha.
-  const { section } = resolveNavLocation(navItems, pathname);
+  const { section, segment, isDetail } = resolveNavLocation(navItems, pathname);
   const items = navItems.map((item) => ({ ...item, active: item === section }));
   return (
     <AppSidebar
       badge={badge}
       navItems={items}
+      currentSegment={segment ? { href: segment.href, detail: isDetail } : undefined}
       profileName={profileName}
       profileEmail={profileEmail}
       role={role}

@@ -13,6 +13,8 @@ import type { AttendanceCalendarEntry } from "@/features/classes/types";
 import { requireCapability } from "@/lib/auth/session";
 import { toClientData } from "@/lib/client-data";
 import { saoPauloToday } from "@/lib/dates";
+import { ROUTES } from "@/lib/navigation/routes";
+import { FirstStepCompletion } from "@/features/onboarding/components/first-step-completion";
 
 // Sem skeleton paralelo de página: usa InlineCardsSkeleton/InlineRowsSkeleton no Suspense.
 
@@ -27,10 +29,14 @@ async function StudentAgendaContent({ profile, month }: { profile: Profile; mont
     start_time: calendar.trainingClass.start_time, end_time: calendar.trainingClass.end_time, location: calendar.trainingClass.location
   } : null;
   const recorded = history.entries.filter((entry) => entry.lesson.status !== "cancelled");
-  return <MonthlyAgenda month={month} today={saoPauloToday()} now={new Date().toISOString()}
+  return <>
+    {!profile.onboarding_completed_at && training.some((session) => session.status !== "cancelled") &&
+      <FirstStepCompletion profileId={profile.$id} step={ROUTES.studentCalendar} />}
+    <MonthlyAgenda month={month} today={saoPauloToday()} now={new Date().toISOString()}
     training={toClientData(training)} events={toClientData(calendar.monthEvents)} trainingClass={toClientData(trainingClass)}
     frequency={{ ...history.summary, absent: recorded.filter((entry) => entry.record?.status === "absent").length, excused: recorded.filter((entry) => entry.record?.status === "excused").length, points: buildAttendanceEvolution(history.entries) }}
-  />;
+    />
+  </>;
 }
 
 export default async function StudentCalendarPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {

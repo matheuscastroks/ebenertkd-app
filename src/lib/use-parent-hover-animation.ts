@@ -47,12 +47,12 @@ const INTERACTIVE_PARENT_SELECTOR = [
  * pai mais próximo (item da sidebar, link, botão, item de menu, aba ou campo de formulário),
  * para que passar o mouse ou focar no elemento dispare a animação do ícone.
  */
-export function useParentHoverAnimation(
+export function useParentHoverAnimation<T extends HTMLElement = HTMLDivElement>(
   isControlledRef: React.RefObject<boolean>,
   onStart: () => void,
   onStop: () => void
 ) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<T | null>(null);
   const hasInteractiveParentRef = useRef(false);
   const onStartRef = useRef(onStart);
   const onStopRef = useRef(onStop);

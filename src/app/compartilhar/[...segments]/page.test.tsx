@@ -2,8 +2,10 @@ import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { Profile } from "@/features/auth/types";
+import { getStudentEvents } from "@/features/events/student-events-service";
+import type { Event } from "@/features/events/types";
 
-const mocks = vi.hoisted(() => ({ actor: {} as Profile, linked: [] as Profile[], redirect: vi.fn() }));
+const mocks = vi.hoisted(() => ({ actor: null as Profile | null, linked: [] as Profile[], redirect: vi.fn() }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw Error("not-found"); }, redirect: (path: string) => { mocks.redirect(path); throw Error("redirect"); } }));
 vi.mock("@/lib/auth/session", () => ({ getCurrentProfile: async () => mocks.actor }));
 vi.mock("@/features/families/service", () => ({ listGuardianMinors: async () => mocks.linked }));
@@ -35,6 +37,37 @@ it("abre diretamente quando só existe um aluno disponível", async () => {
   expect(mocks.redirect).toHaveBeenCalledWith("/responsavel/dependentes/child-a/financeiro");
 });
 
+it("abre o detalhe de evento compartilhado para o dependente vinculado", async () => {
+  mocks.linked = mocks.linked.slice(0, 1);
+  vi.mocked(getStudentEvents).mockResolvedValueOnce({
+    profile: mocks.linked[0], student: null, showFinancial: true, minorSelf: false,
+    open: [{ event: { $id: "event-a" } as Event, options: [], registrationState: "open", seatsLeft: null }],
+    upcoming: [], past: [],
+  });
+
+  await expect(SharedLinkPage({ params: Promise.resolve({ segments: ["evento", "event-a"] }) })).rejects.toThrow("redirect");
+  expect(getStudentEvents).toHaveBeenCalledWith(mocks.actor, "child-a", { eventId: "event-a" });
+  expect(mocks.redirect).toHaveBeenCalledWith("/responsavel/dependentes/child-a/eventos/event-a");
+});
+
+it("preserva a ficha do lembrete quando a sessão expirou", async () => {
+  mocks.actor = null;
+  await expect(SharedLinkPage({ params: Promise.resolve({ segments: ["matricula", "child-a"] }) })).rejects.toThrow("redirect");
+  expect(mocks.redirect).toHaveBeenCalledWith("/?continuar=%2Fcompartilhar%2Fmatricula%2Fchild-a");
+});
+
+it("abre a ficha de um dependente ativo somente para o responsável vinculado", async () => {
+  await expect(SharedLinkPage({ params: Promise.resolve({ segments: ["matricula", "child-a"] }) })).rejects.toThrow("redirect");
+  expect(mocks.redirect).toHaveBeenCalledWith("/responsavel/dependentes/child-a/matricula");
+  await expect(SharedLinkPage({ params: Promise.resolve({ segments: ["matricula", "other-child"] }) })).rejects.toThrow("not-found");
+});
+
+it("abre o rascunho próprio para um aluno adulto", async () => {
+  mocks.actor = { ...mocks.actor, role: "adult_student", capabilities: ["student"] } as Profile;
+  await expect(SharedLinkPage({ params: Promise.resolve({ segments: ["matricula"] }) })).rejects.toThrow("redirect");
+  expect(mocks.redirect).toHaveBeenCalledWith("/aluno/matricula");
+});
+
 it("não apresenta opções vazias quando o cadastro está sem nome", async () => {
   mocks.linked = mocks.linked.map(profile => ({ ...profile, full_name: " " }));
   render(await SharedLinkPage({ params: Promise.resolve({ segments: ["pagamentos"] }) }));
@@ -43,7 +76,7 @@ it("não apresenta opções vazias quando o cadastro está sem nome", async () =
 });
 
 it("preserva a restrição financeira do menor com navegação disponível", async () => {
-  mocks.actor = { ...mocks.actor, role: "minor_student", capabilities: ["student"] };
+  mocks.actor = { ...mocks.actor, role: "minor_student", capabilities: ["student"] } as Profile;
   render(await SharedLinkPage({ params: Promise.resolve({ segments: ["pagamentos"] }) }));
   expect(screen.getByRole("navigation", { name: "Navegação do portal" })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Link indisponível para esta conta" })).toBeInTheDocument();

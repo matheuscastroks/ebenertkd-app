@@ -47,7 +47,11 @@ export function billingFormToPatch(formData: FormData): Record<string, unknown> 
     due_day_options: formData.getAll("due_day_options").map((value) => Number(value)),
     adjustment_min_notice_days: toNumber(formData.get("adjustment_min_notice_days")),
     // O assistente e outras telas podem não exibir este campo: nesse caso mantém o valor salvo.
-    ...(formData.has("charge_lead_days") ? { charge_lead_days: toNumber(formData.get("charge_lead_days")) } : {})
+    ...(formData.has("charge_lead_days") ? { charge_lead_days: toNumber(formData.get("charge_lead_days")) } : {}),
+    ...(formData.has("referral_reward_percent") ? {
+      referral_reward_enabled: formData.get("referral_reward_enabled") === "on",
+      referral_reward_percent: toNumber(formData.get("referral_reward_percent"))
+    } : {})
   };
 }
 

@@ -13,7 +13,7 @@ export interface FilePenLineIconHandle {
   stopAnimation: () => void;
 }
 
-interface FilePenLineIconProps extends HTMLAttributes<HTMLDivElement> {
+interface FilePenLineIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -51,7 +51,7 @@ const FilePenLineIcon = forwardRef<FilePenLineIconHandle, FilePenLineIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -69,7 +69,7 @@ const FilePenLineIcon = forwardRef<FilePenLineIconHandle, FilePenLineIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -80,7 +80,7 @@ const FilePenLineIcon = forwardRef<FilePenLineIconHandle, FilePenLineIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -91,7 +91,7 @@ const FilePenLineIcon = forwardRef<FilePenLineIconHandle, FilePenLineIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -128,7 +128,7 @@ const FilePenLineIcon = forwardRef<FilePenLineIconHandle, FilePenLineIconProps>(
             }}
           />
         </svg>
-      </div>
+      </span>
     );
   }
 );

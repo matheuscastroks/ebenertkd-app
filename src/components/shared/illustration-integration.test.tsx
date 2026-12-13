@@ -14,7 +14,7 @@ import { illustrationNames } from "./illustration-catalog";
 vi.mock("@/app/actions/championships", () => ({ updateWeightAction: vi.fn(), uploadRegistrationDocumentAction: vi.fn() }));
 vi.mock("@/app/actions/events", () => ({ registerForEventAction: vi.fn(), cancelRegistrationAction: vi.fn(), rejectRegistrationAction: vi.fn(), confirmInterestAction: vi.fn() }));
 
-import { StudentEventsView } from "@/features/events/components/student-events-view";
+import { StudentEventDetails, StudentEventsView } from "@/features/events/components/student-events-view";
 
 const event = {
   $id: "illustration-example", event_type: "seminar", title: "Aulão de Taekwondo para todas as turmas e famílias da academia",
@@ -36,7 +36,7 @@ const studentProps = {
 function Preview() {
   return <main className="mx-auto max-w-5xl space-y-6 p-4">
     <h1 className="text-2xl font-semibold">Ilustrações — componentes reais</h1>
-    <h2 className="text-lg font-semibold">Agenda do professor</h2><ul className="space-y-4"><EventCard data={adminData} /><EventCard data={adminData} compact /></ul>
+    <h2 className="text-lg font-semibold">Agenda do professor</h2><ul className="space-y-4"><EventCard data={adminData} /><EventCard data={adminData} layout="row" /></ul>
     <StudentEventsView {...studentProps} />
     <StudentExamsView hasStudent upcoming={[exam]} past={[]} showFinancial />
     <EarnedBadges badges={[{ $id: "gold-preview", kind: "medal_gold", title: "Medalha de ouro no campeonato da academia", awarded_at: "2026-11-01T12:00:00Z" }]} />
@@ -56,13 +56,15 @@ describe("illustration integration", () => {
   it("keeps exam routing and event metadata on the illustrated admin card", () => {
     const data = { ...adminData, event: { ...event, event_type: "belt_exam" as const } };
     const { container } = render(<ul><EventCard data={data} /></ul>);
-    expect(screen.getByRole("link", { name: "Abrir" })).toHaveAttribute("href", `/admin/eventos/exames/${event.$id}`);
+    expect(screen.getByRole("link", { name: `Abrir ${event.title}` })).toHaveAttribute("href", `/admin/eventos/exames/${event.$id}`);
     expect(container.querySelector("img")?.getAttribute("src")).toMatch(/\/illustrations\/event-belt-exam.webp$/);
     expect(screen.getByText(/1 pendente/)).toBeVisible();
   });
   it("keeps student registration available beside the matching illustration", () => {
     const { container } = render(<StudentEventsView {...studentProps} />);
     expect(container.querySelector("img")?.getAttribute("src")).toMatch(/\/illustrations\/event-seminar.webp$/);
+    expect(screen.getByRole("link", { name: event.title })).toHaveAttribute("href", `/aluno/eventos/${event.$id}`);
+    render(<StudentEventDetails event={event} item={studentProps.open[0]} props={studentProps} />);
     expect(screen.getByRole("button", { name: "Inscrever-se" })).toBeVisible();
     expect(screen.getByText(/12 vagas restantes/)).toBeVisible();
   });

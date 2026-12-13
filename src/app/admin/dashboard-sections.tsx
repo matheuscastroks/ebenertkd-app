@@ -181,7 +181,7 @@ export async function TodayClassesSection() {
           <p className="text-sm font-medium">{item.name}</p>
           <p className="text-sm text-muted-foreground"><span className="tabular-nums">{item.start_time} às {item.end_time}</span> · {item.location || "Local não informado"}</p>
         </div>
-        <Button asChild variant={item.$id === nextId ? "default" : "outline"} className="min-h-11"><Link href={adminClassPath(item.$id)}><ClipboardCheckIcon aria-hidden="true" />Fazer chamada</Link></Button>
+        <Button asChild variant={item.$id === nextId ? "default" : "outline"} className="min-h-11"><Link href={adminClassPath(item.$id)}><ClipboardCheckIcon aria-hidden="true" />Abrir treino</Link></Button>
       </li>)}
     </ul> : <p className="text-sm text-muted-foreground">Nenhum treino agendado para hoje. A grade fica em Turmas.</p>}
   </section>;

@@ -12,14 +12,15 @@ const contexts = {
 } as const;
 
 /** Decorative art: the surrounding text always carries the meaning and actions. */
-export function AppIllustration({ name, context, subdued = false, className }: {
+export function AppIllustration({ name, context, framed = false, subdued = false, className }: {
   name: IllustrationName;
   context: keyof typeof contexts;
+  framed?: boolean;
   subdued?: boolean;
   className?: string;
 }) {
   return (
-    <span aria-hidden="true" className={cn("inline-flex shrink-0 items-center justify-center", contexts[context], subdued && "grayscale opacity-60", className)}>
+    <span aria-hidden="true" className={cn("inline-flex shrink-0 items-center justify-center", contexts[context], framed && "overflow-hidden rounded-lg border border-border/70 bg-muted/65 p-2", subdued && "grayscale opacity-60", className)}>
       <Image
         key={name}
         src={`/illustrations/${name}.webp`}

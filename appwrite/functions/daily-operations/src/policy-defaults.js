@@ -13,6 +13,8 @@ export const DEFAULT_POLICIES = {
     enrollment_fee_cents: 0,
     due_day_options: [5, 10, 15, 20, 25, 30],
     charge_lead_days: 7,
+    referral_reward_enabled: false,
+    referral_reward_percent: 10,
     adjustment_min_notice_days: 30,
     late_fee_bps: 0,
     late_interest_bps_month: 0
@@ -57,6 +59,8 @@ const FIELD_PARSERS = {
     enrollment_fee_cents: int(0, 1_000_000),
     due_day_options: list(5, 30, 12),
     charge_lead_days: int(0, 30),
+    referral_reward_enabled: bool,
+    referral_reward_percent: int(1, 100),
     adjustment_min_notice_days: int(0, 365),
     late_fee_bps: int(0, 1000),
     late_interest_bps_month: int(0, 1000)

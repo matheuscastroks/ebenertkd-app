@@ -62,6 +62,8 @@ describe("Appwrite infrastructure schema", () => {
       "event_registrations",
       "event_registration_documents",
       "event_results",
+      "training_missions",
+      "training_mission_completions",
       "student_badges",
       "academy_items",
       "event_media"

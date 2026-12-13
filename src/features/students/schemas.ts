@@ -27,6 +27,7 @@ const studentDraftObject = z.object({
   allergies: optionalText,
   injuries: optionalText,
   guardianContact: z.string().trim().max(160).optional(),
+  referralCode: z.string().trim().toLowerCase().max(32).optional(),
   requestedDueDay: z.coerce.number().int().min(DUE_DAY_MIN).max(DUE_DAY_MAX).optional()
 });
 

@@ -13,7 +13,7 @@ export interface WalletIconHandle {
   stopAnimation: () => void;
 }
 
-interface WalletIconProps extends HTMLAttributes<HTMLDivElement> {
+interface WalletIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -53,7 +53,7 @@ const WalletIcon = forwardRef<WalletIconHandle, WalletIconProps>(
       controls.start("normal");
     }, [controls]);
 
-    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+    const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
       isControlledRef,
       start,
       stop
@@ -70,7 +70,7 @@ const WalletIcon = forwardRef<WalletIconHandle, WalletIconProps>(
     });
 
     const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseEnter?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -81,7 +81,7 @@ const WalletIcon = forwardRef<WalletIconHandle, WalletIconProps>(
     );
 
     const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
+      (e: React.MouseEvent<HTMLSpanElement>) => {
         if (isControlledRef.current) {
           onMouseLeave?.(e);
         } else if (!hasInteractiveParentRef.current) {
@@ -92,7 +92,7 @@ const WalletIcon = forwardRef<WalletIconHandle, WalletIconProps>(
     );
 
     return (
-      <div
+      <span
         ref={containerRef}
         aria-hidden={resolvedAriaHidden}
         className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -119,7 +119,7 @@ const WalletIcon = forwardRef<WalletIconHandle, WalletIconProps>(
           <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
           <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
         </motion.svg>
-      </div>
+      </span>
     );
   }
 );

@@ -5,6 +5,8 @@ import { prepareLogout } from "@/features/auth/logout-cleanup";
 import { logoutAction } from "@/app/actions/auth";
 import { LogoutIcon } from "@/components/ui/logout";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { useRef } from "react";
 
 async function logoutWithCleanup() { await logoutAction(await prepareLogout()); }
 
@@ -20,17 +22,22 @@ export function LogoutButton({
 
 function LogoutSubmit({ compact, variant }: { compact: boolean; variant: "default" | "menu-item" }) {
   const { pending } = useFormStatus();
+  const submitRef = useRef<HTMLButtonElement>(null);
   if (variant === "menu-item") {
     return (
       <>
-        <button
+        <button ref={submitRef} type="submit" hidden />
+        <DropdownMenuItem
           disabled={pending}
-          type="submit"
-          className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-destructive outline-hidden select-none hover:bg-destructive/10 dark:hover:bg-destructive/20 focus-visible:ring-2 focus-visible:ring-destructive/30 disabled:pointer-events-none disabled:opacity-50"
+          onSelect={(event) => {
+            event.preventDefault();
+            submitRef.current?.form?.requestSubmit();
+          }}
+          className="min-h-11 cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
         >
           <LogoutIcon className="size-4" aria-hidden="true" />
-          <span>Sair da conta</span>
-        </button>
+          <span>{pending ? "Saindo…" : "Sair da conta"}</span>
+        </DropdownMenuItem>
       </>
     );
   }

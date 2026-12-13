@@ -16,6 +16,12 @@ import { ROUTES } from "@/lib/navigation/routes";
 import { toClientData } from "@/lib/client-data";
 import { AppwriteException } from "node-appwrite";
 import { notFound } from "next/navigation";
+import { confirmPoomsaeAction } from "@/app/actions/poomsae";
+import { confirmReferralTrialAction } from "@/app/actions/referrals";
+import { FormSubmitButton } from "@/components/shared/form-submit-button";
+import { isRankKey } from "@/features/academy/ranks";
+import { listConfirmedPoomsaeRanks } from "@/features/students/poomsae-confirmation";
+import { TrainingMissions } from "@/features/students/components/training-missions";
 
 const loadBundle = cache((studentId: string) =>
   getEnrollmentBundleByStudentId(studentId).catch((error: unknown) => {
@@ -48,7 +54,20 @@ async function EnrollmentReviewBody({
   ]);
 
   const parqAssessment = evaluateParqStatus(latestParq, saoPauloToday(), policies.compliance);
-  const notice = query.updated === "student"
+  const rank = bundle.student.rank_key;
+  const activeRank = bundle.student.status === "active" && isRankKey(rank) ? rank : null;
+  const confirmedPoomsae = activeRank ? (await listConfirmedPoomsaeRanks(studentId)).includes(activeRank) : false;
+  const notice = query.updated === "mission"
+    ? "Missão concluída."
+    : query.error === "mission"
+      ? "Não foi possível confirmar essa missão. Confira o prazo e a matrícula."
+    : query.updated === "referral"
+    ? "Presença experimental confirmada."
+    : query.updated === "poomsae"
+    ? "Domínio do Poomsae confirmado."
+    : query.error === "poomsae"
+      ? "Não foi possível confirmar o Poomsae. Confira se a matrícula e a faixa estão atualizadas."
+    : query.updated === "student"
     ? "Dados cadastrais do aluno atualizados com sucesso."
     : query.updated === "access_override"
       ? "Liberação temporária de acesso atualizada com sucesso."
@@ -77,6 +96,30 @@ async function EnrollmentReviewBody({
         ranks={ranks}
         levelLabel={policies.belts.level_label}
       />
+      {bundle.enrollment.referrer_student_id ? (
+        <section aria-labelledby="referral-trial-title" className="space-y-2 border-t border-border pt-6">
+          <h2 id="referral-trial-title" className="text-base font-semibold">Aula experimental por indicação</h2>
+          {bundle.enrollment.referral_trial_confirmed_at ? <p className="text-sm text-muted-foreground">Presença confirmada · 80 pontos para quem indicou</p> : (
+            <form action={confirmReferralTrialAction.bind(null, studentId, bundle.enrollment.$id)}>
+              <FormSubmitButton>Confirmar presença experimental</FormSubmitButton>
+            </form>
+          )}
+          {bundle.enrollment.referral_reward_status === "review" ? (
+            <p className="text-sm text-warning-foreground">O pagamento foi estornado após o uso do benefício. Revise a cobrança com o desconto aplicado.</p>
+          ) : null}
+        </section>
+      ) : null}
+      {activeRank ? (
+        <section aria-labelledby="confirm-poomsae-title" className="space-y-2 border-t border-border pt-6">
+          <h2 id="confirm-poomsae-title" className="text-base font-semibold">Poomsae da faixa atual</h2>
+          {confirmedPoomsae ? <p className="text-sm text-muted-foreground">Domínio confirmado · 50 pontos</p> : (
+            <form action={confirmPoomsaeAction.bind(null, studentId, activeRank)}>
+              <FormSubmitButton>Confirmar domínio · 50 pontos</FormSubmitButton>
+            </form>
+          )}
+        </section>
+      ) : null}
+      {bundle.student.status === "active" ? <Suspense fallback={null}><TrainingMissions studentId={studentId} coach /></Suspense> : null}
       {bundle.student.profile_id ? (
         <section aria-labelledby="delete-student-heading" className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
           <div className="min-w-0">

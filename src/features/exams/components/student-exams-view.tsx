@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EXAM_ALBUM_PARTICIPANT_STATUSES } from "@/features/events/event-media-rules";
-import { eventAlbumPath, guardianCertificatesPath, ROUTES } from "@/lib/navigation/routes";
+import { eventAlbumPath, guardianCertificatesPath } from "@/lib/navigation/routes";
 import { ExamBeltOrder } from "@/features/exams/components/exam-belt-order";
 import { ExamStudyGuidanceSection } from "@/features/exams/components/study-guidance";
 import { respondToExamInvitationAction } from "@/app/actions/exams";
@@ -59,7 +59,7 @@ export function StudentExamsView({
 
   return (
     <div className="space-y-6">
-      <Button asChild variant="outline"><Link href={responseProfileId ? guardianCertificatesPath(responseProfileId) : ROUTES.certificates}>Certificados</Link></Button>
+      {responseProfileId ? <Button asChild variant="outline"><Link href={guardianCertificatesPath(responseProfileId)}>Certificados</Link></Button> : null}
       <div className={past.length > 0 ? "grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-border" : "space-y-6"}>
         <section aria-labelledby="upcoming-exams" className={past.length > 0 ? "min-w-0 space-y-3 lg:pr-6" : "space-y-3"}>
           <h2 id="upcoming-exams" className="text-base font-semibold text-foreground">
@@ -126,7 +126,7 @@ function UpcomingExamCard({
   return (
     <Card>
       <CardHeader className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-x-4">
-        <AppIllustration name="event-belt-exam" context="event" className="sm:row-span-2" />
+        <AppIllustration name="event-belt-exam" context="event" framed className="sm:row-span-2" />
         <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
           <CardTitle className="text-base font-semibold">{event.name}</CardTitle>
           <StatusBadge tone={event.status === "confirmed" ? "info" : "neutral"}>
@@ -157,9 +157,14 @@ function UpcomingExamCard({
           <form action={respondToExamInvitationAction} className="space-y-3">
             <input type="hidden" name="participant_id" value={participant.$id} />
             <input type="hidden" name="profile_id" value={responseProfileId ?? ""} />
-            <p className="text-sm">Responda até {formatBusinessDateBr(participant.reply_due_on)}. Ao confirmar, será gerada uma taxa de {formatBrl(participant.fee_cents)}.</p>
-            <div className="flex flex-wrap gap-2">
-              <FormSubmitButton name="response" value="accept" pendingLabel="Respondendo…">Confirmar participação</FormSubmitButton>
+            <p className="text-sm">Responda até {formatBusinessDateBr(participant.reply_due_on)}.</p>
+            <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+              <div className="max-w-full space-y-1.5">
+                <FormSubmitButton name="response" value="accept" pendingLabel="Respondendo…" aria-describedby={`exam-fee-${participant.$id}`}>Confirmar participação</FormSubmitButton>
+                <p id={`exam-fee-${participant.$id}`} className="text-xs text-muted-foreground">
+                  {participant.fee_cents === 0 ? "Taxa do exame: R$ 0,00." : `Ao confirmar, será gerada uma taxa de ${formatBrl(participant.fee_cents)}.`}
+                </p>
+              </div>
               <FormSubmitButton name="response" value="decline" variant="outline" pendingLabel="Respondendo…">Recusar convite</FormSubmitButton>
             </div>
           </form>
@@ -173,7 +178,7 @@ function UpcomingExamCard({
           <Button asChild variant="outline" size="sm" className="min-h-11"><Link href={eventAlbumPath(event.$id)}>Álbum</Link></Button>
         ) : null}
         {event.study ? <ExamStudyGuidanceSection study={event.study} targetRankKey={participant.target_rank_key} linkToGuide={!responseProfileId} /> : null}
-        {showFinancial ? (
+        {showFinancial && !canRespond ? (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-sm">
             <span className="inline-flex items-center gap-2 text-muted-foreground">
               <CreditCard className="size-4 shrink-0" aria-hidden="true" />

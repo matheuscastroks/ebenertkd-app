@@ -13,7 +13,7 @@ export interface ClipboardCheckIconHandle {
   stopAnimation: () => void;
 }
 
-interface ClipboardCheckIconProps extends HTMLAttributes<HTMLDivElement> {
+interface ClipboardCheckIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   strokeWidth?: number;
 }
@@ -53,7 +53,7 @@ const ClipboardCheckIcon = forwardRef<
     controls.start("normal");
   }, [controls]);
 
-  const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation(
+  const { containerRef, hasInteractiveParentRef } = useParentHoverAnimation<HTMLSpanElement>(
     isControlledRef,
     start,
     stop
@@ -71,7 +71,7 @@ const ClipboardCheckIcon = forwardRef<
   });
 
   const handleMouseEnter = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.MouseEvent<HTMLSpanElement>) => {
       if (isControlledRef.current) {
         onMouseEnter?.(e);
       } else if (!hasInteractiveParentRef.current) {
@@ -82,7 +82,7 @@ const ClipboardCheckIcon = forwardRef<
   );
 
   const handleMouseLeave = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.MouseEvent<HTMLSpanElement>) => {
       if (isControlledRef.current) {
         onMouseLeave?.(e);
       } else if (!hasInteractiveParentRef.current) {
@@ -93,7 +93,7 @@ const ClipboardCheckIcon = forwardRef<
   );
 
   return (
-    <div
+    <span
       ref={containerRef}
       aria-hidden={resolvedAriaHidden}
       className={cn("inline-flex shrink-0 items-center justify-center [&>svg]:size-full", className)}
@@ -123,7 +123,7 @@ const ClipboardCheckIcon = forwardRef<
           variants={CHECK_VARIANTS}
         />
       </svg>
-    </div>
+    </span>
   );
 });
 

@@ -30,6 +30,19 @@ describe("StudentExamsView", () => {
     expect(screen.getByRole("link", { name: /Pagar taxa/ })).toHaveAttribute("href", "/aluno/financeiro");
   });
 
+  it.each([0, 8000])("associa a taxa de %i centavos ao botão de confirmação", (feeCents) => {
+    const invitation = {
+      ...upcoming,
+      charge: undefined,
+      participant: { ...upcoming.participant, status: "invited" as const, reply_due_on: "2099-12-31", fee_cents: feeCents }
+    };
+    render(<StudentExamsView hasStudent upcoming={[invitation]} past={[]} showFinancial />);
+
+    expect(screen.getByRole("button", { name: "Confirmar participação" })).toHaveAccessibleDescription(feeCents ? /R\$\s*80,00/ : /R\$\s*0,00/);
+    expect(screen.getAllByText(/R\$/)).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Recusar convite" })).toBeInTheDocument();
+  });
+
   it("lists results without exposing the examiners' notes", () => {
     render(<StudentExamsView hasStudent currentRankKey="gub-8" upcoming={[]} past={[graded]} showFinancial />);
     expect(screen.getByText("Exame de Junho")).toBeInTheDocument();

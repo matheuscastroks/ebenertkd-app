@@ -90,7 +90,7 @@ export function RetentionPolicyForm({ policy, revision }: { policy: RetentionPol
           </div>
 
           <div className="space-y-2 rounded-lg border border-border p-3">
-            <Button type="button" variant="outline" className="min-h-11" onClick={calculateImpact} disabled={calculating}>
+            <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal" onClick={calculateImpact} disabled={calculating}>
               {calculating ? "Calculando…" : "Ver a nova contagem por nível de risco"}
             </Button>
             {impact ? (
@@ -114,7 +114,7 @@ export function RetentionPolicyForm({ policy, revision }: { policy: RetentionPol
       <div className="flex justify-end">
         <ConsequenceDialog
           formId={formId}
-          trigger={<Button type="button" className="min-h-11">Salvar regras de retenção</Button>}
+          trigger={<Button type="button" className="h-auto min-h-11 max-w-full whitespace-normal">Salvar regras de retenção</Button>}
           title="Salvar regras de retenção?"
           effect={notes.length > 0 ? notes.join(" ") : "Nenhum valor foi alterado em relação ao que já está salvo."}
           summary={[

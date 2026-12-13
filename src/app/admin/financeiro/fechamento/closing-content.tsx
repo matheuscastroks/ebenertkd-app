@@ -135,7 +135,7 @@ function SummaryList({ data, label }: { data: ClosingOverview; label: string }) 
   return (
     <dl
       aria-label={`Resumo de ${label}`}
-      className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-xl bg-card shadow-xs"
+      className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border [&>div]:min-w-0 [&>div]:bg-card"
     >
       <SummaryItem
         term="Previsto"
@@ -144,6 +144,7 @@ function SummaryList({ data, label }: { data: ClosingOverview; label: string }) 
       />
       <SummaryItem
         term="Entrou no caixa"
+        primary
         value={formatBrl(report.netCashInMonthCents)}
         note={`Inclui ${formatBrl(report.recoveredPriorCents)} de meses anteriores`}
       />
@@ -162,11 +163,11 @@ function SummaryList({ data, label }: { data: ClosingOverview; label: string }) 
   );
 }
 
-function SummaryItem({ term, value, note, valueClassName }: { term: string; value: string; note: string; valueClassName?: string }) {
+function SummaryItem({ term, value, note, valueClassName, primary = false }: { term: string; value: string; note: string; valueClassName?: string; primary?: boolean }) {
   return (
     <div className="p-4 sm:px-5">
       <dt className="text-sm font-medium text-muted-foreground">{term}</dt>
-      <dd className={`mt-1 text-2xl font-semibold tracking-tight tabular-nums ${valueClassName ?? "text-foreground"}`}>{value}</dd>
+      <dd className={`mt-1 font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere] ${primary ? "text-3xl" : "text-2xl"} ${valueClassName ?? "text-foreground"}`}>{value}</dd>
       <dd className="text-xs text-muted-foreground tabular-nums">{note}</dd>
     </div>
   );
