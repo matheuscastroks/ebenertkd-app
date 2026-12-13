@@ -22,7 +22,7 @@ export default async function StudentStudiesPage() {
     <PortalShell
       profile={profile}
       title="Estudos"
-      subtitle="Revise o Poomsae da sua faixa, comandos em coreano, princípios do Taekwondo e teste seus conhecimentos."
+      subtitle="Formas, vocabulário e fundamentos para acompanhar seus treinos."
     >
       <div className="w-full min-w-0">
         <Suspense fallback={<InlineCardsSkeleton count={2} columns={2} label="Carregando guia de estudos…" />}>

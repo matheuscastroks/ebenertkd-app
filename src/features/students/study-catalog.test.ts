@@ -34,6 +34,20 @@ describe("study-catalog", () => {
     expect(BELT_STUDY_MODULES.map((mod) => mod.rankKey)).toEqual(["gub-10", "gub-9", "gub-8", "gub-7", "gub-6", "gub-5", "gub-4", "gub-3", "gub-2", "gub-1", "dan-1"]);
   });
 
+  it("não entrega material nem respostas das próximas graduações ao cliente", () => {
+    const modules = getStudyModulesForRank("gub-8");
+    const future = modules.filter(module => module.accessState === "preview");
+    expect(future.length).toBeGreaterThan(0);
+    for (const module of future) {
+      expect(module).toEqual({
+        rankKey: module.rankKey, accessState: "preview",
+        poomsae: "", trigram: "", meaning: "", movements: 0,
+        focusPoints: [], keyTechniques: [], quiz: []
+      });
+    }
+    expect(modules.find(module => module.accessState === "current")?.quiz.length).toBeGreaterThan(0);
+  });
+
   it("para uma graduação sem módulo próprio (2º Dan) tudo o que veio antes fica em revisão", () => {
     const modules = getStudyModulesForRank("dan-2");
     expect(modules.every((m) => m.accessState === "review")).toBe(true);

@@ -1,4 +1,5 @@
-import { KOREAN_COMMANDS, KOREAN_NUMBERS, TAEKWONDO_TENETS, type StudyQuizQuestion } from "./study-catalog";
+import { KOREAN_COMMANDS, KOREAN_NUMBERS, TAEKWONDO_TENETS } from "./study-foundations";
+import type { StudyQuizQuestion } from "./study-catalog";
 
 export const KUKKIWON_CHANNEL = "https://www.youtube.com/@kukkiwonpr";
 
@@ -17,6 +18,14 @@ const poomsaeVideos: Readonly<Record<string, string>> = {
 export function poomsaeVideoUrl(form: string) {
   const id = poomsaeVideos[form.trim()];
   return typeof id === "string" ? `https://www.youtube.com/watch?v=${id}` : null;
+}
+
+/** Somente os vídeos curados do catálogo podem ser incorporados. */
+export function poomsaeEmbedUrl(form: string) {
+  const id = poomsaeVideos[form.trim()];
+  return typeof id === "string" && /^[a-zA-Z0-9_-]{11}$/.test(id)
+    ? `https://www.youtube-nocookie.com/embed/${id}?rel=0`
+    : null;
 }
 
 export const DOJANG_ETIQUETTE = [
