@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { ImageUploadInput } from "@/components/shared/image-upload-input";
 import { Input } from "@/components/ui/input";
 import { EVENT_MEDIA_FILE_EXTENSIONS, MAX_EVENT_MEDIA_BYTES } from "@/features/events/event-media-rules";
 
@@ -62,7 +63,7 @@ export function PublishEventMediaForm({ eventId }: { eventId: string }) {
       <h2 id="publish-album-title" className="font-semibold">Publicar foto ou vídeo</h2>
       <Field>
         <FieldLabel htmlFor="event-media-file">Arquivo</FieldLabel>
-        <Input id="event-media-file" name="media" type="file" accept={Object.keys(EVENT_MEDIA_FILE_EXTENSIONS).join(",")} required disabled={pending} />
+        <ImageUploadInput maxBytes={MAX_EVENT_MEDIA_BYTES} id="event-media-file" name="media" accept={Object.keys(EVENT_MEDIA_FILE_EXTENSIONS).join(",")} required disabled={pending} />
         <FieldDescription>Até 50 MB. Participantes e responsáveis vinculados poderão ver o arquivo.</FieldDescription>
       </Field>
       <Field>

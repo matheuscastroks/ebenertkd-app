@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Camera, Check, User } from "@/components/ui/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { ImageUploadInput } from "@/components/shared/image-upload-input";
 import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { updateProfileAction } from "@/app/actions/profile";
 import type { Profile } from "@/features/auth/types";
@@ -21,6 +22,9 @@ export function ProfileEditor({
 }) {
   const [previewUrl, setPreviewUrl] = useState<string | undefined>(currentAvatarUrl);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => () => {
+    if (previewUrl?.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -51,9 +55,9 @@ export function ProfileEditor({
             </AvatarFallback>
           </Avatar>
 
-          <input
+          <ImageUploadInput
+            aspectRatio={1}
             ref={fileInputRef}
-            type="file"
             name="photo"
             accept="image/jpeg,image/png,image/webp"
             className="hidden"

@@ -350,6 +350,7 @@ export function DocumentsEnrollmentStep({ bundle }: EnrollmentStepProps) {
             <div className="min-w-0 flex-1">
               <FileField
                 name="profile_photo"
+                crop
                 label="Foto do aluno *"
                 accept="image/jpeg,image/png,image/webp"
                 description={

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useAcademyBrand } from "@/components/academy-config-provider";
 import { Button } from "@/components/ui/button";
+import { ImageUploadInput } from "@/components/shared/image-upload-input";
 import { Input } from "@/components/ui/input";
 import { brandPalette } from "../brand-theme";
 import { logoColors } from "../logo-colors";
@@ -75,7 +76,7 @@ export function BrandPicker({ initial, error, logoError }: { initial: string; er
         <Button type="button" variant="outline" className="min-h-11" onClick={() => input.current?.click()}>
           Trocar logo
         </Button>
-        <input ref={input} type="file" name="logo" id="logo-palette" aria-label="Logo da academia" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => {
+        <ImageUploadInput ref={input} name="logo" id="logo-palette" aria-label="Logo da academia" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => {
           const file = e.target.files?.[0];
           setRemove(false);
           setImage(undefined);
