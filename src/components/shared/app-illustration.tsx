@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+import { DojangInsignia } from "./dojang-insignia";
+import { DojangScene } from "./dojang-scene";
 import { cn } from "@/lib/utils";
 import type { IllustrationName } from "./illustration-catalog";
 
@@ -21,18 +22,10 @@ export function AppIllustration({ name, context, framed = false, subdued = false
   className?: string;
 }) {
   return (
-    <span aria-hidden="true" className={cn("inline-flex shrink-0 items-center justify-center", contexts[context], framed && "overflow-hidden rounded-lg border border-border/70 bg-muted/65 p-2", subdued && "grayscale opacity-60", className)}>
-      <Image
-        key={name}
-        src={`/illustrations/${name}.webp`}
-        alt=""
-        width={480}
-        height={480}
-        unoptimized
-        loading="lazy"
-        className="size-full object-contain"
-        onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
-      />
+    <span data-illustration={name} aria-hidden="true" className={cn("inline-flex shrink-0 items-center justify-center", contexts[context], framed && "overflow-hidden bg-muted/65 p-1", subdued && "grayscale opacity-60", className)}>
+      {name.startsWith("achievement-") || name.startsWith("badge-")
+        ? <DojangInsignia name={name} />
+        : <DojangScene name={name} />}
     </span>
   );
 }
