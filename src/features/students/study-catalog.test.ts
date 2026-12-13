@@ -36,16 +36,16 @@ describe("study-catalog", () => {
 
   it("não entrega material nem respostas das próximas graduações ao cliente", () => {
     const modules = getStudyModulesForRank("gub-8");
-    const future = modules.filter(module => module.accessState === "preview");
+    const future = modules.filter(studyModule => studyModule.accessState === "preview");
     expect(future.length).toBeGreaterThan(0);
-    for (const module of future) {
-      expect(module).toEqual({
-        rankKey: module.rankKey, accessState: "preview",
+    for (const studyModule of future) {
+      expect(studyModule).toEqual({
+        rankKey: studyModule.rankKey, accessState: "preview",
         poomsae: "", trigram: "", meaning: "", movements: 0,
         focusPoints: [], keyTechniques: [], quiz: []
       });
     }
-    expect(modules.find(module => module.accessState === "current")?.quiz.length).toBeGreaterThan(0);
+    expect(modules.find(studyModule => studyModule.accessState === "current")?.quiz.length).toBeGreaterThan(0);
   });
 
   it("para uma graduação sem módulo próprio (2º Dan) tudo o que veio antes fica em revisão", () => {
