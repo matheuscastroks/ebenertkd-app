@@ -5,7 +5,7 @@ import { saveAcademyIdentityAction } from "@/app/actions/academy-settings";
 import { MaskedInput } from "@/components/shared/masked-input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { EditableField } from "@/components/shared/editable-field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ConfigField } from "@/features/academy/components/config-field";
 import { BrandPicker } from "./brand-picker";
@@ -34,13 +34,13 @@ export function IdentityForm({ identity, revision }: { identity: AcademyIdentity
         </CardHeader>
         <CardContent className="flex flex-wrap items-start gap-4">
           <ConfigField id="legal_name" label="Nome legal" error={fieldErrors.legal_name} help="Razão social ou nome da associação. Aparece no contrato e na política de privacidade." className="min-w-64 flex-1">
-            <Input id="legal_name" name="legal_name" defaultValue={identity.legal_name} required maxLength={160} />
+            <EditableField label="Nome legal" invalid={Boolean(fieldErrors.legal_name)} id="legal_name" name="legal_name" defaultValue={identity.legal_name} required maxLength={160} />
           </ConfigField>
           <ConfigField id="display_name" label="Nome de exibição" error={fieldErrors.display_name} help="Nome usado em frases, como na carteirinha e nas mensagens aos alunos." className="min-w-56 flex-1">
-            <Input id="display_name" name="display_name" defaultValue={identity.display_name} required maxLength={96} />
+            <EditableField label="Nome de exibição" invalid={Boolean(fieldErrors.display_name)} id="display_name" name="display_name" defaultValue={identity.display_name} required maxLength={96} />
           </ConfigField>
           <ConfigField id="short_name" label="Nome curto" error={fieldErrors.short_name} help="Até 24 caracteres. Aparece no menu, nas notificações, no título do navegador e no ícone do aplicativo instalado." className="w-full sm:w-56">
-            <Input id="short_name" name="short_name" defaultValue={identity.short_name} required maxLength={24} />
+            <EditableField label="Nome curto" invalid={Boolean(fieldErrors.short_name)} id="short_name" name="short_name" defaultValue={identity.short_name} required maxLength={24} />
           </ConfigField>
         </CardContent>
       </Card>
@@ -68,16 +68,16 @@ export function IdentityForm({ identity, revision }: { identity: AcademyIdentity
             <MaskedInput id="address_zip" name="address_zip" mask="cep" defaultValue={identity.address_zip ?? ""} />
           </ConfigField>
           <ConfigField id="address_line" label="Endereço" error={fieldErrors.address_line} className="min-w-64 flex-1">
-            <Input id="address_line" name="address_line" defaultValue={text(identity.address_line)} maxLength={160} />
+            <EditableField label="Endereço" invalid={Boolean(fieldErrors.address_line)} id="address_line" name="address_line" defaultValue={text(identity.address_line)} maxLength={160} />
           </ConfigField>
           <ConfigField id="address_complement" label="Complemento" error={fieldErrors.address_complement} className="w-full sm:w-48">
-            <Input id="address_complement" name="address_complement" defaultValue={text(identity.address_complement)} maxLength={96} />
+            <EditableField label="Complemento" invalid={Boolean(fieldErrors.address_complement)} id="address_complement" name="address_complement" defaultValue={text(identity.address_complement)} maxLength={96} />
           </ConfigField>
           <ConfigField id="address_district" label="Bairro" error={fieldErrors.address_district} className="w-full sm:w-52">
-            <Input id="address_district" name="address_district" defaultValue={text(identity.address_district)} maxLength={96} />
+            <EditableField label="Bairro" invalid={Boolean(fieldErrors.address_district)} id="address_district" name="address_district" defaultValue={text(identity.address_district)} maxLength={96} />
           </ConfigField>
           <ConfigField id="address_city" label="Cidade" error={fieldErrors.address_city} className="min-w-44 flex-1">
-            <Input id="address_city" name="address_city" defaultValue={text(identity.address_city)} maxLength={96} />
+            <EditableField label="Cidade" invalid={Boolean(fieldErrors.address_city)} id="address_city" name="address_city" defaultValue={text(identity.address_city)} maxLength={96} />
           </ConfigField>
           <ConfigField id="address_state" label="UF" error={fieldErrors.address_state} className="w-24">
             <MaskedInput id="address_state" name="address_state" mask="uf" defaultValue={text(identity.address_state)} />
@@ -95,16 +95,16 @@ export function IdentityForm({ identity, revision }: { identity: AcademyIdentity
             <MaskedInput id="phone_whatsapp" name="phone_whatsapp" mask="phone" type="tel" defaultValue={identity.phone_whatsapp ?? ""} />
           </ConfigField>
           <ConfigField id="contact_email" label="E-mail" error={fieldErrors.contact_email} className="min-w-60 flex-1">
-            <Input id="contact_email" name="contact_email" type="email" defaultValue={text(identity.contact_email)} maxLength={320} />
+            <EditableField label="E-mail" invalid={Boolean(fieldErrors.contact_email)} id="contact_email" name="contact_email" type="email" defaultValue={text(identity.contact_email)} maxLength={320} />
           </ConfigField>
           <ConfigField id="instagram_handle" label="Instagram" error={fieldErrors.instagram_handle} className="w-full sm:w-52">
-            <Input id="instagram_handle" name="instagram_handle" defaultValue={text(identity.instagram_handle)} maxLength={31} />
+            <EditableField label="Instagram" invalid={Boolean(fieldErrors.instagram_handle)} id="instagram_handle" name="instagram_handle" defaultValue={text(identity.instagram_handle)} maxLength={31} />
           </ConfigField>
           <ConfigField id="privacy_contact" label="Contato de privacidade" error={fieldErrors.privacy_contact} help="E-mail ou WhatsApp que a política de privacidade indica para pedidos dos titulares. Sem ele, a política usa o e-mail ou WhatsApp acima." className="min-w-60 flex-1">
-            <Input id="privacy_contact" name="privacy_contact" defaultValue={text(identity.privacy_contact)} maxLength={320} />
+            <EditableField label="Contato de privacidade" invalid={Boolean(fieldErrors.privacy_contact)} id="privacy_contact" name="privacy_contact" defaultValue={text(identity.privacy_contact)} maxLength={320} />
           </ConfigField>
           <ConfigField id="dpo_name" label="Encarregado de dados (DPO)" error={fieldErrors.dpo_name} help="Opcional. Só aparece na política de privacidade quando preenchido." className="min-w-56 flex-1">
-            <Input id="dpo_name" name="dpo_name" defaultValue={text(identity.dpo_name)} maxLength={128} />
+            <EditableField label="Encarregado de dados" invalid={Boolean(fieldErrors.dpo_name)} id="dpo_name" name="dpo_name" defaultValue={text(identity.dpo_name)} maxLength={128} />
           </ConfigField>
         </CardContent>
       </Card>
@@ -116,13 +116,13 @@ export function IdentityForm({ identity, revision }: { identity: AcademyIdentity
         </CardHeader>
         <CardContent className="flex flex-wrap items-start gap-4">
           <ConfigField id="professor_title" label="Título" error={fieldErrors.professor_title} help="Por exemplo: Mestre, Sabumnim ou Professor." className="w-full sm:w-44">
-            <Input id="professor_title" name="professor_title" defaultValue={text(identity.professor_title)} maxLength={32} />
+            <EditableField label="Título do professor" invalid={Boolean(fieldErrors.professor_title)} id="professor_title" name="professor_title" defaultValue={text(identity.professor_title)} maxLength={32} />
           </ConfigField>
           <ConfigField id="professor_name" label="Nome" error={fieldErrors.professor_name} className="min-w-60 flex-1">
-            <Input id="professor_name" name="professor_name" defaultValue={text(identity.professor_name)} maxLength={128} />
+            <EditableField label="Nome do professor" invalid={Boolean(fieldErrors.professor_name)} id="professor_name" name="professor_name" defaultValue={text(identity.professor_name)} maxLength={128} />
           </ConfigField>
           <ConfigField id="professor_graduation" label="Graduação" error={fieldErrors.professor_graduation}>
-            <Input id="professor_graduation" name="professor_graduation" defaultValue={text(identity.professor_graduation)} maxLength={64} />
+            <EditableField label="Graduação do professor" invalid={Boolean(fieldErrors.professor_graduation)} id="professor_graduation" name="professor_graduation" defaultValue={text(identity.professor_graduation)} maxLength={64} />
           </ConfigField>
         </CardContent>
       </Card>
