@@ -3,7 +3,7 @@
  * de `src/features/academy/schemas.ts` (a Function é implantada à parte e não importa código do app).
  * O teste `policy-parity.test.ts` garante que os defaults e a leitura tolerante continuam idênticos.
  *
- * Só entram as seções que a Function consome: billing, contract, compliance e notifications.
+ * Só entram as seções que a Function consome: billing, contract, retention, compliance e notifications.
  */
 
 export const DEFAULT_POLICIES = {
@@ -26,6 +26,17 @@ export const DEFAULT_POLICIES = {
     exit_fee_cents: 0,
     rematriculation_after_months: 6,
     renewal_reminder_days: [30, 7]
+  },
+  retention: {
+    critical_consecutive_absences: 3,
+    critical_days_without_presence: 21,
+    critical_rate_pct: 50,
+    critical_min_lessons: 4,
+    warning_consecutive_absences: 2,
+    warning_days_without_presence: 14,
+    warning_rate_pct: 75,
+    warning_min_lessons: 3,
+    window_days: 30
   },
   compliance: {
     medical_validity_days: 365,
@@ -73,6 +84,17 @@ const FIELD_PARSERS = {
     rematriculation_after_months: int(1, 60),
     renewal_reminder_days: list(1, 365, 6)
   },
+  retention: {
+    critical_consecutive_absences: int(1, 30),
+    critical_days_without_presence: int(1, 365),
+    critical_rate_pct: int(1, 100),
+    critical_min_lessons: int(1, 60),
+    warning_consecutive_absences: int(1, 30),
+    warning_days_without_presence: int(1, 365),
+    warning_rate_pct: int(1, 100),
+    warning_min_lessons: int(1, 60),
+    window_days: int(7, 180)
+  },
   compliance: {
     medical_validity_days: int(30, 1825),
     medical_expiring_window_days: int(0, 365),
@@ -97,6 +119,7 @@ const normalizeList = (field, value) => {
 
 /** Regras entre campos: se alguma quebra, a seção inteira volta ao default (nunca um estado incoerente). */
 const crossFieldBroken = (section, value) => {
+  if (section === "retention") return value.warning_consecutive_absences >= value.critical_consecutive_absences || value.warning_days_without_presence >= value.critical_days_without_presence || value.warning_rate_pct < value.critical_rate_pct;
   if (section === "billing") return value.enrollment_fee_enabled === true && value.enrollment_fee_cents <= 0;
   if (section === "contract") return value.exit_fee_mode === "fixed" && value.exit_fee_cents <= 0;
   if (section === "compliance") return value.parq_reminder_days.some((day) => day > value.parq_validity_days);

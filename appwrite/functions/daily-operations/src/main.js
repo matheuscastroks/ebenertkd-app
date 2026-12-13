@@ -1,3 +1,4 @@
+import { remindAttendance } from "./retention.js";
 import { createDecipheriv, createHash } from "node:crypto";
 import { AppwriteException, Client, Query, TablesDB } from "node-appwrite";
 import webpush from "web-push";
@@ -6,7 +7,8 @@ import { safeErrorMessage } from "./safe-error.js";
 import { lessonReadyToClose, missingAttendance, saoPauloDay } from "./attendance-consolidation.js";
 import { resolvePolicies } from "./policy-defaults.js";
 import { createMonthlyChargeWithReward } from "./referral-rewards.js";
-import { eventDeadlineStage, parqExpiryDay, parqReminderStage, pendingReminder, processingDays, reminderCopy, renewalReminderDays, shouldGenerate } from "./reminders.js";
+import { eventDeadlineStage, pendingReminder, processingDays, reminderCopy, renewalReminderDays, shouldGenerate } from "./reminders.js";
+import { remindCompliance } from "./compliance.js";
 
 const databaseId = process.env.APPWRITE_DATABASE_ID ?? "ebenertkd";
 const eventId = (value) => createHash("sha256").update(value).digest("hex").slice(0, 36);
@@ -145,7 +147,11 @@ async function createNotification(tables, { title, body, dedupeKey, recipients, 
     notification = await tables.createRow({ databaseId, tableId: "notifications", rowId: notificationId, permissions: [], data: { kind, title, body, audience: "system", action_url: actionUrl, dedupe_key: dedupeKey, published_at: now, created_at: now } });
   } catch (cause) {
     if (!(cause instanceof AppwriteException) || cause.code !== 409) throw cause;
-    notification = await tables.getRow({ databaseId, tableId: "notifications", rowId: notificationId });
+    // Avisos antigos criados pelo portal podem ter um ID aleatório para a mesma chave.
+    const existing = await tables.listRows({ databaseId, tableId: "notifications", queries: [Query.equal("dedupe_key", [dedupeKey]), Query.limit(1)] });
+    notification = existing.rows.find((row) => row.dedupe_key === dedupeKey);
+    if (!notification) throw cause;
+    if (notification.$id !== notificationId) return;
   }
   for (const profile of recipients) {
     const recipientId = eventId(`${notification.$id}:${profile.$id}`);
@@ -255,45 +261,10 @@ async function main({ req, res, log, error }) {
 
     step = "enrollment-draft-reminders";
     await remindIncompleteEnrollments(tables, now);
-    step = "parq-reminders";
-    let parqReminders = 0;
-    try {
-      const parqRows = await listAll(tables, "parq_submissions");
-      const latestParqByStudent = new Map();
-      for (const row of parqRows) {
-        const existing = latestParqByStudent.get(row.student_id);
-        if (!existing || row.signed_at > existing.signed_at) {
-          latestParqByStudent.set(row.student_id, row);
-        }
-      }
-      for (const enrollment of enrollments) {
-        const latestParq = latestParqByStudent.get(enrollment.student_id);
-        if (!latestParq || !latestParq.signed_at) continue;
-        // Validade e dias de lembrete são da política atual da academia (não a data gravada na assinatura).
-        const left = daysUntil(parqExpiryDay(latestParq.signed_at, policies.compliance.parq_validity_days), day);
-        const stage = parqReminderStage(left, policies.compliance.parq_reminder_days);
-        if (!stage) continue;
-        const recipients = await financialRecipients(tables, enrollment.student_id);
-        if (!recipients.length) continue;
-        const title = stage === "expired"
-          ? "PAR-Q anual vencido"
-          : `PAR-Q anual vence em ${left} dias`;
-        const body = stage === "expired"
-          ? "Seu questionário anual de prontidão para atividade física (PAR-Q) venceu hoje. Preencha e assine a renovação no portal."
-          : `Seu questionário anual de prontidão para atividade física (PAR-Q) vence em ${left} dias. Renove pelo portal para manter sua ficha em dia.`;
-        await createNotification(tables, {
-          kind: "system",
-          title,
-          body,
-          actionUrl: "/aluno/parq",
-          dedupeKey: `parq:${latestParq.$id}:${stage}`,
-          recipients
-        });
-        parqReminders += recipients.length;
-      }
-    } catch (cause) {
-      if (!(cause instanceof AppwriteException) || cause.code !== 404) throw cause;
-    }
+    step = "compliance-reminders";
+    const { parqReminders, medicalReminders } = await remindCompliance({
+      tables, listAll, createNotification, eventId, enrollments, day, policy: policies.compliance
+    });
 
     step = "event-deadline-reminders";
     let eventReminders = 0;
@@ -311,12 +282,36 @@ async function main({ req, res, log, error }) {
         const key = `event-deadline:${deadline.$id}:${due.stage}`;
         await notifyAdmins(tables, { title, body, dedupeKey: `${key}:admin`, actionUrl: `/admin/eventos/${event.$id}` });
         const registrations = await listAll(tables, "event_registrations", [Query.equal("event_id", [event.$id]), Query.equal("status", ["interested", "pending_approval", "confirmed", "waitlisted", "checked_in"])]);
-        for (const registration of registrations) {
-          if (!registration.student_id) continue;
-          const recipients = await financialRecipients(tables, registration.student_id);
-          if (!recipients.length) continue;
-          await createNotification(tables, { title, body, dedupeKey: `${key}:${registration.student_id}`, recipients, actionUrl: "/aluno/eventos" });
-          eventReminders += recipients.length;
+        for (const studentId of new Set(registrations.map((row) => row.student_id).filter(Boolean))) {
+          try {
+            const student = await tables.getRow({ databaseId, tableId: "students", rowId: studentId });
+            const profile = await tables.getRow({ databaseId, tableId: "profiles", rowId: student.profile_id });
+            if (profile.status !== "active" || student.status === "inactive") continue;
+            const minor = profile.role === "minor_student";
+            const baseKey = `${key}:${studentId}`;
+            const eventId = encodeURIComponent(event.$id);
+            if (profile.status === "active" && (profile.role === "adult_student" || (minor && deadline.kind !== "payment"))) {
+              await createNotification(tables, {
+                title, body, dedupeKey: minor ? `${baseKey}:minor` : baseKey,
+                recipients: [profile], actionUrl: `/aluno/eventos/${eventId}`
+              });
+              eventReminders += 1;
+            }
+            if (!minor) continue;
+            const guardians = (await adultRecipients(tables, profile)).filter((person) => person.status === "active" && person.role !== "minor_student");
+            if (!guardians.length) continue;
+            // A ação manual antiga usava o sufixo :guardian. A rotina já usava a chave sem sufixo.
+            const legacyKey = `${baseKey}:guardian`;
+            const legacy = await tables.listRows({ databaseId, tableId: "notifications", queries: [Query.equal("dedupe_key", [legacyKey]), Query.limit(1)] });
+            await createNotification(tables, {
+              title, body, dedupeKey: legacy.rows.some((row) => row.dedupe_key === legacyKey) ? legacyKey : baseKey,
+              recipients: guardians, actionUrl: `/responsavel/dependentes/${encodeURIComponent(profile.$id)}/eventos/${eventId}`
+            });
+            eventReminders += guardians.length;
+          } catch (cause) {
+            // Um vínculo removido não impede os lembretes das demais inscrições.
+            if (!(cause instanceof AppwriteException) || cause.code !== 404) throw cause;
+          }
         }
       }
     } catch (cause) {
@@ -347,10 +342,13 @@ async function main({ req, res, log, error }) {
       lessonsClosed += 1;
     }
 
+    step = "retention";
+    const retentionReminders = await remindAttendance({ tables, listAll, createNotification, enrollments, today, policy: policies.retention });
+
     step = "automation-run";
-    await tables.createRow({ databaseId, tableId: "automation_runs", rowId: idempotencyKey, permissions: [], data: { job: "daily-operations", idempotency_key: idempotencyKey, status: "completed", started_at: now.toISOString(), finished_at: new Date().toISOString(), details: JSON.stringify({ phase: 6, reminders, expired, charges_created: chargesCreated, marked_overdue: markedOverdue, payment_reminders: paymentReminders, parq_reminders: parqReminders, event_reminders: eventReminders, absences_recorded: absencesRecorded, lessons_closed: lessonsClosed, covered_days: coveredDays.length }), created_at: now.toISOString() } });
+    await tables.createRow({ databaseId, tableId: "automation_runs", rowId: idempotencyKey, permissions: [], data: { job: "daily-operations", idempotency_key: idempotencyKey, status: "completed", started_at: now.toISOString(), finished_at: new Date().toISOString(), details: JSON.stringify({ phase: 6, reminders, expired, charges_created: chargesCreated, marked_overdue: markedOverdue, payment_reminders: paymentReminders, parq_reminders: parqReminders, event_reminders: eventReminders, retention_reminders: retentionReminders, medical_reminders: medicalReminders, absences_recorded: absencesRecorded, lessons_closed: lessonsClosed, covered_days: coveredDays.length }), created_at: now.toISOString() } });
     log(`Recorded ${idempotencyKey}: ${chargesCreated} charges, ${markedOverdue} overdue, ${parqReminders} parq reminders`);
-    return res.json({ ok: true, idempotencyKey, reminders, expired, chargesCreated, markedOverdue, paymentReminders, parqReminders, absencesRecorded, lessonsClosed });
+    return res.json({ ok: true, idempotencyKey, reminders, expired, chargesCreated, markedOverdue, paymentReminders, parqReminders, medicalReminders, retentionReminders, eventReminders, absencesRecorded, lessonsClosed });
   } catch (cause) {
     if (cause instanceof AppwriteException && cause.code === 409) return res.json({ ok: true, duplicate: true, idempotencyKey });
     await notifyAdmins(tables, { title: "Falha na automação diária", body: "A rotina diária não foi concluída. Consulte os registros da função.", dedupeKey: `daily-operations-failed:${day}` }).catch(() => undefined);

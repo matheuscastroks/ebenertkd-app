@@ -19,6 +19,17 @@ export type PolicyDefaults = {
     rematriculation_after_months: number;
     renewal_reminder_days: number[];
   };
+  retention: {
+    critical_consecutive_absences: number;
+    critical_days_without_presence: number;
+    critical_rate_pct: number;
+    critical_min_lessons: number;
+    warning_consecutive_absences: number;
+    warning_days_without_presence: number;
+    warning_rate_pct: number;
+    warning_min_lessons: number;
+    window_days: number;
+  };
   compliance: {
     medical_validity_days: number;
     medical_expiring_window_days: number;

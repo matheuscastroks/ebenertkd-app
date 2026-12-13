@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { sendTargetedNotificationAction } from "@/app/actions/notifications";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterChips } from "@/components/shared/filter-chips";
-import { FormSubmitButton } from "@/components/shared/form-submit-button";
 import { StatusBadge, type StatusTone } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Bell } from "@/components/ui/icons";
+import { ArrowRight } from "@/components/ui/icons";
 import {
   COMPLIANCE_BUCKETS,
   type ComplianceBucket,
@@ -33,8 +31,6 @@ const PARQ_BADGES: Partial<Record<ParqStatus, { label: string; tone: StatusTone 
   expiring_soon: { label: "PAR-Q vence em breve", tone: "warning" },
 };
 
-const REQUESTABLE = new Set<string>(["expired", "expiring_soon", "missing"]);
-
 export function parseComplianceBucket(value?: string): ComplianceBucket | undefined {
   return COMPLIANCE_BUCKETS.includes(value as ComplianceBucket) ? (value as ComplianceBucket) : undefined;
 }
@@ -47,10 +43,6 @@ function compliancePath(query: ComplianceQuery, status?: ComplianceBucket) {
   return `${ROUTES.adminCompliance}${params.size ? `?${params}` : ""}`;
 }
 
-/**
- * Documentos anuais: uma linha de chips filtra a lista única de alunos,
- * e cada aluno tem no máximo um pedido (atestado, PAR-Q ou os dois).
- */
 export async function ComplianceContent({ query }: { query: ComplianceQuery }) {
   const status = parseComplianceBucket(query.status);
   const classId = query.turma && query.turma !== "all" ? query.turma : undefined;
@@ -64,7 +56,6 @@ export async function ComplianceContent({ query }: { query: ComplianceQuery }) {
     pending: "Pendentes",
     valid: "Em dia",
   };
-  const returnTo = compliancePath(query, status);
 
   return (
     <div className="space-y-4">
@@ -101,7 +92,7 @@ export async function ComplianceContent({ query }: { query: ComplianceQuery }) {
           </h2>
           <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {rows.map((row) => (
-              <ComplianceRow key={row.studentId} row={row} returnTo={returnTo} />
+              <ComplianceRow key={row.studentId} row={row} />
             ))}
           </ul>
         </section>
@@ -110,12 +101,10 @@ export async function ComplianceContent({ query }: { query: ComplianceQuery }) {
   );
 }
 
-function ComplianceRow({ row, returnTo }: { row: StudentComplianceAssessment; returnTo: string }) {
+function ComplianceRow({ row }: { row: StudentComplianceAssessment }) {
   const badges = [MEDICAL_BADGES[row.medicalStatus], PARQ_BADGES[row.parqStatus]].filter(
     (badge): badge is { label: string; tone: StatusTone } => Boolean(badge)
   );
-  const needsMedical = REQUESTABLE.has(row.medicalStatus);
-  const needsParq = REQUESTABLE.has(row.parqStatus);
   const details = [
     row.trainingClassName,
     row.medicalExpiresAt ? `Atestado até ${formatBusinessDateBr(row.medicalExpiresAt)}` : null,
@@ -126,8 +115,8 @@ function ComplianceRow({ row, returnTo }: { row: StudentComplianceAssessment; re
     <li className="flex flex-col justify-between gap-3 rounded-xl bg-card p-4 shadow-xs sm:p-5">
       <div className="flex min-w-0 items-start gap-3">
         <StudentAvatar name={row.fullName} photoDocumentId={row.photoDocumentId} size="sm" />
-        <div className="min-w-0 space-y-1">
-          <p className="truncate text-sm font-medium text-foreground">{row.fullName}</p>
+        <div className="min-w-0 space-y-1.5 [overflow-wrap:anywhere]">
+          <p className="text-base font-semibold leading-snug text-foreground">{row.fullName}</p>
           <div className="flex flex-wrap gap-1.5">
             {badges.length === 0 ? <StatusBadge tone="success">Documentos em dia</StatusBadge> : null}
             {badges.map((badge) => (
@@ -135,7 +124,7 @@ function ComplianceRow({ row, returnTo }: { row: StudentComplianceAssessment; re
             ))}
             {row.parqHasYesAnswer ? <StatusBadge tone="warning">PAR-Q com &quot;Sim&quot;</StatusBadge> : null}
           </div>
-          <p className="text-xs text-muted-foreground">{details.join(" · ")}</p>
+          <p className="text-sm tabular-nums text-muted-foreground">{details.join(" · ")}</p>
         </div>
       </div>
 
@@ -145,9 +134,6 @@ function ComplianceRow({ row, returnTo }: { row: StudentComplianceAssessment; re
             <Link href={adminEnrollmentPath(row.studentId)}>Conferir atestado</Link>
           </Button>
         ) : null}
-        {needsMedical || needsParq ? (
-          <RequestForm row={row} returnTo={returnTo} needsMedical={needsMedical} needsParq={needsParq} />
-        ) : null}
         <Button asChild size="sm" variant="ghost" className="min-h-10">
           <Link href={adminEnrollmentPath(row.studentId)} aria-label={`Abrir ficha de ${row.fullName}`}>
             Ficha
@@ -156,54 +142,5 @@ function ComplianceRow({ row, returnTo }: { row: StudentComplianceAssessment; re
         </Button>
       </div>
     </li>
-  );
-}
-
-function RequestForm({
-  row,
-  returnTo,
-  needsMedical,
-  needsParq,
-}: {
-  row: StudentComplianceAssessment;
-  returnTo: string;
-  needsMedical: boolean;
-  needsParq: boolean;
-}) {
-  const what = needsMedical && needsParq ? "atestado e PAR-Q" : needsMedical ? "atestado" : "PAR-Q";
-  const title = needsMedical && needsParq ? "Atestado médico e PAR-Q" : needsMedical ? "Atestado médico" : "Questionário de saúde (PAR-Q)";
-  const body = [
-    needsMedical
-      ? row.medicalStatus === "expiring_soon" && row.medicalExpiresAt
-        ? `Seu atestado médico vence em ${formatBusinessDateBr(row.medicalExpiresAt)}. Envie o novo em Cadastro › Ficha.`
-        : "Precisamos do seu atestado médico. Envie em Cadastro › Ficha."
-      : null,
-    needsParq
-      ? row.parqStatus === "expiring_soon" && row.parqExpiresAt
-        ? `O questionário de saúde (PAR-Q) vence em ${formatBusinessDateBr(row.parqExpiresAt)}. Renove em Cadastro › Saúde.`
-        : "Preencha o questionário de saúde (PAR-Q) em Cadastro › Saúde."
-      : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  return (
-    <form action={sendTargetedNotificationAction}>
-      <input type="hidden" name="profile_id" value={row.profileId} />
-      <input type="hidden" name="return_to" value={returnTo} />
-      <input type="hidden" name="action_url" value={needsMedical ? ROUTES.studentEnrollment : ROUTES.studentParq} />
-      <input type="hidden" name="title" value={title} />
-      <input type="hidden" name="body" value={body} />
-      <FormSubmitButton
-        size="sm"
-        variant={row.medicalStatus === "pending_review" ? "outline" : "default"}
-        className="min-h-10"
-        pendingLabel="Enviando…"
-        aria-label={`Pedir ${what} para ${row.fullName}`}
-      >
-        <Bell className="size-3.5" aria-hidden="true" />
-        Pedir {what}
-      </FormSubmitButton>
-    </form>
   );
 }

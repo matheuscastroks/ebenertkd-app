@@ -1,11 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { sendTargetedNotificationAction } from "@/app/actions/notifications";
 import { PortalShell } from "@/components/dashboard/portal-shell";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterChips } from "@/components/shared/filter-chips";
-import { FormSubmitButton } from "@/components/shared/form-submit-button";
-import { OperationToast } from "@/components/shared/operation-toast";
 import { StatusBadge, type StatusTone } from "@/components/shared/status-badge";
 import { InlineRowsSkeleton } from "@/components/skeletons";
 import { Button } from "@/components/ui/button";
@@ -21,7 +18,7 @@ import { requireProfile } from "@/lib/auth/session";
 import { toClientData } from "@/lib/client-data";
 import { formatBusinessDateBr, whatsappLink } from "@/lib/dates";
 import { adminEnrollmentPath, ROUTES } from "@/lib/navigation/routes";
-import { ArrowRight, Bell, ChevronDownIcon, MessageCircle } from "@/components/ui/icons";
+import { ArrowRight, ChevronDownIcon, MessageCircle } from "@/components/ui/icons";
 
 const RISK_LABELS: Record<RetentionRiskLevel, string> = {
   critical: "Risco crítico",
@@ -39,8 +36,6 @@ type SearchParams = Promise<{
   q?: string;
   risk?: string;
   turma?: string;
-  notified?: string;
-  error?: string;
 }>;
 
 const allowedRisks = new Set<RetentionRiskLevel>(["critical", "warning", "healthy"]);
@@ -84,6 +79,9 @@ async function RetentionContent({ searchParams }: { searchParams: SearchParams }
         {" "}(saldo <span className={summary.netGrowthInMonth < 0 ? "font-medium text-destructive" : "font-medium text-foreground"}>{netSign}{summary.netGrowthInMonth}</span>).
       </p>
 
+      <p className="text-sm text-muted-foreground">
+        O app envia um incentivo ao entrar em atenção e outro se o risco chegar a crítico, com pelo menos 7 dias entre avisos.
+      </p>
       {rows.length === 0 ? (
         <EmptyState
           title="Nenhum aluno encontrado neste recorte"
@@ -119,21 +117,19 @@ async function RetentionContent({ searchParams }: { searchParams: SearchParams }
                       photoDocumentId={row.photoDocumentId}
                       size="sm"
                     />
-                    <div className="min-w-0 space-y-1">
+                    <div className="min-w-0 space-y-1.5 [overflow-wrap:anywhere]">
+                      <p className="text-base font-semibold leading-snug text-foreground">
+                        {row.fullName}
+                      </p>
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="truncate text-sm font-medium text-foreground">
-                          {row.fullName}
-                        </p>
                         <StatusBadge tone={RISK_TONES[row.riskLevel]}>
                           {RISK_LABELS[row.riskLevel]}
                         </StatusBadge>
                         <BeltBadge rankKey={row.rankKey} size="sm" />
+                        <span className="text-sm text-muted-foreground">{row.trainingClassName}</span>
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        {row.trainingClassName}
-                        {" · "}
-                        {row.riskReason}
-                        {" · "}
+                      <p className="text-sm font-medium">{row.riskReason}</p>
+                      <p className="text-sm text-muted-foreground">
                         Última presença:{" "}
                         <span className="tabular-nums">
                           {formatBusinessDateBr(row.lastPresentDate)}
@@ -146,33 +142,6 @@ async function RetentionContent({ searchParams }: { searchParams: SearchParams }
                   </div>
 
                   <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/50 pt-3">
-                    {row.riskLevel !== "healthy" ? (
-                      <form action={sendTargetedNotificationAction}>
-                        <input type="hidden" name="profile_id" value={row.profileId} />
-                        <input type="hidden" name="return_to" value={ROUTES.adminRetention} />
-                        <input type="hidden" name="action_url" value={ROUTES.studentAttendance} />
-                        <input
-                          type="hidden"
-                          name="title"
-                          value="Sentimos sua falta no dojang!"
-                        />
-                        <input
-                          type="hidden"
-                          name="body"
-                          value={`Olá! Notamos sua ausência nos últimos treinos (${row.riskReason}). Esperamos você na próxima aula da turma ${row.trainingClassName}.`}
-                        />
-                        <FormSubmitButton
-                          size="sm"
-                          variant="outline"
-                          className="min-h-10"
-                          pendingLabel="Enviando…"
-                        >
-                          <Bell className="size-3.5" aria-hidden="true" />
-                          Incentivar no app
-                        </FormSubmitButton>
-                      </form>
-                    ) : null}
-
                     {waHref ? (
                       <Button asChild size="sm" variant="outline" className="min-h-10">
                         <a href={waHref} target="_blank" rel="noopener noreferrer">
@@ -221,32 +190,15 @@ export default async function AdminRetentionPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const [admin, params] = await Promise.all([requireProfile("admin"), searchParams]);
+  const admin = await requireProfile("admin");
 
   return (
     <PortalShell
       profile={admin}
       title="Alunos"
-      subtitle="Quem está faltando e pode sair. Aja antes de perder o aluno."
+      subtitle="Acompanhe a frequência e o risco de evasão."
     >
       <div className="w-full min-w-0 space-y-6">
-        {params.notified ? (
-          <OperationToast
-            tone="success"
-            title="Lembrete enviado"
-            description="O aluno e o responsável (quando aplicável) receberam o aviso no portal."
-            clearParams={["notified"]}
-          />
-        ) : null}
-        {params.error ? (
-          <OperationToast
-            tone="error"
-            title="Não foi possível enviar o lembrete"
-            description="Verifique se o usuário possui perfil ativo e tente novamente."
-            clearParams={["error"]}
-          />
-        ) : null}
-
         <Suspense fallback={null}>
           <RetentionFiltersLoader />
         </Suspense>

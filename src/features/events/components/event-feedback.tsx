@@ -21,7 +21,6 @@ const OK_COPY: Record<string, [string, string?]> = {
   document: ["Documento enviado", "O professor vai revisar em breve."],
   document_approved: ["Documento aprovado"],
   document_rejected: ["Documento recusado", "A família foi avisada para reenviar."],
-  reminders: ["Lembretes enviados", "Cada prazo é avisado uma vez por etapa."],
   bulk: ["Ações aplicadas a todas as inscrições selecionadas"],
   bulk_partial: ["Algumas inscrições ficaram de fora", "Elas têm pendências: confira os motivos na lista."]
 };

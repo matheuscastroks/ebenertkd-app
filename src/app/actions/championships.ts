@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ZodError } from "zod";
 import { confirmChampionshipRegistration, recordEventResult, setFederationSubmission, updateDeclaredWeight } from "@/features/events/championship-service";
-import { sendEventDeadlineReminders } from "@/features/events/deadline-reminders";
 import { safeEventReturnPath, withQuery } from "@/features/events/paths";
 import { reviewRegistrationDocument, uploadRegistrationDocument } from "@/features/events/registration-documents-service";
 import { approveRegistration } from "@/features/events/registration-service";
@@ -111,19 +110,6 @@ export async function reviewRegistrationDocumentAction(formData: FormData) {
   }
   revalidatePath(returnTo);
   redirect(withQuery(returnTo, { ...query, aba: "documentos" }));
-}
-
-export async function sendDeadlineRemindersAction(formData: FormData) {
-  const admin = await requireProfile("admin");
-  const returnTo = safeEventReturnPath(formData.get("return_to"), ROUTES.adminEvents);
-  let query: Record<string, string> = { ok: "reminders" };
-  try {
-    await sendEventDeadlineReminders(admin);
-  } catch (error) {
-    query = { erro: errorCode(error) };
-  }
-  revalidatePath(returnTo);
-  redirect(withQuery(returnTo, query));
 }
 
 async function runBulk(ids: string[], run: (id: string) => Promise<unknown>) {

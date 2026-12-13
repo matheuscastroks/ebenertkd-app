@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-vi.mock("@/app/actions/notifications", () => ({ sendTargetedNotificationAction: vi.fn() }));
 vi.mock("@/features/students/compliance-service", () => ({ getAnnualComplianceOverview: vi.fn() }));
 vi.mock("@/features/students/components/student-avatar", () => ({ StudentAvatar: () => null }));
 import { getAnnualComplianceOverview } from "@/features/students/compliance-service";
@@ -30,13 +29,12 @@ describe("documentos anuais", () => {
     expect(screen.queryByText(/12m|12 meses/)).not.toBeInTheDocument();
   });
 
-  it("mostra os dois documentos na mesma linha e um único pedido", async () => {
+  it("mostra os dois documentos na mesma linha sem pedido manual", async () => {
     vi.mocked(getAnnualComplianceOverview).mockResolvedValue(overview([row({ medicalStatus: "expired", parqStatus: "missing" })]) as never);
     render(await ComplianceContent({ query: {} }));
     expect(screen.getByText("Atestado vencido")).toBeInTheDocument();
     expect(screen.getByText("PAR-Q por preencher")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /Pedir/ })).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Pedir atestado e PAR-Q para Ana Silva" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Pedir/ })).not.toBeInTheDocument();
   });
 
   it("não oferece pedido para quem está em dia", async () => {

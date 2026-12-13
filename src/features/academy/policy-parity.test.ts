@@ -25,7 +25,7 @@ import {
  * A Function `daily-operations` é implantada à parte e não importa código do app: estes testes garantem que os defaults
  * e as regras que ela duplica (régua de pagamento, renovação, PAR-Q, geração da mensalidade) continuam idênticos.
  */
-const SECTIONS = ["billing", "contract", "compliance", "notifications"] as const;
+const SECTIONS = ["billing", "contract", "retention", "compliance", "notifications"] as const;
 
 describe("defaults da Function = defaults do app", () => {
   it.each(SECTIONS)("seção %s", (section) => {
@@ -56,6 +56,7 @@ describe("leitura tolerante igual nos dois lados", () => {
       { exit_fee_mode: "fixed", exit_fee_cents: 9000, cancellation_notice_day: 10 },
       { cancellation_notice_day: 40 }
     ],
+    retention: [{ window_days: 45 }, { warning_consecutive_absences: 4 }, { critical_rate_pct: 98 }],
     compliance: [
       { parq_validity_days: 180, parq_reminder_days: [30, 14, 0] },
       { parq_reminder_days: [] },

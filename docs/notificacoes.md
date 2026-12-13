@@ -63,3 +63,13 @@ Recomendação: ativar primeiro o push (barato e já pronto) e decidir o e-mail 
 - [ ] Testar em Android Chrome e em iPhone com o app instalado na tela inicial.
 - [ ] Confirmar que a Function `daily-operations` tem execução diária agendada no Console.
 - [ ] Decidir sobre e-mail (provedor SMTP no Appwrite) após o piloto.
+
+## Avisos automáticos
+
+Os incentivos de frequência, as pendências de saúde e os prazos de campeonato são processados pela Function daily-operations. O administrador acompanha as situações sem disparar cada aviso.
+
+- Frequência usa os limites configurados pela academia. Cada período de ausência recebe um incentivo por estágio, com pelo menos sete dias entre incentivos. O retorno aos treinos interrompe os avisos. Menores e responsáveis ativos recebem links para suas áreas.
+- Regularidade avisa sobre PAR-Q e atestado faltante, rejeitado ou próximo ao vencimento. Documentos aguardando revisão não geram outra solicitação. Os dias de PAR-Q e a janela de atestado seguem as configurações. Para menores, solicitações de documentos seguem para os responsáveis.
+- Campeonatos usam os prazos cadastrados, a antecedência configurada e o dia do prazo. Avisos financeiros seguem apenas para adultos. Chaves estáveis impedem duplicatas.
+
+Para ativar em uma instalação existente, publique a Function com `npm run appwrite:deploy-function -- daily-operations` no ambiente escolhido. Publicar o frontend ou enviar commits ao repositório não atualiza a Function. Não há alteração de schema.

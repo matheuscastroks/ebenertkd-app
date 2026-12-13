@@ -24,6 +24,10 @@ vi.mock("node-appwrite", () => {
       return { rows };
     }
     async createRow({ tableId, rowId, data }: { tableId: string; rowId: string; data: Record<string, unknown> }) {
+      if (tableId === "notifications" && String(data.dedupe_key).endsWith(":family") && calls.extra.failFamily?.length) {
+        calls.extra.failFamily.pop();
+        throw new Error("temporary family failure");
+      }
       const row = { $id: rowId, ...data };
       if (["notifications", "notification_recipients", "notification_deliveries"].includes(tableId)) {
         const saved = calls.extra[tableId] ??= [];
@@ -45,7 +49,7 @@ vi.mock("node-appwrite", () => {
       return row ?? {};
     }
   }
-  return { AppwriteException, Client, TablesDB, Query: { equal: query("equal"), limit: query("limit"), orderAsc: query("orderAsc"), orderDesc: query("orderDesc"), cursorAfter: query("cursorAfter") } };
+  return { AppwriteException, Client, TablesDB, Query: { select: query("select"), startsWith: query("startsWith"), equal: query("equal"), limit: query("limit"), orderAsc: query("orderAsc"), orderDesc: query("orderDesc"), cursorAfter: query("cursorAfter") } };
 });
 
 import main from "./main.js";
@@ -71,6 +75,50 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.clearAllMocks();
+});
+
+describe("documentos de matrícula ativa", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-04-01T10:00:00Z"));
+    calls.enrollments = [{ $id: "en", student_id: "s", status: "active", created_at: "2027-04-01" }];
+    calls.extra = {
+      students: [{ $id: "s", profile_id: "p", status: "active" }],
+      profiles: [{ $id: "p", account_id: "student", role: "adult_student", status: "active" }]
+    };
+  });
+
+  it("avisa uma única vez cada pendência e aponta para a tela correta", async () => {
+    expect((await run()).result).toMatchObject({ body: { ok: true, parqReminders: 1, medicalReminders: 1 } });
+    expect(calls.extra.notifications.map(row => row.action_url)).toEqual(["/aluno/parq", "/aluno/matricula"]);
+    vi.setSystemTime(new Date("2027-04-02T10:00:00Z"));
+    expect((await run()).result).toMatchObject({ body: { parqReminders: 0, medicalReminders: 0 } });
+    expect(calls.extra.notification_recipients).toHaveLength(2);
+  });
+
+  it("só solicita assinatura ao responsável ativo e aguarda atestado em análise", async () => {
+    calls.extra.profiles[0].role = "minor_student";
+    for (const id of ["active", "inactive", "revoked"]) {
+      calls.extra.profiles.push({ $id: id, account_id: id, role: "guardian", status: id === "inactive" ? "inactive" : "active" });
+    }
+    calls.extra.guardian_student_links = ["active", "inactive", "revoked"].map(id => ({
+      student_profile_id: "p", guardian_profile_id: id, status: id === "revoked" ? "revoked" : "active"
+    }));
+    calls.extra.student_documents = [{ student_id: "s", document_type: "medical_certificate", status: "pending" }];
+    expect((await run()).result).toMatchObject({ body: { parqReminders: 1, medicalReminders: 0 } });
+    expect(calls.extra.notifications[0].action_url).toBe("/responsavel/dependentes/p/parq");
+    expect(calls.extra.notification_recipients.map(row => row.profile_id)).toEqual(["active"]);
+  });
+
+  it("respeita a janela do atestado e a desativação do lembrete de PAR-Q", async () => {
+    calls.policyRows = [{ section: "compliance", data_json: JSON.stringify({ medical_validity_days: 31, medical_expiring_window_days: 3, parq_reminder_days: [] }) }];
+    calls.extra.student_documents = [{ $id: "doc", student_id: "s", document_type: "medical_certificate", status: "approved", updated_at: "2027-03-05" }];
+    expect((await run()).result).toMatchObject({ body: { parqReminders: 0, medicalReminders: 0 } });
+    vi.setSystemTime(new Date("2027-04-02T10:00:00Z"));
+    expect((await run()).result).toMatchObject({ body: { medicalReminders: 1 } });
+    vi.setSystemTime(new Date("2027-04-06T10:00:00Z"));
+    expect((await run()).result).toMatchObject({ body: { medicalReminders: 1 } });
+  });
 });
 
 describe("daily-operations por intervalo", () => {
@@ -187,6 +235,75 @@ describe("daily-operations lê a política da academia", () => {
   });
 });
 
+describe("incentivo automático de frequência", () => {
+  it("recupera no dia seguinte o aviso da família sem duplicar o aviso do menor", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-04-03T12:00:00Z"));
+    calls.enrollments = [{ $id: "e", student_id: "s", status: "active", created_at: "2027-04-01" }];
+    calls.extra = {
+      failFamily: [{}],
+      students: [{ $id: "s", profile_id: "p", status: "active" }],
+      profiles: [{ $id: "p", role: "minor_student", status: "active" }, { $id: "g", role: "guardian", status: "active" }],
+      guardian_student_links: [{ student_profile_id: "p", guardian_profile_id: "g", status: "active" }],
+      lessons: ["2027-04-01", "2027-04-02"].map(day => ({ $id: day, lesson_date: day, status: "completed" })),
+      attendance_records: ["2027-04-01", "2027-04-02"].map(day => ({ lesson_id: day, enrollment_id: "e", status: "absent" }))
+    };
+    expect((await run()).result).toMatchObject({ body: { ok: false } });
+    vi.setSystemTime(new Date("2027-04-04T12:00:00Z"));
+    expect((await run()).result).toMatchObject({ body: { ok: true } });
+    const notices = calls.extra.notifications.filter(row => String(row.dedupe_key).startsWith("retention:"));
+    expect(notices).toHaveLength(2);
+    expect(notices.map(row => row.dedupe_key)).toEqual([
+      "retention:s:2027-04-01:warning:student", "retention:s:2027-04-01:warning:family"
+    ]);
+  });
+  it("avisa o menor e os responsáveis ativos, respeita o intervalo e reinicia após o retorno", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const onDay = async (day: string) => {
+      vi.setSystemTime(new Date(day + "T12:00:00Z"));
+      const { result } = await run();
+      expect(result).toMatchObject({ body: { ok: true } });
+    };
+    calls.enrollments = [{ $id: "e", student_id: "s", status: "active", created_at: "2027-04-01" }];
+    calls.extra = {
+      students: [{ $id: "s", profile_id: "p", status: "active" }],
+      profiles: [
+        { $id: "p", role: "minor_student", status: "active" },
+        { $id: "g", role: "guardian", status: "active" },
+        { $id: "x", role: "guardian", status: "inactive" }
+      ],
+      guardian_student_links: ["g", "x"].map((id) => ({ student_profile_id: "p", guardian_profile_id: id, status: "active" })),
+      lessons: [], attendance_records: []
+    };
+    const lesson = (day: string, status = "absent") => {
+      calls.extra.lessons.push({ $id: day, lesson_date: day, status: "completed" });
+      calls.extra.attendance_records.push({ lesson_id: day, enrollment_id: "e", student_id: "s", status });
+    };
+    const notices = () => (calls.extra.notifications ?? []).filter((row) => String(row.dedupe_key).startsWith("retention:"));
+    lesson("2027-04-01");
+    lesson("2027-04-02");
+    await onDay("2027-04-03");
+    await onDay("2027-04-03");
+    expect(notices().map((row) => row.action_url)).toEqual(["/aluno/frequencia", "/responsavel/dependentes/p/frequencia"]);
+    const ids = notices().map((row) => row.$id);
+    expect(calls.extra.notification_recipients.filter((row) => ids.includes(row.notification_id)).map((row) => row.profile_id)).toEqual(["p", "g"]);
+    lesson("2027-04-04");
+    await onDay("2027-04-09");
+    expect(notices()).toHaveLength(2);
+    await onDay("2027-04-10");
+    expect(notices()[2].dedupe_key).toContain(":critical:");
+    await onDay("2027-04-18");
+    expect(notices()).toHaveLength(4);
+    lesson("2027-04-19", "present");
+    await onDay("2027-04-20");
+    expect(notices()).toHaveLength(4);
+    lesson("2027-04-21");
+    lesson("2027-04-22");
+    await onDay("2027-04-23");
+    expect(notices()).toHaveLength(6);
+  });
+});
+
 describe("daily-operations consolida as faltas do check-in", () => {
   it("grava falta automática para quem ficou sem registro e conclui a aula", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -208,5 +325,45 @@ describe("daily-operations consolida as faltas do check-in", () => {
     expect(absences).toEqual([{ tableId: "attendance_records", data: expect.objectContaining({ lesson_id: "ontem", class_enrollment_id: "link-b", student_id: "s-b", status: "absent", source: "auto" }) }]);
     expect(calls.updated.filter((item) => item.tableId === "lessons")).toEqual([{ tableId: "lessons", rowId: "ontem", data: expect.objectContaining({ status: "completed" }) }]);
     vi.useRealTimers();
+  });
+});
+
+describe("lembretes automáticos do campeonato", () => {
+  it("separa os links da família, protege pagamentos e não repete a mesma etapa", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-04-01T09:00:00Z"));
+    calls.extra = {
+      events: [{ $id: "estadual", title: "Estadual", status: "published" }],
+      event_deadlines: ["weigh_in", "payment"].map((kind) => ({
+        $id: kind, kind, label: kind, event_id: "estadual", due_at: "2027-04-03T12:00:00Z"
+      })),
+      event_registrations: [{ student_id: "a" }, { student_id: "b" }, { student_id: "a" }],
+      students: [{ $id: "a", profile_id: "menor" }, { $id: "b", profile_id: "adulto" }],
+      profiles: [
+        { $id: "menor", role: "minor_student", status: "active" },
+        { $id: "adulto", role: "adult_student", status: "active" },
+        { $id: "pai", role: "guardian", status: "active" },
+        { $id: "inativo", role: "guardian", status: "inactive" }
+      ],
+      guardian_student_links: ["pai", "inativo"].map((guardian_profile_id) => ({
+        student_profile_id: "menor", guardian_profile_id, status: "active"
+      }))
+    };
+    const messages = () => calls.extra.notifications.filter((n) => !String(n.dedupe_key).endsWith(":admin")).map((n) => [
+      n.dedupe_key, n.action_url,
+      calls.extra.notification_recipients.filter((r) => r.notification_id === n.$id).map((r) => r.profile_id)
+    ]);
+    await run();
+    await run();
+    expect(messages()).toEqual([
+      ["event-deadline:weigh_in:upcoming:a:minor", "/aluno/eventos/estadual", ["menor"]],
+      ["event-deadline:weigh_in:upcoming:a", "/responsavel/dependentes/menor/eventos/estadual", ["pai"]],
+      ["event-deadline:weigh_in:upcoming:b", "/aluno/eventos/estadual", ["adulto"]],
+      ["event-deadline:payment:upcoming:a", "/responsavel/dependentes/menor/eventos/estadual", ["pai"]],
+      ["event-deadline:payment:upcoming:b", "/aluno/eventos/estadual", ["adulto"]]
+    ]);
+    vi.setSystemTime(new Date("2027-04-03T09:00:00Z"));
+    await run();
+    expect(messages().filter(([key]) => String(key).includes(":today:"))).toHaveLength(5);
   });
 });

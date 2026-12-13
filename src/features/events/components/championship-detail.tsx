@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { sendDeadlineRemindersAction } from "@/app/actions/championships";
 import { completeEventAction, setEventStatusAction } from "@/app/actions/events";
 import { CopySharedLink } from "@/components/shared/copy-shared-link";
 import { sharedPath } from "@/lib/navigation/shared-links";
@@ -75,17 +74,12 @@ export function ChampionshipDetail({ admin, bundle, tab, ok, erro }: { admin: Pr
         <Stat label="Receita" value={formatBrl(receivedCents)} hint={`${formatBrl(expectedCents)} previstos (academia + federação)`} />
       </dl>
       <section className="space-y-3 rounded-xl bg-card p-4 shadow-xs sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold">Cronograma da federação</h3>
-          {!terminal && deadlines.length > 0 ? (
-            <form action={sendDeadlineRemindersAction}>
-              <input type="hidden" name="return_to" value={returnTo} />
-              <FormSubmitButton variant="outline" size="sm" className="min-h-9" pendingLabel="Enviando…">
-                Enviar lembretes agora
-              </FormSubmitButton>
-            </form>
-          ) : null}
-        </div>
+        <h3 className="text-base font-semibold">Cronograma da federação</h3>
+        {!terminal && deadlines.length > 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {event.status === "draft" ? "Após a publicação, o app avisará" : "O app avisa"} a academia e a equipe automaticamente sobre os prazos.
+          </p>
+        ) : null}
         <DeadlineTimeline deadlines={toClientData(deadlines)} />
       </section>
       <dl className="grid grid-cols-1 gap-3 rounded-xl bg-card p-4 text-sm shadow-xs sm:grid-cols-2 sm:p-5">
