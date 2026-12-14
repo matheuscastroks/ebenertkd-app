@@ -1,7 +1,7 @@
-import { Children, cloneElement, isValidElement, type ReactNode } from "react";
+import { cloneElement, isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { DEFAULT_POLICIES } from "@/features/academy/defaults";
+import { DEFAULT_GAMIFICATION_POLICY } from "@/features/academy/defaults";
 import type { Profile } from "@/features/auth/types";
 import type { EventCardData } from "@/features/events/event-service";
 
@@ -33,11 +33,10 @@ vi.mock("@/features/exams/student-exams-service", () => ({ getStudentExams: asyn
   student: { $id: "demo-student", rank_key: "gub-8" }, showFinancial: true, past: [],
   upcoming: state.empty ? [] : [{ event: { $id: "demo-exam", name: "Exame de faixa da academia", event_date: "2027-12-05T12:00:00Z", location: "Dojang Ebener", status: "confirmed" }, participant: { $id: "demo-participant", status: "registered", target_rank_key: "gub-7", fee_cents: 8000 } }],
 }) }));
-vi.mock("@/features/academy/config-service", () => ({ getPolicy: async (section: keyof typeof DEFAULT_POLICIES) => DEFAULT_POLICIES[section] }));
+vi.mock("@/features/academy/config-service", () => ({ getPolicy: async () => DEFAULT_GAMIFICATION_POLICY }));
 vi.mock("@/features/students/journey-service", () => ({ getStudentJourneySnapshot: async () => ({
   student: { $id: "demo-student", created_at: "2026-09-01T12:00:00Z", started_at_tkd: "2026-09-01" },
   enrollment: null, beltHistory: [], monthlySeries: [],
-  spiritPoints: { attendance: 80, streak: 0, events: state.empty ? 0 : 100, poomsae: 0 },
   attendanceEntries: Array.from({ length: 8 }, (_, index) => ({ lessonDate: `2026-11-${String(index + 1).padStart(2, "0")}`, status: "present" })),
   earnedBadges: state.empty ? [] : [
     { $id: "demo-gold", kind: "medal_gold", title: "Medalha de ouro no campeonato da academia", description: "Subiu ao pódio representando a equipe.", awarded_at: "2026-11-01T12:00:00Z" },
@@ -74,8 +73,7 @@ async function resolveServerChildren(node: ReactNode): Promise<ReactNode> {
     return resolveServerChildren(await component(node.props));
   }
   if (node.props.children === undefined) return node;
-  const children = await resolveServerChildren(node.props.children);
-  return cloneElement(node, undefined, Array.isArray(children) ? Children.toArray(children) : children);
+  return cloneElement(node, undefined, await resolveServerChildren(node.props.children));
 }
 
 it("renders complete protected illustration pages with synthetic data and zero network calls", async () => {
@@ -108,7 +106,7 @@ it("renders complete protected illustration pages with synthetic data and zero n
       const content = await resolveServerChildren(await item.page());
       const frame = await PortalFrame({ profile: profile(), children: content });
       const markup = renderToStaticMarkup(<TooltipProvider>{frame}</TooltipProvider>);
-      expect(markup).toMatch(/data-illustration="[^"]+"[^>]*><svg[^>]*aria-hidden="true"/);
+      expect(markup).toContain("/illustrations/");
       expect(markup).toContain('data-slot="dashboard-content"');
       expect(network).not.toHaveBeenCalled();
       if (css) {

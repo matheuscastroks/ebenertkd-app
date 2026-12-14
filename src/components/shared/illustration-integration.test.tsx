@@ -57,12 +57,12 @@ describe("illustration integration", () => {
     const data = { ...adminData, event: { ...event, event_type: "belt_exam" as const } };
     const { container } = render(<ul><EventCard data={data} /></ul>);
     expect(screen.getByRole("link", { name: `Abrir ${event.title}` })).toHaveAttribute("href", `/admin/eventos/exames/${event.$id}`);
-    expect(container.querySelector('[data-illustration="event-belt-exam"] svg')).toBeInTheDocument();
+    expect(container.querySelector("img")?.getAttribute("src")).toMatch(/\/illustrations\/event-belt-exam.webp$/);
     expect(screen.getByText(/1 pendente/)).toBeVisible();
   });
   it("keeps student registration available beside the matching illustration", () => {
     const { container } = render(<StudentEventsView {...studentProps} />);
-    expect(container.querySelector('[data-illustration="event-seminar"] svg')).toBeInTheDocument();
+    expect(container.querySelector("img")?.getAttribute("src")).toMatch(/\/illustrations\/event-seminar.webp$/);
     expect(screen.getByRole("link", { name: event.title })).toHaveAttribute("href", `/aluno/eventos/${event.$id}`);
     render(<StudentEventDetails event={event} item={studentProps.open[0]} props={studentProps} />);
     expect(screen.getByRole("button", { name: "Inscrever-se" })).toBeVisible();
@@ -72,14 +72,16 @@ describe("illustration integration", () => {
     if (process.env.ILLUSTRATION_PREVIEW !== "1") return;
     const fs = await import("node:fs/promises");
     const path = await import("node:path");
+    const { pathToFileURL } = await import("node:url");
     const { default: postcss } = await import("postcss");
     const { default: tailwind } = await import("@tailwindcss/postcss");
     const cssPath = path.resolve("src/app/globals.css");
     const css = await postcss([tailwind()]).process(await fs.readFile(cssPath, "utf8"), { from: cssPath });
-    const markup = renderToStaticMarkup(<Preview />);
+    const images = pathToFileURL(path.resolve("public/illustrations")).href;
+    const markup = renderToStaticMarkup(<Preview />).replace(/src="(?:http:\/\/localhost:3000)?\/illustrations\//g, `src="${images}/`);
     await fs.mkdir("reports/illustrations", { recursive: true });
     await fs.writeFile("reports/illustrations/components.html", `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Componentes ilustrados</title><style>${css.css}</style><body>${markup}</body></html>`);
-    expect(markup).toContain('data-illustration="event-seminar"');
+    expect(markup).toContain("event-seminar.webp");
   });
 });
 

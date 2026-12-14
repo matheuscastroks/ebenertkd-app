@@ -1,4 +1,3 @@
-import { appIconUrl } from "@/features/academy/app-icon";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
@@ -43,10 +42,14 @@ export async function generateMetadata(): Promise<Metadata> {
     title: identity.short_name,
   },
   icons: {
-    icon: ([32, 96, 192, 512] as const).map((size) => ({
-      url: appIconUrl(identity, size), sizes: `${size}x${size}`, type: "image/png"
-    })),
-    apple: [{ url: appIconUrl(identity, 180), sizes: "180x180", type: "image/png" }],
+    icon: [
+      { url: "/brand-icon.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
   };
 }

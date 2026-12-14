@@ -25,7 +25,7 @@ describe("logo pública da academia", () => {
   it("não aceita identificadores de arquivos particulares na URL ou na configuração", async () => {
     mocks.identity.mockResolvedValue({ logo_file_id: "contrato-privado" });
     const result = await GET(new Request("https://localhost/api/academia/logo?v=outro"));
-    expect(result.headers.get("Location")).toBe("/api/academia/icone?size=96&dobok=1");
+    expect(result.headers.get("Location")).toBe("/brand-icon.png");
     expect(mocks.download).not.toHaveBeenCalled();
   });
 
